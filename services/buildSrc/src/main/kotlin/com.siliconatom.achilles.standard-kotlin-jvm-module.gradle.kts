@@ -4,6 +4,10 @@ plugins {
     kotlin("jvm")
 }
 
+kotlin {
+    jvmToolchain(18)
+}
+
 repositories {
     mavenCentral()
     gradlePluginPortal()
