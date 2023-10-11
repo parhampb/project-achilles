@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.contract
+package com.siliconatom.achilles.domain.contract
 
 const val CONTRACT_STREAM = "CONTRACT"
 

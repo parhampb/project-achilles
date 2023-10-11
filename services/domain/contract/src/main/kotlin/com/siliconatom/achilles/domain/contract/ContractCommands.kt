@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.contract
+package com.siliconatom.achilles.domain.contract
 
 import com.siliconatom.achilles.common.MetadataCommand
 import com.siliconatom.achilles.eventstore.api.StandardMetadata

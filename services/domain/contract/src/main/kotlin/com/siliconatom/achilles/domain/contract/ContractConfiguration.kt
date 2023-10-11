@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.contract
+package com.siliconatom.achilles.domain.contract
 
 import com.siliconatom.achilles.eventstore.api.AggregateRoot
 
@@ -31,10 +31,12 @@ internal class ContractConfiguration(id: String): AggregateRoot(id) {
     fun create(command: CreateContractCommand) {
         if (versionNumber != 0u) throw IllegalArgumentException()
 
-        add(ContractEvents.CREATE_CONTRACT_EVENT.name, ContractCreatedEvent(
+        add(
+            ContractEvents.CREATE_CONTRACT_EVENT.name, ContractCreatedEvent(
             command.name,
             command.description,
-        ))
+        )
+        )
     }
 
     fun updateFields(command: ContractFieldsUpdatedCommand) {
@@ -46,9 +48,11 @@ internal class ContractConfiguration(id: String): AggregateRoot(id) {
             if (!existingFieldNames.containsAll(command.removedFields))
                 throw IllegalArgumentException()
 
-            add(ContractEvents.CONTRACT_FIELDS_REMOVED_EVENT.name, ContractFieldsRemovedEvent(
+            add(
+                ContractEvents.CONTRACT_FIELDS_REMOVED_EVENT.name, ContractFieldsRemovedEvent(
                 fields.filter { command.removedFields.contains(it.name) }.toSet()
-            ))
+            )
+            )
         }
 
         if (command.addedFields.isNotEmpty()) {

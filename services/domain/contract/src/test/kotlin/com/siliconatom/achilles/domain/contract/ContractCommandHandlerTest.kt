@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.contract
+package com.siliconatom.achilles.domain.contract
 
 import com.siliconatom.achilles.common.FakeIdGeneratorService
 import com.siliconatom.achilles.common.FakeTimeService
@@ -51,7 +51,8 @@ class ContractCommandHandlerTest {
 
     @Test
     fun `given new contract, when update command supplied with only added fields, then raise ContractFieldsAddedEvent`() {
-        eventStore.append(CONTRACT_STREAM, contractId.toString(), listOf(
+        eventStore.append(
+            CONTRACT_STREAM, contractId.toString(), listOf(
             GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
         ))
 
@@ -74,9 +75,11 @@ class ContractCommandHandlerTest {
 
     @Test
     fun `given contract with field a, when update command supplied with removal of field a and b, then throw IllegalArgumentException`() {
-        eventStore.append(CONTRACT_STREAM, contractId.toString(), listOf(
+        eventStore.append(
+            CONTRACT_STREAM, contractId.toString(), listOf(
             GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
-            GenericEventEnvelope(ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
+            GenericEventEnvelope(
+                ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
                 ContractField("fieldA", ContractFieldType.STRING),
             )),),
         ))
@@ -93,9 +96,11 @@ class ContractCommandHandlerTest {
 
     @Test
     fun `given contract with field a and b, when update command supplied with removal of field a, then raise ContractFieldsRemovedEvent`() {
-        eventStore.append(CONTRACT_STREAM, contractId.toString(), listOf(
+        eventStore.append(
+            CONTRACT_STREAM, contractId.toString(), listOf(
             GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
-            GenericEventEnvelope(ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
+            GenericEventEnvelope(
+                ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
                 ContractField("fieldA", ContractFieldType.STRING),
                 ContractField("fieldB", ContractFieldType.STRING),
             )),),
@@ -126,7 +131,8 @@ class ContractCommandHandlerTest {
 
     @Test
     fun `given new contract, when update command supplied with add fields a and b, and a and b have the same name but different types, then throw IllegalArgumentException`() {
-        eventStore.append(CONTRACT_STREAM, contractId.toString(), listOf(
+        eventStore.append(
+            CONTRACT_STREAM, contractId.toString(), listOf(
             GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
         ))
 
@@ -145,9 +151,11 @@ class ContractCommandHandlerTest {
 
     @Test
     fun `given contract with field a, when update command supplied with add field a, then throw IllegalArgumentException`() {
-        eventStore.append(CONTRACT_STREAM, contractId.toString(), listOf(
+        eventStore.append(
+            CONTRACT_STREAM, contractId.toString(), listOf(
             GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
-            GenericEventEnvelope(ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
+            GenericEventEnvelope(
+                ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
                 ContractField("fieldA", ContractFieldType.STRING),
             )),),
         ))
@@ -166,9 +174,11 @@ class ContractCommandHandlerTest {
 
     @Test
     fun `given contract with field a, when update command supplied with rename of field a and b, then throw IllegalArgumentException`() {
-        eventStore.append(CONTRACT_STREAM, contractId.toString(), listOf(
+        eventStore.append(
+            CONTRACT_STREAM, contractId.toString(), listOf(
             GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
-            GenericEventEnvelope(ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
+            GenericEventEnvelope(
+                ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
                 ContractField("fieldA", ContractFieldType.STRING),
             )),),
         ))
@@ -185,9 +195,11 @@ class ContractCommandHandlerTest {
 
     @Test
     fun `given contract with field a and b, when update command supplied with rename of a to b, then throw IllegalArgumentException`() {
-        eventStore.append(CONTRACT_STREAM, contractId.toString(), listOf(
+        eventStore.append(
+            CONTRACT_STREAM, contractId.toString(), listOf(
             GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
-            GenericEventEnvelope(ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
+            GenericEventEnvelope(
+                ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
                 ContractField("fieldA", ContractFieldType.STRING),
                 ContractField("fieldB", ContractFieldType.STRING),
             )),),
@@ -205,9 +217,11 @@ class ContractCommandHandlerTest {
 
     @Test
     fun `given contract with field a, when update command supplied with rename of a to b, then raise ContractFieldsRenamedEvent`() {
-        eventStore.append(CONTRACT_STREAM, contractId.toString(), listOf(
+        eventStore.append(
+            CONTRACT_STREAM, contractId.toString(), listOf(
             GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
-            GenericEventEnvelope(ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
+            GenericEventEnvelope(
+                ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
                 ContractField("fieldA", ContractFieldType.STRING),
             )),),
         ))
