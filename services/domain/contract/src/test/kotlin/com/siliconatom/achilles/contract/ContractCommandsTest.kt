@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.dataingest
+package com.siliconatom.achilles.contract
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

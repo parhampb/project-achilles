@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.dataingest
+package com.siliconatom.achilles.contract
 
 import com.siliconatom.achilles.common.FakeIdGeneratorService
 import com.siliconatom.achilles.common.FakeTimeService
