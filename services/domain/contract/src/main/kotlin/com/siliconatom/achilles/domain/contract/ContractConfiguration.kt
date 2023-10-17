@@ -33,9 +33,9 @@ class ContractConfiguration(id: String): AggregateRoot(id) {
 
         add(
             ContractEvents.CREATE_CONTRACT_EVENT.name, ContractCreatedEvent(
-            command.name,
-            command.description,
-        )
+                command.name,
+                command.description,
+            )
         )
     }
 
@@ -50,8 +50,8 @@ class ContractConfiguration(id: String): AggregateRoot(id) {
 
             add(
                 ContractEvents.CONTRACT_FIELDS_REMOVED_EVENT.name, ContractFieldsRemovedEvent(
-                fields.filter { command.removedFields.contains(it.name) }.toSet()
-            )
+                    fields.filter { command.removedFields.contains(it.name) }.toSet()
+                )
             )
         }
 
