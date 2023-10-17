@@ -2,7 +2,7 @@ package com.siliconatom.achilles.domain.contract
 
 import com.siliconatom.achilles.eventstore.api.AggregateRoot
 
-internal class ContractConfiguration(id: String): AggregateRoot(id) {
+class ContractConfiguration(id: String): AggregateRoot(id) {
 
     private var name = ""
     private var description = ""
@@ -78,6 +78,35 @@ internal class ContractConfiguration(id: String): AggregateRoot(id) {
                 renamedFields.add(RenamedField(oldField, newField))
             }
             add(ContractEvents.CONTRACT_FIELDS_RENAMED_EVENT.name, ContractFieldsRenamedEvent(renamedFields))
+        }
+    }
+
+    fun validateEvent(event: Map<String, Any>) {
+        val existingFieldNames = fields.map { it.name }.toSet()
+        val eventFieldNames = event.keys
+        if (!eventFieldNames.containsAll(existingFieldNames)) {
+            throw IllegalArgumentException()
+        }
+
+        fields.forEach { field ->
+            val valueAtKey = event[field.name]
+            when (field.type) {
+                ContractFieldType.STRING -> {
+                    if (valueAtKey !is String) {
+                        throw IllegalArgumentException()
+                    }
+                }
+                ContractFieldType.INTEGER -> {
+                    if (valueAtKey !is Long) {
+                        throw IllegalArgumentException()
+                    }
+                }
+                ContractFieldType.DECIMAL -> {
+                    if (valueAtKey !is Double) {
+                        throw IllegalArgumentException()
+                    }
+                }
+            }
         }
     }
 
