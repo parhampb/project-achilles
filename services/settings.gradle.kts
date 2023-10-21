@@ -7,3 +7,4 @@ include(":domain:contract")
 
 include(":data-ingest:domain")
 include(":data-ingest:http")
+include(":data-ingest:serialiser")
