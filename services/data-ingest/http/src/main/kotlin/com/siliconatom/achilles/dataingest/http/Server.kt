@@ -11,7 +11,9 @@ import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import org.slf4j.LoggerFactory
 
+private val LOGGER = LoggerFactory.getLogger(Server::class.java)
 class Server(
     private val port: UInt,
     private val controllers: List<Controller>,
@@ -38,15 +40,19 @@ class Server(
             install(StatusPages) {
                 exception<UnauthenticatedException> { call: ApplicationCall, _ -> call.respond(HttpStatusCode.Unauthorized) }
                 exception<BadRequestException> { call: ApplicationCall, e ->
+                    LOGGER.warn("bad request", e)
                     call.respond(HttpStatusCode.BadRequest)
                 }
                 exception<IllegalStateException> { call: ApplicationCall, e ->
+                    LOGGER.warn("illegal state", e)
                     call.respond(HttpStatusCode.BadRequest)
                 }
                 exception<IllegalArgumentException> { call: ApplicationCall, e ->
+                    LOGGER.warn("illegal argument", e)
                     call.respond(HttpStatusCode.BadRequest)
                 }
                 exception<Exception> { call: ApplicationCall, e ->
+                    LOGGER.error("error occurred", e)
                     call.respond(HttpStatusCode.InternalServerError)
                 }
             }
