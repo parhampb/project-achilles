@@ -1,0 +1,52 @@
+package com.siliconatom.achilles.dataingest.http
+
+import com.siliconatom.achilles.dataingest.domain.DataIngestionCommandHandler
+import com.siliconatom.achilles.dataingest.domain.IngestDataCommand
+import com.siliconatom.achilles.dataingest.http.auth.Auth
+import com.siliconatom.achilles.dataingest.serialiser.DataIngestSerialiser
+import io.ktor.http.*
+import io.ktor.server.application.*
+import io.ktor.server.request.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
+import kotlinx.serialization.json.Json
+
+
+class DataIngestionController<T>(
+    private val authHandler: Auth,
+    private val commandHandler: DataIngestionCommandHandler<T>
+): Controller {
+
+    override fun setupCustomModules(application: Application) {
+
+    }
+
+    override fun startup(routing: Routing) {
+        routing {
+            post("/ingest") {
+                authHandler.authenticate(call.request.authorization() ?: "")
+
+                val jsonString = call.receiveText()
+                if (jsonString.isBlank()) {
+                    throw IllegalArgumentException()
+                }
+
+                val eventJsonElement = Json.parseToJsonElement(jsonString)
+                val event = DataIngestSerialiser.decode(eventJsonElement)
+
+                if (!event.containsKey("contractId") || event["contractId"] !is String) {
+                    throw IllegalArgumentException()
+                }
+
+                val contractId = event["contractId"] as String
+                event.remove("contractId")
+
+                val command = IngestDataCommand(contractId, event)
+
+                commandHandler.handle(command)
+
+                call.respond(HttpStatusCode.Accepted)
+            }
+        }
+    }
+}
