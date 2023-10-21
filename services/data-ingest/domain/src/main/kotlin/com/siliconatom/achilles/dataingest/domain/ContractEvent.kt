@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.domain.dataingest
+package com.siliconatom.achilles.dataingest.domain
 
 data class ContractEvent(
     val contractId: String,

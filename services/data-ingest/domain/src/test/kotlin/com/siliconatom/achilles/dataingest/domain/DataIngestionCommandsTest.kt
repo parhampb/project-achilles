@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.domain.dataingest
+package com.siliconatom.achilles.dataingest.domain
 
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.assertThrows

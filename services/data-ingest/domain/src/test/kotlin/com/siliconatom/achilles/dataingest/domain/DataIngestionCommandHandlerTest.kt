@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.domain.dataingest
+package com.siliconatom.achilles.dataingest.domain
 
 import com.siliconatom.achilles.domain.contract.*
 import com.siliconatom.achilles.eventstore.api.InMemoryEventStore

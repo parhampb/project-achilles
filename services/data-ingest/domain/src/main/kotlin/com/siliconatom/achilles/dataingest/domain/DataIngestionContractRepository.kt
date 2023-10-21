@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.domain.dataingest
+package com.siliconatom.achilles.dataingest.domain
 
 import com.siliconatom.achilles.domain.contract.CONTRACT_STREAM
 import com.siliconatom.achilles.domain.contract.ContractConfiguration

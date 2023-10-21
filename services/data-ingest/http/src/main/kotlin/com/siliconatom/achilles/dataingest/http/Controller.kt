@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.http.dataingest
+package com.siliconatom.achilles.dataingest.http
 
 import io.ktor.server.application.Application
 import io.ktor.server.plugins.statuspages.StatusPagesConfig

@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.http.dataingest.auth
+package com.siliconatom.achilles.dataingest.http.auth
 
 interface Auth {
     fun getClaims(authorisationHeader: String): Claims

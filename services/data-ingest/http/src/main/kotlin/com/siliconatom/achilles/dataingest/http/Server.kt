@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.http.dataingest
+package com.siliconatom.achilles.dataingest.http
 
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
