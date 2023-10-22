@@ -44,7 +44,7 @@ class ContractCommandHandlerTest {
 
     @Test
     fun `given no events, when update command supplied, then throw IllegalArgumentException`() {
-        val command = ContractFieldsUpdatedCommand(contractId.toString(), addedFields = emptySet(), removedFields = emptySet(), renamedFields = emptyMap())
+        val command = ContractFieldsUpdatedCommand(contractId, addedFields = emptySet(), removedFields = emptySet(), renamedFields = emptyMap())
 
         val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
     }
@@ -57,7 +57,7 @@ class ContractCommandHandlerTest {
         ))
 
         val command = ContractFieldsUpdatedCommand(
-            contractId.toString(),
+            contractId,
             addedFields = setOf(ContractField("field1", ContractFieldType.STRING)),
             removedFields = emptySet(),
             renamedFields = emptyMap(),
@@ -85,7 +85,7 @@ class ContractCommandHandlerTest {
         ))
 
         val command = ContractFieldsUpdatedCommand(
-            contractId.toString(),
+            contractId,
             addedFields = emptySet(),
             removedFields = setOf("fieldA", "fieldB"),
             renamedFields = emptyMap(),
@@ -107,7 +107,7 @@ class ContractCommandHandlerTest {
         ))
 
         val command = ContractFieldsUpdatedCommand(
-            contractId.toString(),
+            contractId,
             addedFields = emptySet(),
             removedFields = setOf("fieldA"),
             renamedFields = emptyMap(),
@@ -137,7 +137,7 @@ class ContractCommandHandlerTest {
         ))
 
         val command = ContractFieldsUpdatedCommand(
-            contractId.toString(),
+            contractId,
             addedFields = setOf(
                 ContractField("fieldA", ContractFieldType.STRING),
                 ContractField("fieldA", ContractFieldType.INTEGER),
@@ -161,7 +161,7 @@ class ContractCommandHandlerTest {
         ))
 
         val command = ContractFieldsUpdatedCommand(
-            contractId.toString(),
+            contractId,
             addedFields = setOf(
                 ContractField("fieldA", ContractFieldType.INTEGER),
             ),
@@ -184,7 +184,7 @@ class ContractCommandHandlerTest {
         ))
 
         val command = ContractFieldsUpdatedCommand(
-            contractId.toString(),
+            contractId,
             addedFields = emptySet(),
             removedFields = emptySet(),
             renamedFields = mapOf(Pair("fieldA", "field1"), Pair("fieldB", "field2")),
@@ -206,7 +206,7 @@ class ContractCommandHandlerTest {
         ))
 
         val command = ContractFieldsUpdatedCommand(
-            contractId.toString(),
+            contractId,
             addedFields = emptySet(),
             removedFields = emptySet(),
             renamedFields = mapOf(Pair("fieldA", "fieldB")),
@@ -227,7 +227,7 @@ class ContractCommandHandlerTest {
         ))
 
         val command = ContractFieldsUpdatedCommand(
-            contractId.toString(),
+            contractId,
             addedFields = emptySet(),
             removedFields = emptySet(),
             renamedFields = mapOf(Pair("fieldA", "fieldB")),

@@ -21,7 +21,7 @@ class ContractCommandHandler<T>(
     }
 
     fun handle(command: ContractFieldsUpdatedCommand) {
-        val contract = repository.load(command.contractId)
+        val contract = repository.load(command.contractId.toString())
 
         contract.updateFields(command)
 

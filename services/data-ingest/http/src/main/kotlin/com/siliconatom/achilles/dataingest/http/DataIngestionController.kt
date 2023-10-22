@@ -10,6 +10,7 @@ import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.serialization.json.Json
+import java.util.*
 
 
 class DataIngestionController<T>(
@@ -38,7 +39,8 @@ class DataIngestionController<T>(
                     throw IllegalArgumentException()
                 }
 
-                val contractId = event["contractId"] as String
+                val contractIdString = event["contractId"] as String
+                val contractId = UUID.fromString(contractIdString)
                 event.remove("contractId")
 
                 val command = IngestDataCommand(contractId, event)

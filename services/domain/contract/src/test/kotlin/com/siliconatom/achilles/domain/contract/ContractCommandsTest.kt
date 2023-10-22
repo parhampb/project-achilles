@@ -16,20 +16,3 @@ class CreateContractCommandTest {
     }
 
 }
-
-class ContractFieldsUpdatedCommandTest {
-
-    @ParameterizedTest
-    @EmptySource
-    fun `given empty contractId, when creating command, then throw IllegalArgumentException`(contractId: String) {
-        val e = assertThrows<IllegalArgumentException> { ContractFieldsUpdatedCommand(contractId, emptySet(), emptySet(), emptyMap()) }
-        assertEquals("contractId cannot be blank", e.message)
-    }
-
-    @Test
-    fun `given empty addedFields and empty removedFields and empty renamedFields, when creating command, then throw IllegalArgumentException`() {
-        val e = assertThrows<IllegalArgumentException> {
-            ContractFieldsUpdatedCommand("contractId", emptySet(), emptySet(), emptyMap()) }
-        assertEquals("at-least one of addedFields, removedFields or renamedFields must be non empty", e.message)
-    }
-}

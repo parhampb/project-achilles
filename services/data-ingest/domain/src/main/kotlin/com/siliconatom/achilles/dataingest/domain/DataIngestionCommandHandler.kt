@@ -6,7 +6,7 @@ class DataIngestionCommandHandler<T>(
 ) {
 
     fun handle(command: IngestDataCommand) {
-        val contract = contractRepository.loadContract(command.contractId)
+        val contract = contractRepository.loadContract(command.contractId.toString())
 
         contract.validateEvent(command.event)
 

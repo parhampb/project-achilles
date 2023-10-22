@@ -5,6 +5,7 @@ import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
+import java.util.*
 
 class ContractConfigurationTest {
 
@@ -97,13 +98,14 @@ class ContractConfigurationTest {
     }
 
     private fun generateContractWithField(vararg field: ContractField): ContractConfiguration {
-        val config = ContractConfiguration("id")
+        val contractId = UUID.randomUUID()
+        val config = ContractConfiguration(contractId.toString())
 
         val createCommand = CreateContractCommand("name", "description")
         config.create(createCommand)
 
         val fieldUpdateCommand = ContractFieldsUpdatedCommand(
-            contractId = "id",
+            contractId = contractId,
             addedFields = field.toSet(),
             removedFields = emptySet(),
             renamedFields = emptyMap(),

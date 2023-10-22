@@ -9,13 +9,13 @@ class DataIngestionContractRepository<T>(
 ) {
 
     fun loadContract(id: String): ContractConfiguration {
-        val aggregate = ContractConfiguration(id)
         val events = eventStore.readStream(CONTRACT_STREAM, id)
 
         if (!events.iterator().hasNext()) {
             throw IllegalArgumentException()
         }
 
+        val aggregate = ContractConfiguration(id)
         aggregate.load(events)
         return aggregate
     }
