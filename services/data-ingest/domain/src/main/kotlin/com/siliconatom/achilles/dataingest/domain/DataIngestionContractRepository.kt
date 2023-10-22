@@ -1,7 +1,7 @@
 package com.siliconatom.achilles.dataingest.domain
 
-import com.siliconatom.achilles.domain.contract.CONTRACT_STREAM
-import com.siliconatom.achilles.domain.contract.ContractConfiguration
+import com.siliconatom.achilles.contract.domain.CONTRACT_STREAM
+import com.siliconatom.achilles.contract.domain.ContractConfiguration
 import com.siliconatom.achilles.eventstore.api.EventStore
 
 class DataIngestionContractRepository<T>(

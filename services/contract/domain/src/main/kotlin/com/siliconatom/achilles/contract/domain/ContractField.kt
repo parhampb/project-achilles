@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.domain.contract
+package com.siliconatom.achilles.contract.domain
 
 enum class ContractFieldType {
     STRING,

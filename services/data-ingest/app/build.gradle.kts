@@ -7,9 +7,9 @@ dependencies {
     implementation(project(":eventstore:api"))
     implementation(project(":eventstore:postgres"))
     implementation(project(":common"))
-    implementation(project(":data-ingest:domain"))
-    implementation(project(":data-ingest:http"))
-    implementation(project(":data-ingest:postgres-repository"))
+    implementation(project(":data-ingest-domain"))
+    implementation(project(":data-ingest-http"))
+    implementation(project(":data-ingest-postgres-repository"))
 
     implementation(libs.postgres)
 }
