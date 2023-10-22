@@ -2,9 +2,74 @@ package com.siliconatom.achilles.dataingest.serialiser
 
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import kotlin.test.assertEquals
 
 class DataIngestSerialiserTest {
+
+    @Test
+    fun `given empty map, when serialising, then return empty json string`() {
+        val encodedJson = DataIngestSerialiser.encode(emptyMap())
+
+        assertEquals("{}", encodedJson)
+    }
+
+    @Test
+    fun `given map with string, when serialising, then return json with string format`() {
+        val payload = mapOf(Pair("fieldA", "test"))
+
+        val encodedJson = DataIngestSerialiser.encode(payload)
+
+        assertEquals("""{"fieldA":"test"}""", encodedJson)
+    }
+
+    @Test
+    fun `given map with long, when serialising, then return json with number format`() {
+        val payload = mapOf(Pair("fieldA", 2L))
+
+        val encodedJson = DataIngestSerialiser.encode(payload)
+
+        assertEquals("""{"fieldA":2}""", encodedJson)
+    }
+
+    @Test
+    fun `given map with double, when serialising, then return json with number format`() {
+        val payload = mapOf(Pair("fieldA", 2.5))
+
+        val encodedJson = DataIngestSerialiser.encode(payload)
+
+        assertEquals("""{"fieldA":2.5}""", encodedJson)
+    }
+
+    @Test
+    fun `given map with boolean, when serialising, then return json with boolean format`() {
+        val payload = mapOf(Pair("fieldA", true))
+
+        val encodedJson = DataIngestSerialiser.encode(payload)
+
+        assertEquals("""{"fieldA":true}""", encodedJson)
+    }
+
+    @Test
+    fun `given map with int, when serialising, then throw IllegalArgumentException`() {
+        val payload = mapOf(Pair("fieldA", 5))
+
+        val e = assertThrows<IllegalArgumentException> { DataIngestSerialiser.encode(payload) }
+    }
+
+    @Test
+    fun `given map with float, when serialising, then throw IllegalArgumentException`() {
+        val payload = mapOf(Pair("fieldA", 6.5.toFloat()))
+
+        val e = assertThrows<IllegalArgumentException> { DataIngestSerialiser.encode(payload) }
+    }
+
+    @Test
+    fun `given map with null, when serialising, then throw IllegalArgumentException`() {
+        val payload = mapOf(Pair("fieldA", null))
+
+        val e = assertThrows<IllegalArgumentException> { DataIngestSerialiser.encode(payload) }
+    }
 
     @Test
     fun `given json with field type of boolean, when deserialising, then field has type of boolean in map`() {

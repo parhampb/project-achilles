@@ -4,6 +4,22 @@ import kotlinx.serialization.json.*
 
 object DataIngestSerialiser {
 
+    fun encode(map: Map<String, Any?>): String {
+        val jsonObject = buildJsonObject {
+            map.entries.forEach {
+                when(it.value) {
+                    is String -> this.put(it.key, it.value as String)
+                    is Boolean -> this.put(it.key, it.value as Boolean)
+                    is Long -> this.put(it.key, it.value as Long)
+                    is Double -> this.put(it.key, it.value as Double)
+                    else -> throw IllegalArgumentException()
+                }
+            }
+        }
+
+        return Json.encodeToString(JsonObject.serializer(), jsonObject)
+    }
+
     fun decode(element: JsonElement): MutableMap<String, Any> {
         if (element !is JsonObject) {
             throw RuntimeException("base element must be of type JsonObject")
