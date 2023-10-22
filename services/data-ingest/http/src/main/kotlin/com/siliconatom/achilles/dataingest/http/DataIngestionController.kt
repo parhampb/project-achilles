@@ -1,8 +1,8 @@
 package com.siliconatom.achilles.dataingest.http
 
+import com.siliconatom.achilles.common.http.auth.Auth
 import com.siliconatom.achilles.dataingest.domain.DataIngestionCommandHandler
 import com.siliconatom.achilles.dataingest.domain.IngestDataCommand
-import com.siliconatom.achilles.dataingest.http.auth.Auth
 import com.siliconatom.achilles.dataingest.serialiser.DataIngestSerialiser
 import io.ktor.http.*
 import io.ktor.server.application.*

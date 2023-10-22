@@ -1,8 +1,8 @@
-package com.siliconatom.achilles.dataingest.http.auth
+package com.siliconatom.achilles.common.http.auth
 
-import com.siliconatom.achilles.dataingest.http.UnauthenticatedException
-
-class FakeAuthHandler: Auth {
+class ApiAuthHandler(
+    private val acceptedKeys: List<String>,
+): Auth {
 
     override fun authenticate(authorisationHeader: String) {
         if (authorisationHeader.isBlank()) {
@@ -12,8 +12,12 @@ class FakeAuthHandler: Auth {
         if (tokenParts.size != 2) {
             throw UnauthenticatedException("authorizationHeader must be a 2 part space separated string, received parts[${tokenParts.size}]")
         }
-        if (tokenParts[0] != "Fake") {
-            throw UnauthenticatedException("authorizationHeader must start with 'Fake', received[${tokenParts[0]}]")
+        if (tokenParts[0] != "Bearer") {
+            throw UnauthenticatedException("authorizationHeader must start with 'Bearer', received[${tokenParts[0]}]")
+        }
+
+        if (!acceptedKeys.contains(tokenParts[1].lowercase())) {
+            throw UnauthenticatedException("authorizationHeader does not contain correct key")
         }
     }
 
@@ -25,9 +29,10 @@ class FakeAuthHandler: Auth {
         if (tokenParts.size != 2) {
             throw UnauthenticatedException("authorizationHeader must be a 2 part space separated string, received parts[${tokenParts.size}]")
         }
-        if (tokenParts[0] != "Fake") {
-            throw UnauthenticatedException("authorizationHeader must start with 'Fake', received[${tokenParts[0]}]")
+        if (tokenParts[0] != "Bearer") {
+            throw UnauthenticatedException("authorizationHeader must start with 'Bearer', received[${tokenParts[0]}]")
         }
-        return Claims(tokenParts[1])
+
+        TODO("add something here")
     }
 }
