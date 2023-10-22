@@ -1,5 +1,6 @@
 plugins {
     standardKotlinModule()
+    alias(libs.plugins.kotlin.serialization)
 }
 
 dependencies {
