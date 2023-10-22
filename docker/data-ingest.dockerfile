@@ -23,6 +23,6 @@ WORKDIR /app
 
 COPY --chown=app:app --from=packager /opt/jre /opt/jre
 
-ADD --chown=app:app ./data-ingest.tar .
+ADD --chown=app:app ./app.tar .
 
-CMD ./data-ingest/bin/webapi
+CMD ./app/bin/app
