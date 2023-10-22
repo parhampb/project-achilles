@@ -4,5 +4,5 @@ plugins {
 
 dependencies {
     implementation(project(":common"))
-    implementation(project(":eventstore:api"))
+    implementation(project(":eventstore-api"))
 }

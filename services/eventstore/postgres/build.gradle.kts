@@ -4,7 +4,7 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":eventstore:api"))
+    implementation(project(":eventstore-api"))
     implementation(libs.postgres)
 
     testImplementation(libs.flyway)

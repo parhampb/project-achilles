@@ -4,8 +4,8 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":eventstore:api"))
-    implementation(project(":eventstore:postgres"))
+    implementation(project(":eventstore-api"))
+    implementation(project(":eventstore-postgres"))
     implementation(project(":common"))
     implementation(project(":data-ingest-domain"))
     implementation(project(":data-ingest-http"))

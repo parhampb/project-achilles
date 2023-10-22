@@ -1,8 +1,12 @@
 rootProject.name = "achilles"
 
 include(":common")
-include(":eventstore:api")
-include(":eventstore:postgres")
+
+include("eventstore-api")
+include("eventstore-postgres")
+project(":eventstore-api").projectDir = File("eventstore/api")
+project(":eventstore-postgres").projectDir = File("eventstore/postgres")
+
 include("contract-domain")
 project(":contract-domain").projectDir = File("contract/domain")
 
