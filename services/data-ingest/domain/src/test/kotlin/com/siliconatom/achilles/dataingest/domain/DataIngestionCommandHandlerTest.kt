@@ -1,6 +1,6 @@
 package com.siliconatom.achilles.dataingest.domain
 
-import com.siliconatom.achilles.domain.contract.*
+import com.siliconatom.achilles.contract.domain.*
 import com.siliconatom.achilles.eventstore.api.InMemoryEventStore
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
