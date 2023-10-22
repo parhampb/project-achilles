@@ -10,6 +10,7 @@ dependencies {
     implementation(project(":data-ingest-domain"))
     implementation(project(":data-ingest-http"))
     implementation(project(":data-ingest-postgres-repository"))
+    implementation(project(":contract-serialiser"))
 
     implementation(libs.postgres)
 }

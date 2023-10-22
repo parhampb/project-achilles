@@ -1,13 +1,15 @@
 package com.siliconatom.achilles.dataingest.app
 
 import com.siliconatom.achilles.common.TimeServiceImpl
+import com.siliconatom.achilles.contract.serialiser.ContractMetadataSerialiser
+import com.siliconatom.achilles.contract.serialiser.ContractPayloadSerialiser
 import com.siliconatom.achilles.dataingest.domain.DataIngestionCommandHandler
 import com.siliconatom.achilles.dataingest.domain.DataIngestionContractRepository
 import com.siliconatom.achilles.dataingest.http.DataIngestionController
 import com.siliconatom.achilles.dataingest.http.Server
 import com.siliconatom.achilles.dataingest.http.auth.FakeAuthHandler
 import com.siliconatom.achilles.dataingest.postgresrepository.PostgresDataIngestRepository
-import com.siliconatom.achilles.eventstore.api.InMemoryEventStore
+import com.siliconatom.achilles.eventstore.postgres.PostgresEventStore
 import org.postgresql.ds.PGSimpleDataSource
 
 fun main() {
@@ -22,7 +24,15 @@ fun main() {
 
     val timeService = TimeServiceImpl()
 
-    val eventStore = InMemoryEventStore()
+    val metadataSerialiser = ContractMetadataSerialiser()
+    val payloadSerialiser = ContractPayloadSerialiser()
+
+    val eventStore = PostgresEventStore(
+        dataSource,
+        payloadSerialiser,
+        metadataSerialiser,
+        tableName = "event_store.events",
+    )
     val contractRepository = DataIngestionContractRepository(eventStore)
     val ingestionRepository = PostgresDataIngestRepository(
         dataSource,
