@@ -8,7 +8,9 @@ project(":eventstore-api").projectDir = File("eventstore/api")
 project(":eventstore-postgres").projectDir = File("eventstore/postgres")
 
 include("contract-domain")
+include("contract-serialiser")
 project(":contract-domain").projectDir = File("contract/domain")
+project(":contract-serialiser").projectDir = File("contract/serialiser")
 
 include("data-ingest-domain")
 include("data-ingest-http")
