@@ -13,7 +13,7 @@ object TestDataSource {
     const val EVENTSTORE_SCHEMA = "event_store"
     const val ALT_EVENTSTORE_SCHEMA = "alternative_schema"
 
-    private val testContainer = PostgreSQLContainer(DockerImageName.parse("postgres:14-alpine"))
+    private val testContainer = PostgreSQLContainer(DockerImageName.parse("postgres:15-alpine"))
     private var dataSource: DataSource? = null
     private val flyways = mutableListOf<Flyway>()
 
