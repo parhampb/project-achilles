@@ -16,8 +16,8 @@ class ContractPayloadSerialiser: SerialiserPayload {
     override fun encode(streamType: String, eventType: String, payload: Any): String {
         return when (ContractEvents.valueOf(eventType)) {
             ContractEvents.CREATE_CONTRACT_EVENT -> json.encodeToString(ContractCreatedEvent.serializer(), payload as ContractCreatedEvent)
-            ContractEvents.CONTRACT_FIELDS_ADDED_EVENT -> json.encodeToString(ContractFieldsRemovedEvent.serializer(), payload as ContractFieldsRemovedEvent)
-            ContractEvents.CONTRACT_FIELDS_REMOVED_EVENT -> json.encodeToString(ContractFieldsAddedEvent.serializer(), payload as ContractFieldsAddedEvent)
+            ContractEvents.CONTRACT_FIELDS_ADDED_EVENT -> json.encodeToString(ContractFieldsAddedEvent.serializer(), payload as ContractFieldsAddedEvent)
+            ContractEvents.CONTRACT_FIELDS_REMOVED_EVENT -> json.encodeToString(ContractFieldsRemovedEvent.serializer(), payload as ContractFieldsRemovedEvent)
             ContractEvents.CONTRACT_FIELDS_RENAMED_EVENT -> json.encodeToString(ContractFieldsRenamedEvent.serializer(), payload as ContractFieldsRenamedEvent)
         }
     }
@@ -25,8 +25,8 @@ class ContractPayloadSerialiser: SerialiserPayload {
     override fun decode(streamType: String, eventType: String, payload: String): Any {
         return when (eventType) {
             ContractEvents.CREATE_CONTRACT_EVENT.name -> json.decodeFromString(ContractCreatedEvent.serializer(), payload)
-            ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name -> json.decodeFromString(ContractFieldsRemovedEvent.serializer(), payload)
-            ContractEvents.CONTRACT_FIELDS_REMOVED_EVENT.name -> json.decodeFromString(ContractFieldsAddedEvent.serializer(), payload)
+            ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name -> json.decodeFromString(ContractFieldsAddedEvent.serializer(), payload)
+            ContractEvents.CONTRACT_FIELDS_REMOVED_EVENT.name -> json.decodeFromString(ContractFieldsRemovedEvent.serializer(), payload)
             ContractEvents.CONTRACT_FIELDS_RENAMED_EVENT.name -> json.decodeFromString(ContractFieldsRenamedEvent.serializer(), payload)
             else -> throw IllegalArgumentException()
         }
