@@ -1,13 +1,13 @@
 package com.siliconatom.achilles.dataingest.app
 
 import com.siliconatom.achilles.common.TimeServiceImpl
+import com.siliconatom.achilles.common.http.auth.FakeAuthHandler
 import com.siliconatom.achilles.contract.serialiser.ContractMetadataSerialiser
 import com.siliconatom.achilles.contract.serialiser.ContractPayloadSerialiser
 import com.siliconatom.achilles.dataingest.domain.DataIngestionCommandHandler
 import com.siliconatom.achilles.dataingest.domain.DataIngestionContractRepository
 import com.siliconatom.achilles.dataingest.http.DataIngestionController
 import com.siliconatom.achilles.dataingest.http.Server
-import com.siliconatom.achilles.dataingest.http.auth.FakeAuthHandler
 import com.siliconatom.achilles.dataingest.postgresrepository.PostgresDataIngestRepository
 import com.siliconatom.achilles.eventstore.postgres.PostgresEventStore
 import org.postgresql.ds.PGSimpleDataSource
