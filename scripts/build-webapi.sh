@@ -10,6 +10,10 @@ docker build -f ./docker/webapi.dockerfile \
   -t contract-webapi:latest \
   ./services/contract/app/build/distributions
 
+docker build -f ./docker/webapi.dockerfile \
+  -t segment-webapi:latest \
+  ./services/segment/app/build/distributions
+
 docker build -f ./docker/flyway.dockerfile \
   -t eventstore-migrator:latest \
   ./services/eventstore/postgres/src/main/resources/database-eventstore-postgres
