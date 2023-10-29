@@ -7,6 +7,7 @@ import io.ktor.server.application.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import java.util.*
 
 class SegmentController<T>(
     private val authHandler: Auth,
@@ -19,14 +20,31 @@ class SegmentController<T>(
 
     override fun startup(routing: Routing) {
         routing {
-            post("/segments") {
-                authHandler.authenticate(call.request.authorization() ?: "")
+            route("/segments") {
+                post {
+                    authHandler.authenticate(call.request.authorization() ?: "")
 
-                val request = call.receive<CreateSegmentRequest>()
-                val command = request.toCommand()
-                commandHandler.handle(command)
+                    val request = call.receive<CreateSegmentRequest>()
+                    val command = request.toCommand()
+                    commandHandler.handle(command)
 
-                call.respond(HttpStatusCode.Created)
+                    call.respond(HttpStatusCode.Created)
+                }
+
+                route("/{segmentId}") {
+                    post("/grouping-keys") {
+                        authHandler.authenticate(call.request.authorization() ?: "")
+
+                        val segmentIdString = call.parameters["segmentId"] ?: throw IllegalArgumentException()
+                        val segmentId = UUID.fromString(segmentIdString)
+
+                        val request = call.receive<SetSegmentGroupingKeysRequest>()
+                        val command = request.toCommand(segmentId)
+                        commandHandler.handle(command)
+
+                        call.respond(HttpStatusCode.Accepted)
+                    }
+                }
             }
         }
     }

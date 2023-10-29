@@ -12,3 +12,9 @@ data class CreateSegmentRequest(
     fun toCommand() = CreateSegmentCommand(name, description)
 }
 
+@Serializable
+data class SetSegmentGroupingKeysRequest(
+    val groupingKeys: List<SegmentGroupingKey>,
+) {
+    fun toCommand(segmentId: UUID) = SetSegmentGroupingKeysCommand(segmentId, groupingKeys)
+}
