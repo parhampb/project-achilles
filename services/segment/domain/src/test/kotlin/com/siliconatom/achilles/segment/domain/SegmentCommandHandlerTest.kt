@@ -22,7 +22,7 @@ class SegmentCommandHandlerTest {
     private val segmentName = "name"
     private val segmentDescription = "description"
     private val groupingKeys = listOf(SegmentGroupingKey("contractId", ContractField("fieldA", ContractFieldType.STRING)))
-    private val constraint = SegmentConstraint("contractId", ContractField("fieldA", ContractFieldType.STRING), SegmentConstraintOperatorString.EQUAL, "something")
+    private val constraint = SegmentConstraint("contractId", ContractField("fieldA", ContractFieldType.STRING), SegmentConstraintOperator.EQUAL, "something")
 
     @BeforeEach
     fun setup() {
@@ -136,7 +136,7 @@ class SegmentCommandHandlerTest {
             )
         )
 
-        val secondConstraint = SegmentConstraint("contractId", ContractField("fieldB", ContractFieldType.STRING), SegmentConstraintOperatorString.EQUAL, "something else")
+        val secondConstraint = SegmentConstraint("contractId", ContractField("fieldB", ContractFieldType.STRING), SegmentConstraintOperator.EQUAL, "something else")
 
         val command = UpdateSegmentConstraintsCommand(segmentId, addedConstraints = listOf(
             constraint,
