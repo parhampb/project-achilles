@@ -26,3 +26,6 @@ project(":data-ingest-http").projectDir = File("data-ingest/http")
 project(":data-ingest-postgres-repository").projectDir = File("data-ingest/postgres-repository")
 project(":data-ingest-serialiser").projectDir = File("data-ingest/serialiser")
 project(":data-ingest-app").projectDir = File("data-ingest/app")
+
+include("segment-domain")
+project(":segment-domain").projectDir = File("segment/domain")
