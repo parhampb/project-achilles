@@ -44,6 +44,19 @@ class SegmentController<T>(
 
                         call.respond(HttpStatusCode.Accepted)
                     }
+
+                    patch("/constraints") {
+                        authHandler.authenticate(call.request.authorization() ?: "")
+
+                        val segmentIdString = call.parameters["segmentId"] ?: throw IllegalArgumentException()
+                        val segmentId = UUID.fromString(segmentIdString)
+
+                        val request = call.receive<UpdateSegmentConstraintsRequest>()
+                        val command = request.toCommand(segmentId)
+                        commandHandler.handle(command)
+
+                        call.respond(HttpStatusCode.Accepted)
+                    }
                 }
             }
         }

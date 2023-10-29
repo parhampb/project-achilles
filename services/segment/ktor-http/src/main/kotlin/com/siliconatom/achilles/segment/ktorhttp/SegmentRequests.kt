@@ -18,3 +18,10 @@ data class SetSegmentGroupingKeysRequest(
 ) {
     fun toCommand(segmentId: UUID) = SetSegmentGroupingKeysCommand(segmentId, groupingKeys)
 }
+
+@Serializable
+data class UpdateSegmentConstraintsRequest(
+    val addedConstraints: List<SegmentConstraint>,
+) {
+    fun toCommand(segmentId: UUID) = UpdateSegmentConstraintsCommand(segmentId, addedConstraints, removedConstraints = emptyList())
+}
