@@ -33,3 +33,19 @@ data class SetSegmentGroupingKeysCommand(
         metadata[StandardMetadata.subject] = sub
     }
 }
+
+data class UpdateSegmentConstraintsCommand(
+    val segmentId: UUID,
+    val addedConstraints: List<SegmentConstraint>,
+    val removedConstraints: List<SegmentConstraint>,
+): MetadataCommand {
+    override val metadata: MutableMap<String, Any> = mutableMapOf()
+
+    init {
+        require(addedConstraints.isNotEmpty() || removedConstraints.isNotEmpty()) { "addedConstraints or removedConstraints must be populated" }
+    }
+
+    fun setSubject(sub: String) {
+        metadata[StandardMetadata.subject] = sub
+    }
+}

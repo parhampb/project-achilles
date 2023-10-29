@@ -7,7 +7,7 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
     private var name = ""
     private var description = ""
     private val groupingKeys = mutableListOf<SegmentGroupingKey>()
-
+    private val constraints = mutableSetOf<SegmentConstraint>()
 
     init {
         registerHandler<SegmentCreatedEvent>(SegmentEvents.CREATE_SEGMENT_EVENT.name) {
@@ -16,6 +16,9 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
         }
         registerHandler<SegmentGroupingKeyAddedEvent>(SegmentEvents.GROUPING_KEY_ADDED_EVENT.name) {
             groupingKeys.addAll(it.groupingKeys)
+        }
+        registerHandler<SegmentAddConstraintEvent>(SegmentEvents.ADD_CONSTRAINT_EVENT.name) {
+            constraints.add(it.constraint)
         }
     }
 
@@ -36,6 +39,14 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
         add(SegmentEvents.GROUPING_KEY_ADDED_EVENT.name, SegmentGroupingKeyAddedEvent(
             command.groupingKeys,
         ))
+    }
+
+    fun addConstraint(constraint: SegmentConstraint) {
+        if (groupingKeys.isEmpty()) throw IllegalArgumentException()
+
+        if (constraints.contains(constraint)) throw IllegalArgumentException()
+
+        add(SegmentEvents.ADD_CONSTRAINT_EVENT.name, SegmentAddConstraintEvent(constraint))
     }
 
 }
