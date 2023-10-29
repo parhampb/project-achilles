@@ -28,4 +28,6 @@ project(":data-ingest-serialiser").projectDir = File("data-ingest/serialiser")
 project(":data-ingest-app").projectDir = File("data-ingest/app")
 
 include("segment-domain")
+include("segment-ktor-http")
 project(":segment-domain").projectDir = File("segment/domain")
+project(":segment-ktor-http").projectDir = File("segment/ktor-http")
