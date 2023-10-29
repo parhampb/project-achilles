@@ -20,4 +20,12 @@ class SegmentCommandHandler<T>(
         return id
     }
 
+    fun handle(command: SetSegmentGroupingKeysCommand) {
+        val configuration = repository.load(command.segmentId.toString())
+
+        configuration.setGroupingKey(command)
+
+        repository.save(configuration)
+    }
+
 }

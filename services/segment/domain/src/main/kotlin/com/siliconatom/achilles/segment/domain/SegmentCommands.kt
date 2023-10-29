@@ -18,3 +18,18 @@ data class CreateSegmentCommand(
         metadata[StandardMetadata.subject] = sub
     }
 }
+
+data class SetSegmentGroupingKeysCommand(
+    val segmentId: UUID,
+    val groupingKeys: List<SegmentGroupingKey>,
+): MetadataCommand {
+    override val metadata: MutableMap<String, Any> = mutableMapOf()
+
+    init {
+        require(groupingKeys.isNotEmpty()) { "groupingKeys cannot be empty" }
+    }
+
+    fun setSubject(sub: String) {
+        metadata[StandardMetadata.subject] = sub
+    }
+}

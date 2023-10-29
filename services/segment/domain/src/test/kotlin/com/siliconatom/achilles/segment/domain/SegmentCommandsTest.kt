@@ -17,3 +17,13 @@ class CreateSegmentCommandTest {
     }
 
 }
+
+class SetSegmentGroupingKeysCommandTest {
+
+    @Test
+    fun `given empty groupingKeys, when creating command, then throw IllegalArgumentException`() {
+        val e = assertThrows<IllegalArgumentException> { SetSegmentGroupingKeysCommand(UUID.randomUUID(), groupingKeys = emptyList()) }
+        assertEquals("groupingKeys cannot be empty", e.message)
+    }
+
+}

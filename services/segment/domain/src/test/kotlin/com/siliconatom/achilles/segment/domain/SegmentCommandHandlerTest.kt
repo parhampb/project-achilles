@@ -21,6 +21,7 @@ class SegmentCommandHandlerTest {
     private val segmentId = idGeneratorService.generate()
     private val segmentName = "name"
     private val segmentDescription = "description"
+    private val groupingKeys = listOf(SegmentGroupingKey("contractId", ContractField("fieldA", ContractFieldType.STRING)))
 
     @BeforeEach
     fun setup() {
@@ -41,6 +42,46 @@ class SegmentCommandHandlerTest {
 
         assertEquals(expectedEventPayloads, eventStore.getAllPayloads())
         assertEquals(segmentId, id)
+    }
+
+    @Test
+    fun `given no events, when set grouping keys command supplied, then throw IllegalArgumentException`() {
+        val command = SetSegmentGroupingKeysCommand(segmentId, groupingKeys)
+
+        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+    }
+
+    @Test
+    fun `given segment exists, when set grouping keys command supplied, then raise SegmentGroupingKeyAddedEvent`() {
+        eventStore.append(
+            SEGMENT_STREAM, segmentId.toString(), listOf(
+                GenericEventEnvelope(SegmentEvents.CREATE_SEGMENT_EVENT.name, version = 1u, SegmentCreatedEvent(segmentName, segmentDescription)),
+            )
+        )
+
+        val command = SetSegmentGroupingKeysCommand(segmentId, groupingKeys)
+
+        commandHandler.handle(command)
+
+        val expectedEventPayloads = listOf(
+            SegmentCreatedEvent(segmentName, segmentDescription),
+            SegmentGroupingKeyAddedEvent(groupingKeys),
+        )
+
+        assertEquals(expectedEventPayloads, eventStore.getAllPayloads())
+    }
+
+    @Test
+    fun `given segment exists with grouping keys, when set grouping keys command supplied, then throw IllegalArgumentException`() {
+        eventStore.append(
+            SEGMENT_STREAM, segmentId.toString(), listOf(
+                GenericEventEnvelope(SegmentEvents.CREATE_SEGMENT_EVENT.name, version = 1u, SegmentCreatedEvent(segmentName, segmentDescription)),
+                GenericEventEnvelope(SegmentEvents.GROUPING_KEY_ADDED_EVENT.name, version = 2u, SegmentGroupingKeyAddedEvent(groupingKeys)),
+            )
+        )
+        val command = SetSegmentGroupingKeysCommand(segmentId, groupingKeys)
+
+        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
     }
 
 }

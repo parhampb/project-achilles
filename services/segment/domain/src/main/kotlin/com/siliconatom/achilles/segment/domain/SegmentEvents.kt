@@ -6,7 +6,7 @@ const val SEGMENT_STREAM = "SEGMENT"
 
 enum class SegmentEvents {
     CREATE_SEGMENT_EVENT,
-
+    GROUPING_KEY_ADDED_EVENT,
 }
 
 @Serializable
@@ -15,4 +15,7 @@ data class SegmentCreatedEvent(
     val description: String,
 )
 
-
+@Serializable
+data class SegmentGroupingKeyAddedEvent(
+    val groupingKeys: List<SegmentGroupingKey>,
+)

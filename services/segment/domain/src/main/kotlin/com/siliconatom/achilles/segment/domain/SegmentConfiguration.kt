@@ -6,6 +6,7 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
 
     private var name = ""
     private var description = ""
+    private val groupingKeys = mutableListOf<SegmentGroupingKey>()
 
 
     init {
@@ -13,7 +14,9 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
             name = it.name
             description = it.description
         }
-
+        registerHandler<SegmentGroupingKeyAddedEvent>(SegmentEvents.GROUPING_KEY_ADDED_EVENT.name) {
+            groupingKeys.addAll(it.groupingKeys)
+        }
     }
 
     fun create(command: CreateSegmentCommand) {
@@ -25,6 +28,14 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
                 command.description,
             )
         )
+    }
+
+    fun setGroupingKey(command: SetSegmentGroupingKeysCommand) {
+        if (groupingKeys.isNotEmpty()) throw IllegalArgumentException()
+
+        add(SegmentEvents.GROUPING_KEY_ADDED_EVENT.name, SegmentGroupingKeyAddedEvent(
+            command.groupingKeys,
+        ))
     }
 
 }
