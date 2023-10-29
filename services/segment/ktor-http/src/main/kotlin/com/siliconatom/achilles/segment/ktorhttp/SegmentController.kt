@@ -26,9 +26,11 @@ class SegmentController<T>(
 
                     val request = call.receive<CreateSegmentRequest>()
                     val command = request.toCommand()
-                    commandHandler.handle(command)
+                    val id = commandHandler.handle(command)
 
-                    call.respond(HttpStatusCode.Created)
+                    val response = CreateSegmentResponse(id.toString())
+
+                    call.respond(HttpStatusCode.Created, response)
                 }
 
                 route("/{segmentId}") {
