@@ -16,7 +16,7 @@ class PostgresDataIngestRepository(
     private val readerDataSource: DataSource,
     private val timeService: TimeService,
     tableName: String = "data_ingest.data_ingest_events"
-): DataIngestionRepository<PostgresDataIngestionBookmark> {
+): DataIngestionRepository<PostgresDataIngestBookmark> {
 
     private val md5Hasher = MessageDigest.getInstance("MD5")
     private val utc = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC")))
@@ -72,12 +72,12 @@ class PostgresDataIngestRepository(
         }
     }
 
-    override fun streamFrom(bookmark: DataIngestionBookmark<PostgresDataIngestionBookmark>): Iterable<EnclosedContractEvent<PostgresDataIngestionBookmark>> {
+    override fun streamFrom(bookmark: DataIngestionBookmark<PostgresDataIngestBookmark>): Iterable<EnclosedContractEvent<PostgresDataIngestBookmark>> {
         return DataIngestIterable(this::readPageEvents, bookmark.get(), 1000)
     }
 
-    private fun readPageEvents(bookmark: PostgresDataIngestionBookmark, limit: Int): List<EnclosedContractEvent<PostgresDataIngestionBookmark>> {
-        val events = mutableListOf<EnclosedContractEvent<PostgresDataIngestionBookmark>>()
+    private fun readPageEvents(bookmark: PostgresDataIngestBookmark, limit: Int): List<EnclosedContractEvent<PostgresDataIngestBookmark>> {
+        val events = mutableListOf<EnclosedContractEvent<PostgresDataIngestBookmark>>()
         readerDataSource.connection.use { conn ->
             conn.prepareStatement(READ_INGEST_DATA_PAGE_SQL).use { stmt ->
                 stmt.setLong(1, bookmark.get().txId)
@@ -95,7 +95,7 @@ class PostgresDataIngestRepository(
                         val event = DataIngestSerialiser.decode(eventPayloadJson)
                         val metadata = DataIngestSerialiser.decode(eventMetadataJson)
 
-                        val eventBookmark = PostgresDataIngestionBookmark(
+                        val eventBookmark = PostgresDataIngestBookmark(
                             rs.getLong("tx_id"),
                             rs.getInt("event_position"),
                         )

@@ -13,8 +13,6 @@ import java.util.*
 import kotlin.concurrent.thread
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotEquals
-import kotlin.test.assertNull
 
 class PostgresDataIngestRepositoryTest {
 
@@ -162,7 +160,7 @@ class PostgresDataIngestRepositoryTest {
 
     @Test
     fun `given events, when streamFrom is called with empty bookmark, then events are returned`() {
-        val bookmark = PostgresDataIngestionBookmark.createEmpty()
+        val bookmark = PostgresDataIngestBookmark.createEmpty()
         val iterable = repository.streamFrom(bookmark).iterator()
 
         insertData(listOf(
@@ -183,7 +181,7 @@ class PostgresDataIngestRepositoryTest {
             InsertDataFields(contractId.toString(), payload = """{"fieldA":"valueA"}""", metadata = "{}", txId = 1),
             InsertDataFields(contractId.toString(), payload = """{"fieldB":"valueB"}""", metadata = "{}", txId = 2),
         ))
-        val bookmark = PostgresDataIngestionBookmark(txId = 1L, eventPosition = 1)
+        val bookmark = PostgresDataIngestBookmark(txId = 1L, eventPosition = 1)
         val iterable = repository.streamFrom(bookmark).iterator()
 
         val actualData = iterable.iterator().next()
@@ -196,10 +194,10 @@ class PostgresDataIngestRepositoryTest {
 
     @Test
     fun `given no events, when streamFrom is called with empty bookmark and event added in after, then new events are returned`() {
-        val bookmark = PostgresDataIngestionBookmark.createEmpty()
+        val bookmark = PostgresDataIngestBookmark.createEmpty()
         val iterable = repository.streamFrom(bookmark).iterator()
 
-        var actualData: EnclosedContractEvent<PostgresDataIngestionBookmark>? = null
+        var actualData: EnclosedContractEvent<PostgresDataIngestBookmark>? = null
         val nextReaderThread = thread(start = true) {
             actualData = iterable.iterator().next()
         }
@@ -220,13 +218,7 @@ class PostgresDataIngestRepositoryTest {
         assertEquals(expectedData, actualData?.toContractEvent())
     }
 
-    private fun List<EnclosedContractEvent<PostgresDataIngestionBookmark>>.toContractEvents(): List<ContractEvent> {
-        return this.map {
-            ContractEvent(it.contractId, it.event)
-        }
-    }
-
-    private fun EnclosedContractEvent<PostgresDataIngestionBookmark>.toContractEvent(): ContractEvent {
+    private fun EnclosedContractEvent<PostgresDataIngestBookmark>.toContractEvent(): ContractEvent {
         return ContractEvent(contractId, event)
     }
 
