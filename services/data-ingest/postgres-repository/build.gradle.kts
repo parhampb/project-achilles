@@ -8,8 +8,8 @@ dependencies {
     implementation(project(":data-ingest-domain"))
     implementation(project(":data-ingest-serialiser"))
     implementation(libs.postgres)
+    implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.flyway)
     testImplementation(libs.testContainers)
-    testImplementation(libs.kotlinx.serialization.json)
 }

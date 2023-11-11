@@ -2,14 +2,19 @@ package com.siliconatom.achilles.dataingest.postgresrepository
 
 import com.siliconatom.achilles.common.FakeTimeService
 import com.siliconatom.achilles.dataingest.domain.ContractEvent
+import com.siliconatom.achilles.dataingest.domain.EnclosedContractEvent
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import java.security.MessageDigest
 import java.time.Instant
 import java.time.ZoneId
 import java.util.*
+import kotlin.concurrent.thread
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 
 class PostgresDataIngestRepositoryTest {
 
@@ -30,7 +35,7 @@ class PostgresDataIngestRepositoryTest {
     @BeforeEach
     fun setup() {
         val dataSource = TestDataSource.prepare()
-        repository = PostgresDataIngestRepository(dataSource, timeService, tableName)
+        repository = PostgresDataIngestRepository(dataSource, dataSource, timeService, tableName)
     }
 
     @Test
@@ -153,6 +158,103 @@ class PostgresDataIngestRepositoryTest {
         )
 
         val e = assertThrows<Exception> { repository.ingest(events) }
+    }
+
+    @Test
+    fun `given events, when streamFrom is called with empty bookmark, then events are returned`() {
+        val bookmark = PostgresDataIngestionBookmark.createEmpty()
+        val iterable = repository.streamFrom(bookmark).iterator()
+
+        insertData(listOf(
+            InsertDataFields(contractId.toString(), payload = """{"fieldA":"valueA"}""", metadata = "{}"),
+        ))
+
+        val actualData = iterable.iterator().next()
+        val expectedData = ContractEvent(
+            contractId,
+            mapOf(Pair("fieldA", "valueA")),
+        )
+        assertEquals(expectedData, actualData.toContractEvent())
+    }
+
+    @Test
+    fun `given events, when streamFrom is called with specific bookmark, then next events are returned`() {
+        insertData(listOf(
+            InsertDataFields(contractId.toString(), payload = """{"fieldA":"valueA"}""", metadata = "{}", txId = 1),
+            InsertDataFields(contractId.toString(), payload = """{"fieldB":"valueB"}""", metadata = "{}", txId = 2),
+        ))
+        val bookmark = PostgresDataIngestionBookmark(txId = 1L, eventPosition = 1)
+        val iterable = repository.streamFrom(bookmark).iterator()
+
+        val actualData = iterable.iterator().next()
+        val expectedData = ContractEvent(
+            contractId,
+            mapOf(Pair("fieldB", "valueB")),
+        )
+        assertEquals(expectedData, actualData.toContractEvent())
+    }
+
+    @Test
+    fun `given no events, when streamFrom is called with empty bookmark and event added in after, then new events are returned`() {
+        val bookmark = PostgresDataIngestionBookmark.createEmpty()
+        val iterable = repository.streamFrom(bookmark).iterator()
+
+        var actualData: EnclosedContractEvent<PostgresDataIngestionBookmark>? = null
+        val nextReaderThread = thread(start = true) {
+            actualData = iterable.iterator().next()
+        }
+
+        // make sure the wait has been called in ingest iterator
+        Thread.sleep(2000)
+
+        insertData(listOf(
+            InsertDataFields(contractId.toString(), payload = """{"fieldA":"valueA"}""", metadata = "{}"),
+        ))
+
+        nextReaderThread.join()
+
+        val expectedData = ContractEvent(
+            contractId,
+            mapOf(Pair("fieldA", "valueA")),
+        )
+        assertEquals(expectedData, actualData?.toContractEvent())
+    }
+
+    private fun List<EnclosedContractEvent<PostgresDataIngestionBookmark>>.toContractEvents(): List<ContractEvent> {
+        return this.map {
+            ContractEvent(it.contractId, it.event)
+        }
+    }
+
+    private fun EnclosedContractEvent<PostgresDataIngestionBookmark>.toContractEvent(): ContractEvent {
+        return ContractEvent(contractId, event)
+    }
+
+    private data class InsertDataFields(
+        val contractId: String,
+        val payload: String,
+        val metadata: String,
+        val txId: Int? = null,
+        var payloadHash: String = "",
+    )
+
+    private fun insertData(data: List<InsertDataFields>) {
+        val md5Hasher = MessageDigest.getInstance("MD5")
+        data.forEach {
+            it.payloadHash = md5Hasher.digest(it.payload.encodeToByteArray())
+                .joinToString(separator = "") { byte -> "%02x".format(byte) }
+        }
+
+        val insertSql = """
+            INSERT INTO $tableName (tx_id, event_position, inserted_at, contract_id, payload, metadata, payload_hash)
+            VALUES ${data.mapIndexed { index, it ->
+                "(${it.txId ?: "txid_current()"}, ${index + 1}, now(), '${it.contractId}', '${it.payload}', '${it.metadata}', '${it.payloadHash}')"        
+            }.joinToString()}
+        """.trimIndent()
+
+        print(insertSql)
+
+        TestDataSource.executeUpdate(insertSql)
     }
 
 }

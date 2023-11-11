@@ -1,8 +1,8 @@
 package com.siliconatom.achilles.dataingest.domain
 
-class DataIngestionCommandHandler<T>(
-    private val contractRepository: DataIngestionContractRepository<T>,
-    private val dataIngestionRepository: DataIngestionRepository,
+class DataIngestionCommandHandler<EventStoreBookmark, DataIngestBookmark>(
+    private val contractRepository: DataIngestionContractRepository<EventStoreBookmark>,
+    private val dataIngestionRepository: DataIngestionRepository<DataIngestBookmark>,
 ) {
 
     fun handle(command: IngestDataCommand) {

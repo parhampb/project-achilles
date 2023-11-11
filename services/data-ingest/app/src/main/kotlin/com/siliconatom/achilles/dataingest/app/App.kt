@@ -35,7 +35,8 @@ fun main() {
     )
     val contractRepository = DataIngestionContractRepository(eventStore)
     val ingestionRepository = PostgresDataIngestRepository(
-        dataSource,
+        writerDataSource = dataSource,
+        readerDataSource = dataSource,
         timeService,
         tableName = "data_ingest.data_ingest_events",
     )

@@ -1,9 +1,9 @@
 package com.siliconatom.achilles.dataingest.postgresrepository
 
 import com.siliconatom.achilles.common.TimeService
-import com.siliconatom.achilles.dataingest.domain.ContractEvent
-import com.siliconatom.achilles.dataingest.domain.DataIngestionRepository
+import com.siliconatom.achilles.dataingest.domain.*
 import com.siliconatom.achilles.dataingest.serialiser.DataIngestSerialiser
+import kotlinx.serialization.json.Json
 import org.postgresql.util.PGobject
 import java.security.MessageDigest
 import java.sql.Timestamp
@@ -13,9 +13,10 @@ import javax.sql.DataSource
 
 class PostgresDataIngestRepository(
     private val writerDataSource: DataSource,
+    private val readerDataSource: DataSource,
     private val timeService: TimeService,
     tableName: String = "data_ingest.data_ingest_events"
-): DataIngestionRepository {
+): DataIngestionRepository<PostgresDataIngestionBookmark> {
 
     private val md5Hasher = MessageDigest.getInstance("MD5")
     private val utc = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC")))
@@ -23,6 +24,15 @@ class PostgresDataIngestRepository(
     private val INSERT_INGEST_DATA_SQL = """
         INSERT INTO $tableName (tx_id, event_position, inserted_at, contract_id, payload, metadata, payload_hash)
             VALUES(txid_current(), ?, ?, ?, ?, ?, ?)
+    """.trimIndent()
+
+    private val READ_INGEST_DATA_PAGE_SQL = """
+        SELECT tx_id, event_position, contract_id, payload, metadata
+        FROM $tableName
+        WHERE tx_id > ?
+            OR (tx_id = ? AND event_position > ?)
+        ORDER BY tx_id, event_position
+        LIMIT ?
     """.trimIndent()
 
     override fun ingest(events: List<ContractEvent>) {
@@ -60,6 +70,49 @@ class PostgresDataIngestRepository(
                 conn.commit()
             }
         }
+    }
+
+    override fun streamFrom(bookmark: DataIngestionBookmark<PostgresDataIngestionBookmark>): Iterable<EnclosedContractEvent<PostgresDataIngestionBookmark>> {
+        return DataIngestIterable(this::readPageEvents, bookmark.get(), 1000)
+    }
+
+    private fun readPageEvents(bookmark: PostgresDataIngestionBookmark, limit: Int): List<EnclosedContractEvent<PostgresDataIngestionBookmark>> {
+        val events = mutableListOf<EnclosedContractEvent<PostgresDataIngestionBookmark>>()
+        readerDataSource.connection.use { conn ->
+            conn.prepareStatement(READ_INGEST_DATA_PAGE_SQL).use { stmt ->
+                stmt.setLong(1, bookmark.get().txId)
+                stmt.setLong(2, bookmark.get().txId)
+                stmt.setInt(3, bookmark.get().eventPosition)
+                stmt.setInt(4, limit)
+                stmt.executeQuery().use { rs ->
+                    while (rs.next()) {
+                        val eventPayloadString = rs.getString("payload")
+                        val eventMetadataString = rs.getString("metadata")
+
+                        val eventPayloadJson = Json.parseToJsonElement(eventPayloadString)
+                        val eventMetadataJson = Json.parseToJsonElement(eventMetadataString)
+
+                        val event = DataIngestSerialiser.decode(eventPayloadJson)
+                        val metadata = DataIngestSerialiser.decode(eventMetadataJson)
+
+                        val eventBookmark = PostgresDataIngestionBookmark(
+                            rs.getLong("tx_id"),
+                            rs.getInt("event_position"),
+                        )
+
+                        events.add(
+                            EnclosedContractEvent(
+                                UUID.fromString(rs.getString("contract_id")),
+                                event,
+                                eventBookmark,
+                                metadata,
+                            )
+                        )
+                    }
+                }
+            }
+        }
+        return events
     }
 
 }

@@ -13,7 +13,7 @@ class DataIngestionCommandHandlerTest {
     private lateinit var eventStore: InMemoryEventStore
     private lateinit var ingestStore: InMemoryDataIngestionRepository
     private lateinit var contractRepository: DataIngestionContractRepository<Int>
-    private lateinit var commandHandler: DataIngestionCommandHandler<Int>
+    private lateinit var commandHandler: DataIngestionCommandHandler<Int, Int>
 
     private val contractId = UUID.randomUUID()
 

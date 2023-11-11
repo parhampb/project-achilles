@@ -6,3 +6,10 @@ data class ContractEvent(
     val contractId: UUID,
     val event: Map<String, Any>,
 )
+
+data class EnclosedContractEvent<T>(
+    val contractId: UUID,
+    val event: Map<String, Any>,
+    val bookmark: DataIngestionBookmark<T>,
+    val metadata: Map<String, Any>,
+)

@@ -13,9 +13,9 @@ import kotlinx.serialization.json.Json
 import java.util.*
 
 
-class DataIngestionController<T>(
+class DataIngestionController<EventStoreBookmark, DataIngestBookmark>(
     private val authHandler: Auth,
-    private val commandHandler: DataIngestionCommandHandler<T>
+    private val commandHandler: DataIngestionCommandHandler<EventStoreBookmark, DataIngestBookmark>
 ): Controller {
 
     override fun setupCustomModules(application: Application) {
