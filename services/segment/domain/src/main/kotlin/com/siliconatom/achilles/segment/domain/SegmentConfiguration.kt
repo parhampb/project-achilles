@@ -1,6 +1,9 @@
 package com.siliconatom.achilles.segment.domain
 
+import com.siliconatom.achilles.contract.domain.ContractEvents
+import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.eventstore.api.AggregateRoot
+import kotlin.math.absoluteValue
 
 class SegmentConfiguration(id: String): AggregateRoot(id) {
 
@@ -47,6 +50,112 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
         if (constraints.contains(constraint)) throw IllegalArgumentException()
 
         add(SegmentEvents.ADD_CONSTRAINT_EVENT.name, SegmentAddConstraintEvent(constraint))
+    }
+
+    fun contractFieldMatchesSegmentConstraints(contractId: String, event: Map<String, Any>): Map<String, Any> {
+        val segmentApprovedFields = mutableMapOf<String, Any>()
+        val constraintContractIds = constraints.filter { it.contractId == contractId }.toSet()
+
+        if (constraintContractIds.isEmpty()) {
+            return emptyMap()
+        }
+
+        constraintContractIds.forEach { constraint ->
+            event[constraint.contractField.name]?.let { fieldValue ->
+                when (constraint.contractField.type) {
+                    ContractFieldType.STRING -> {
+                        val stringFieldValue = fieldValue as String
+                        when (constraint.operator) {
+                            SegmentConstraintOperator.EQUAL -> {
+                                if (stringFieldValue == constraint.value) {
+                                    segmentApprovedFields[constraint.contractField.name] = stringFieldValue
+                                }
+                            }
+                            SegmentConstraintOperator.NOT_EQUAL -> {
+                                if (stringFieldValue != constraint.value) {
+                                    segmentApprovedFields[constraint.contractField.name] = stringFieldValue
+                                }
+                            }
+                            else -> throw IllegalArgumentException()
+                        }
+                    }
+                    ContractFieldType.INTEGER -> {
+                        val intFieldValue = fieldValue as Long
+                        val constraintValue = constraint.value.toLong()
+                        when (constraint.operator) {
+                            SegmentConstraintOperator.EQUAL -> {
+                                if (intFieldValue == constraintValue) {
+                                    segmentApprovedFields[constraint.contractField.name] = intFieldValue
+                                }
+                            }
+                            SegmentConstraintOperator.NOT_EQUAL -> {
+                                if (intFieldValue != constraintValue) {
+                                    segmentApprovedFields[constraint.contractField.name] = intFieldValue
+                                }
+                            }
+                            SegmentConstraintOperator.GREATER_THAN -> {
+                                if (intFieldValue > constraintValue) {
+                                    segmentApprovedFields[constraint.contractField.name] = intFieldValue
+                                }
+                            }
+                            SegmentConstraintOperator.LESS_THAN -> {
+                                if (intFieldValue < constraintValue) {
+                                    segmentApprovedFields[constraint.contractField.name] = intFieldValue
+                                }
+                            }
+                            SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> {
+                                if (intFieldValue >= constraintValue) {
+                                    segmentApprovedFields[constraint.contractField.name] = intFieldValue
+                                }
+                            }
+                            SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> {
+                                if (intFieldValue <= constraintValue) {
+                                    segmentApprovedFields[constraint.contractField.name] = intFieldValue
+                                }
+                            }
+                        }
+                    }
+                    ContractFieldType.DECIMAL -> {
+                        val floatingFieldValue = fieldValue as Double
+                        val constraintValue = constraint.value.toDouble()
+                        when (constraint.operator) {
+                            SegmentConstraintOperator.EQUAL -> {
+                                if ((floatingFieldValue - constraintValue).absoluteValue < 0.00001) {
+                                    segmentApprovedFields[constraint.contractField.name] = floatingFieldValue
+                                }
+                            }
+                            SegmentConstraintOperator.NOT_EQUAL -> {
+                                if ((floatingFieldValue - constraintValue).absoluteValue > 0.00001) {
+                                    segmentApprovedFields[constraint.contractField.name] = floatingFieldValue
+                                }
+                            }
+                            SegmentConstraintOperator.GREATER_THAN -> {
+                                if (floatingFieldValue > constraintValue) {
+                                    segmentApprovedFields[constraint.contractField.name] = floatingFieldValue
+                                }
+                            }
+                            SegmentConstraintOperator.LESS_THAN -> {
+                                if (floatingFieldValue < constraintValue) {
+                                    segmentApprovedFields[constraint.contractField.name] = floatingFieldValue
+                                }
+                            }
+                            SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> {
+                                if (floatingFieldValue >= constraintValue) {
+                                    segmentApprovedFields[constraint.contractField.name] = floatingFieldValue
+                                }
+                            }
+                            SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> {
+                                if (floatingFieldValue <= constraintValue) {
+                                    segmentApprovedFields[constraint.contractField.name] = floatingFieldValue
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return segmentApprovedFields
     }
 
 }
