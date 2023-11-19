@@ -23,7 +23,7 @@ class SegmentConfigurationTest {
     fun setup() {
         segment = SegmentConfiguration(segmentId.toString())
         segment.create(CreateSegmentCommand("name", "description"))
-        segment.setGroupingKey(SetSegmentGroupingKeysCommand(segmentId, listOf(SegmentGroupingKey("contractId", ContractField("fieldA", ContractFieldType.STRING)))))
+        segment.setGroupingKey(SetSegmentGroupingKeysCommand(segmentId, listOf(SegmentGroupingKey(ContractField("fieldA", ContractFieldType.STRING)))))
     }
 
     @Test

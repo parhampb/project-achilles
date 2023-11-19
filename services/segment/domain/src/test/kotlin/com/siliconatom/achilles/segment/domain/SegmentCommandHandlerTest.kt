@@ -21,7 +21,7 @@ class SegmentCommandHandlerTest {
     private val segmentId = idGeneratorService.generate()
     private val segmentName = "name"
     private val segmentDescription = "description"
-    private val groupingKeys = listOf(SegmentGroupingKey("contractId", ContractField("fieldA", ContractFieldType.STRING)))
+    private val groupingKeys = listOf(SegmentGroupingKey(ContractField("fieldA", ContractFieldType.STRING)))
     private val constraint = SegmentConstraint("contractId", ContractField("fieldA", ContractFieldType.STRING), SegmentConstraintOperator.EQUAL, "something")
 
     @BeforeEach

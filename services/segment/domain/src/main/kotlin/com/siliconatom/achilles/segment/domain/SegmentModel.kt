@@ -22,6 +22,5 @@ data class SegmentConstraint(
 
 @Serializable
 data class SegmentGroupingKey(
-    val contractId: String,
     val contractField: ContractField,
 )
