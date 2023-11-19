@@ -12,16 +12,16 @@ class CommandHandler(
             if (segment.isGroupingKeysPartOfEvent(command.event)) {
                 val groupingKeys = segment.getGroupingValuesFromEvent(command.event)
 
-                val existingFields = segmentDataProcessorRepository.load(segment.id, groupingKeys)
+                val existingFields = segmentDataProcessorRepository.load(segment, groupingKeys)
 
                 if (!segment.areConstraintsMet(existingFields)) {
                     val matchedFields = segment.contractFieldMatchesSegmentConstraints(command.contractId.toString(), command.event).toMutableMap()
                     existingFields.keys.forEach { matchedFields.remove(it) }
 
                     if (segment.areConstraintsMet(existingFields)) {
-                        segmentDataProcessorRepository.save(segment.id, groupingKeys, matchedFields + existingFields)
+                        segmentDataProcessorRepository.save(segment, groupingKeys, matchedFields + existingFields)
                     } else {
-                        segmentDataProcessorRepository.progress(segment.id, groupingKeys, matchedFields)
+                        segmentDataProcessorRepository.progress(segment, groupingKeys, matchedFields)
                     }
                 }
             }
