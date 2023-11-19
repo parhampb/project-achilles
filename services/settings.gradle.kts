@@ -38,5 +38,7 @@ project(":segment-app").projectDir = File("segment/app")
 
 include("segment-processor-domain")
 include("segment-processor-postgres-repository")
+include("segment-processor-app")
 project(":segment-processor-domain").projectDir = File("segment-processor/domain")
 project(":segment-processor-postgres-repository").projectDir = File("segment-processor/postgres-repository")
+project(":segment-processor-app").projectDir = File("segment-processor/app")
