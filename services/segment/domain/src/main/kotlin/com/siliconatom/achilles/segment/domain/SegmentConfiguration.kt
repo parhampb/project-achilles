@@ -1,6 +1,5 @@
 package com.siliconatom.achilles.segment.domain
 
-import com.siliconatom.achilles.contract.domain.ContractEvents
 import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.eventstore.api.AggregateRoot
 import kotlin.math.absoluteValue
@@ -156,6 +155,33 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
         }
 
         return segmentApprovedFields
+    }
+
+    fun isGroupingKeysPartOfEvent(event: Map<String, Any>): Boolean {
+        val groupingKeyNames = groupingKeys.map { it.contractField.name }
+        return event.keys.containsAll(groupingKeyNames)
+    }
+
+    fun getGroupingValuesFromEvent(event: Map<String, Any>): List<Any> {
+        val groupingKeyNames = groupingKeys.map { it.contractField.name }
+        if (!event.keys.containsAll(groupingKeyNames)) {
+            throw IllegalArgumentException()
+        }
+
+        val groupingKeyValues = mutableListOf<Any>()
+
+        groupingKeyNames.forEach { key ->
+            groupingKeyValues.add(event[key]!!)
+        }
+
+        return groupingKeyValues
+    }
+
+    // TODO this means that we currently have a constraint where field names are unique globally
+    fun areConstraintsMet(existingFields: Map<String, Any>): Boolean {
+        val constraintNames = constraints.map { it.contractField.name }.toSet()
+
+        return existingFields.keys == constraintNames
     }
 
 }
