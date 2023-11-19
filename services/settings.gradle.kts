@@ -35,3 +35,6 @@ project(":segment-domain").projectDir = File("segment/domain")
 project(":segment-serialiser").projectDir = File("segment/serialiser")
 project(":segment-ktor-http").projectDir = File("segment/ktor-http")
 project(":segment-app").projectDir = File("segment/app")
+
+include("segment-processor-domain")
+project(":segment-processor-domain").projectDir = File("segment-processor/domain")
