@@ -37,4 +37,6 @@ project(":segment-ktor-http").projectDir = File("segment/ktor-http")
 project(":segment-app").projectDir = File("segment/app")
 
 include("segment-processor-domain")
+include("segment-processor-postgres-repository")
 project(":segment-processor-domain").projectDir = File("segment-processor/domain")
+project(":segment-processor-postgres-repository").projectDir = File("segment-processor/postgres-repository")
