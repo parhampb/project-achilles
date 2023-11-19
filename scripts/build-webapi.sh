@@ -14,6 +14,10 @@ docker build -f ./docker/webapi.dockerfile \
   -t segment-webapi:latest \
   ./services/segment/app/build/distributions
 
+docker build -f ./docker/webapi.dockerfile \
+  -t segment-processor-rmp:latest \
+  ./services/segment-processor/app/build/distributions
+
 docker build -f ./docker/flyway.dockerfile \
   -t eventstore-migrator:latest \
   ./services/eventstore/postgres/src/main/resources/database-eventstore-postgres
@@ -21,3 +25,7 @@ docker build -f ./docker/flyway.dockerfile \
 docker build -f ./docker/flyway.dockerfile \
   -t data-ingest-migrator:latest \
   ./services/data-ingest/postgres-repository/src/main/resources/database-data-ingest-postgres-repository
+
+docker build -f ./docker/flyway.dockerfile \
+  -t segment-procesor-migrator:latest \
+  ./services/segment-processor/postgres-repository/src/main/resources/database-segment-processor-postgres-repository
