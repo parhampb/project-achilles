@@ -1,0 +1,281 @@
+package com.siliconatom.achilles.segmentprocessor.postgresrepository
+
+import com.siliconatom.achilles.contract.domain.ContractField
+import com.siliconatom.achilles.contract.domain.ContractFieldType
+import com.siliconatom.achilles.segment.domain.*
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Test
+import java.util.UUID
+import javax.sql.DataSource
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class PostgresRepositoryTest {
+
+    private lateinit var repository: PostgresRepository
+
+    private val contractId = UUID.randomUUID().toString()
+    private val segmentId = UUID.randomUUID().toString()
+    private val segment = SegmentConfiguration(segmentId)
+    private val groupingKeysConstraints = listOf(SegmentGroupingKey(ContractField("fieldGK", ContractFieldType.INTEGER)))
+    private val groupingKeysUser1 = listOf(10L)
+
+    private lateinit var dataSource: DataSource
+
+    init {
+        segment.setGroupingKey(SetSegmentGroupingKeysCommand(UUID.fromString(segmentId), groupingKeysConstraints))
+        segment.addConstraint(
+            SegmentConstraint(
+                contractId,
+                ContractField("fieldA", ContractFieldType.STRING),
+                SegmentConstraintOperator.EQUAL,
+                "valueA",
+            )
+        )
+        segment.addConstraint(
+            SegmentConstraint(
+                contractId,
+                ContractField("fieldB", ContractFieldType.INTEGER),
+                SegmentConstraintOperator.EQUAL,
+                "10",
+            )
+        )
+        segment.addConstraint(
+            SegmentConstraint(
+                contractId,
+                ContractField("fieldC", ContractFieldType.DECIMAL),
+                SegmentConstraintOperator.EQUAL,
+                "3.14",
+            )
+        )
+    }
+
+    @BeforeEach
+    fun setup() {
+        dataSource = TestDataSource.prepare()
+        repository = PostgresRepository(dataSource)
+        PostgresRepository.initialiseSegmentTable(dataSource, segment)
+    }
+
+    @Test
+    fun `given no segment data, when loading for grouping key, then return empty map`() {
+        val data = repository.load(segment, groupingKeysUser1)
+
+        assertEquals(emptyMap(), data)
+    }
+
+    @Test
+    fun `given semi segment data, when loading for grouping key, then return filled in values only`() {
+        TestDataSource.executeUpdate("""
+            INSERT INTO $SEGMENT_PROCESSOR_SCHEMA."${segment.id}" ("fieldGK", __is_complete, "fieldA", "fieldB", "fieldC")
+            VALUES (10, false, 'valueA', 5, null)
+        """.trimIndent())
+
+        val actualData = repository.load(segment, groupingKeysUser1)
+        val expectedData = mapOf(
+            Pair("fieldA", "valueA"),
+            Pair("fieldB", 5L),
+        )
+        assertEquals(expectedData, actualData)
+    }
+
+    @Test
+    fun `given completed segment data, when loading for grouping key, then return full values`() {
+        TestDataSource.executeUpdate("""
+            INSERT INTO $SEGMENT_PROCESSOR_SCHEMA."${segment.id}" ("fieldGK", __is_complete, "fieldA", "fieldB", "fieldC")
+            VALUES (10, false, 'valueA', 5, 3.14)
+        """.trimIndent())
+
+        val actualData = repository.load(segment, groupingKeysUser1)
+        val expectedData = mapOf(
+            Pair("fieldA", "valueA"),
+            Pair("fieldB", 5L),
+            Pair("fieldC", 3.14),
+        )
+        assertEquals(expectedData, actualData)
+    }
+
+    @Test
+    fun `given no segment data, when event progresses, then save the new fields in repository`() {
+        repository.progress(segment, groupingKeysUser1, mapOf(Pair("fieldA", "valueA")))
+
+        TestDataSource.executeQuery("""
+            SELECT "fieldGK", __is_complete, "fieldA", "fieldB", "fieldC"
+            FROM $SEGMENT_PROCESSOR_SCHEMA."${segment.id}"
+        """.trimIndent()).use { rs ->
+            rs.next()
+
+            assertEquals(10L, rs.getLong("fieldGK"))
+            assertFalse(rs.wasNull())
+            assertEquals(false, rs.getBoolean("__is_complete"))
+            assertFalse(rs.wasNull())
+            assertEquals("valueA", rs.getString("fieldA"))
+            assertFalse(rs.wasNull())
+            rs.getLong("fieldB")
+            assertTrue(rs.wasNull())
+            rs.getDouble("fieldC")
+            assertTrue(rs.wasNull())
+
+            assertFalse(rs.next())
+        }
+    }
+
+    @Test
+    fun `given segment data, when event progresses with new fields only, then new fields are saved in repository`() {
+        TestDataSource.executeUpdate("""
+            INSERT INTO $SEGMENT_PROCESSOR_SCHEMA."${segment.id}" ("fieldGK", __is_complete, "fieldA", "fieldB", "fieldC")
+            VALUES (10, false, 'valueA', null, null)
+        """.trimIndent())
+
+        repository.progress(segment, groupingKeysUser1, mapOf(Pair("fieldB", 10L)))
+
+        TestDataSource.executeQuery("""
+            SELECT "fieldGK", __is_complete, "fieldA", "fieldB", "fieldC"
+            FROM $SEGMENT_PROCESSOR_SCHEMA."${segment.id}"
+        """.trimIndent()).use { rs ->
+            rs.next()
+
+            assertEquals(10L, rs.getLong("fieldGK"))
+            assertFalse(rs.wasNull())
+            assertEquals(false, rs.getBoolean("__is_complete"))
+            assertFalse(rs.wasNull())
+            assertEquals("valueA", rs.getString("fieldA"))
+            assertFalse(rs.wasNull())
+            assertEquals(10L, rs.getLong("fieldB"))
+            assertFalse(rs.wasNull())
+            rs.getDouble("fieldC")
+            assertTrue(rs.wasNull())
+
+            assertFalse(rs.next())
+        }
+    }
+
+    @Test
+    fun `given no segment data, when event saves, then save the new fields in repository and update complete flag`() {
+        repository.save(segment, groupingKeysUser1, mapOf(
+            Pair("fieldA", "valueA"),
+            Pair("fieldB", 10L),
+            Pair("fieldC", 3.14),
+        ))
+
+        TestDataSource.executeQuery("""
+            SELECT "fieldGK", __is_complete, "fieldA", "fieldB", "fieldC"
+            FROM $SEGMENT_PROCESSOR_SCHEMA."${segment.id}"
+        """.trimIndent()).use { rs ->
+            rs.next()
+
+            assertEquals(10L, rs.getLong("fieldGK"))
+            assertEquals(true, rs.getBoolean("__is_complete"))
+            assertEquals("valueA", rs.getString("fieldA"))
+            assertEquals(10L, rs.getLong("fieldB"))
+            assertEquals(3.14, rs.getDouble("fieldC"))
+
+            assertFalse(rs.next())
+        }
+    }
+
+    @Test
+    fun `given segment data, when event saves with new fields, then new fields are saved in repository and complete flag is set to true`() {
+        TestDataSource.executeUpdate("""
+            INSERT INTO $SEGMENT_PROCESSOR_SCHEMA."${segment.id}" ("fieldGK", __is_complete, "fieldA", "fieldB", "fieldC")
+            VALUES (10, false, 'valueA', null, null)
+        """.trimIndent())
+
+        repository.save(segment, groupingKeysUser1, mapOf(
+            Pair("fieldA", "valueA"),
+            Pair("fieldB", 10L),
+            Pair("fieldC", 3.14),
+        ))
+
+        TestDataSource.executeQuery("""
+            SELECT "fieldGK", __is_complete, "fieldA", "fieldB", "fieldC"
+            FROM $SEGMENT_PROCESSOR_SCHEMA."${segment.id}"
+        """.trimIndent()).use { rs ->
+            rs.next()
+
+            assertEquals(10L, rs.getLong("fieldGK"))
+            assertEquals(true, rs.getBoolean("__is_complete"))
+            assertEquals("valueA", rs.getString("fieldA"))
+            assertEquals(10L, rs.getLong("fieldB"))
+            assertEquals(3.14, rs.getDouble("fieldC"))
+
+            assertFalse(rs.next())
+        }
+    }
+
+    @Nested
+    inner class TableInitialisationTests {
+
+        @BeforeEach
+        fun setup() {
+            /// make sure we clear out all data
+            dataSource = TestDataSource.prepare()
+        }
+
+        @Test
+        fun `given table does not exist, when checking isSegmentTableInitialised, then return false`() {
+            assertFalse(PostgresRepository.isSegmentTableInitialised(dataSource, segment))
+        }
+
+        @Test
+        fun `given table does exist, when checking isSegmentTableInitialised, then return true`() {
+            TestDataSource.executeUpdate("""
+                CREATE TABLE $SEGMENT_PROCESSOR_SCHEMA."${segment.id}"
+                (
+                    fieldGK BIGINT NOT NULL,
+                    __is_complete BOOLEAN NOT NULL,
+                    fieldA TEXT,
+                    fieldB BIGINT,
+                    fieldC DECIMAL,
+                    PRIMARY KEY (fieldGK)
+                )
+            """.trimIndent())
+
+            assertTrue(PostgresRepository.isSegmentTableInitialised(dataSource, segment))
+        }
+
+        @Test
+        fun `given table does not exist, when using initialiseSegmentTable, then initialise table with correct columns`() {
+            PostgresRepository.initialiseSegmentTable(dataSource, segment)
+
+            TestDataSource.executeQuery("""
+                SELECT column_name, is_nullable, data_type
+                FROM information_schema.columns
+                WHERE table_schema = '$SEGMENT_PROCESSOR_SCHEMA'
+                    AND table_name = '${segment.id}'
+                ORDER BY ordinal_position ASC
+            """.trimIndent()).use { rs ->
+                rs.next()
+                assertEquals("fieldGK", rs.getString("column_name"))
+                assertFalse(rs.getBoolean("is_nullable"))
+                assertEquals("bigint", rs.getString("data_type"))
+
+                rs.next()
+                assertEquals("__is_complete", rs.getString("column_name"))
+                assertFalse(rs.getBoolean("is_nullable"))
+                assertEquals("boolean", rs.getString("data_type"))
+
+                rs.next()
+                assertEquals("fieldA", rs.getString("column_name"))
+                assertTrue(rs.getBoolean("is_nullable"))
+                assertEquals("text", rs.getString("data_type"))
+
+                rs.next()
+                assertEquals("fieldB", rs.getString("column_name"))
+                assertTrue(rs.getBoolean("is_nullable"))
+                assertEquals("bigint", rs.getString("data_type"))
+
+                rs.next()
+                assertEquals("fieldC", rs.getString("column_name"))
+                assertTrue(rs.getBoolean("is_nullable"))
+                assertEquals("numeric", rs.getString("data_type"))
+
+                assertFalse(rs.next())
+            }
+        }
+
+    }
+
+}
