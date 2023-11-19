@@ -5,7 +5,7 @@ import com.siliconatom.achilles.segment.domain.SegmentConfiguration
 import com.siliconatom.achilles.segmentprocessor.domain.SegmentDataProcessorRepository
 import javax.sql.DataSource
 
-const val SEGMENT_PROCESSOR_SCHEMA = "segment_data_processing"
+const val SEGMENT_PROCESSOR_SCHEMA = "segment_processor"
 class PostgresRepository(
     private val dataSource: DataSource,
 ): SegmentDataProcessorRepository {
