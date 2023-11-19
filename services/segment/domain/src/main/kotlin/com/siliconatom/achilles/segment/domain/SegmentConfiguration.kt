@@ -157,6 +157,14 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
         return segmentApprovedFields
     }
 
+    fun getGroupingKeys(): List<SegmentGroupingKey> {
+        return groupingKeys
+    }
+
+    fun getConstraints(): Set<SegmentConstraint> {
+        return constraints
+    }
+
     fun isGroupingKeysPartOfEvent(event: Map<String, Any>): Boolean {
         val groupingKeyNames = groupingKeys.map { it.contractField.name }
         return event.keys.containsAll(groupingKeyNames)
