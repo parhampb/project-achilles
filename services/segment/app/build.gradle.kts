@@ -18,11 +18,9 @@ tasks {
     distZip {
         enabled = false
     }
-    distTar {
-        archiveBaseName.set("app")
-    }
 }
 
 application {
+    applicationName = "app"
     mainClass.set("com.siliconatom.achilles.segment.app.AppKt")
 }
