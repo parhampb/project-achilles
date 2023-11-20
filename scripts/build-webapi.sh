@@ -2,19 +2,19 @@
 set -eox pipefail
 
 (cd ./services && ./gradlew build)
-docker build -f ./docker/webapi.dockerfile \
+docker build -f ./docker/application.dockerfile \
   -t data-ingest-webapi:latest \
   ./services/data-ingest/app/build/distributions
 
-docker build -f ./docker/webapi.dockerfile \
+docker build -f ./docker/application.dockerfile \
   -t contract-webapi:latest \
   ./services/contract/app/build/distributions
 
-docker build -f ./docker/webapi.dockerfile \
+docker build -f ./docker/application.dockerfile \
   -t segment-webapi:latest \
   ./services/segment/app/build/distributions
 
-docker build -f ./docker/webapi.dockerfile \
+docker build -f ./docker/application.dockerfile \
   -t segment-processor-rmp:latest \
   ./services/segment-processor/app/build/distributions
 
