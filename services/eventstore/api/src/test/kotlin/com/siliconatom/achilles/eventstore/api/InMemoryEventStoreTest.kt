@@ -1,8 +1,11 @@
 package com.siliconatom.achilles.eventstore.api
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.time.Duration
+import kotlin.concurrent.thread
 
 class InMemoryEventStoreTest {
 
@@ -184,6 +187,106 @@ class InMemoryEventStoreTest {
 
         val metadata = eventStore.readStreamMetadata(streamType1, streamId1)
         assertEquals(StreamMetadata(streamType1, streamId1, version2, lastEventType = "test2"), metadata)
+    }
+
+    @Test
+    fun `given no events, when streamFrom, then return nothing`() {
+        val eventsRead = mutableListOf<StreamEnclosedEnvelope<Int>>()
+
+        thread(start = true) {
+            val delayFunction: (retryCount: Int) -> Duration = {
+                if (it < 2) {
+                    Duration.ofMillis(250)
+                } else {
+                    throw RuntimeException()
+                }
+            }
+
+            try {
+                eventStore.streamFrom(InMemoryBookmark(position = 0), delayFunction).forEach {
+                    eventsRead.add(it)
+                }
+            } catch (e: RuntimeException) {
+                // this is assumed, mainly to stop redundant logging of thread crash
+            }
+        }.join()
+
+        assertTrue(eventsRead.isEmpty())
+    }
+
+    @Test
+    fun `given no events, when streamFrom and new events added, then return new events`() {
+        val envelopeStart = GenericEventEnvelope(eventType = "test", version1, payload = "some payload", hashMapOf())
+        val eventsRead = mutableListOf<StreamEnclosedEnvelope<Int>>()
+
+        thread(start = true) {
+            var eventAdded = false
+            val delayFunction: (retryCount: Int) -> Duration = {
+                if (it == 2 && !eventAdded) {
+                    eventStore.append(streamType1, streamId1, listOf(envelopeStart))
+                    eventAdded = true
+                    Duration.ofMillis(100)
+                } else if (it < 4) {
+                    Duration.ofMillis(100)
+                } else {
+                    throw RuntimeException()
+                }
+            }
+
+            try {
+                eventStore.streamFrom(InMemoryBookmark(position = 0), delayFunction).forEach {
+                    eventsRead.add(it)
+                }
+            } catch (e: RuntimeException) {
+                // this is assumed, mainly to stop redundant logging of thread crash
+            }
+        }.join()
+
+        val expectedEvents = listOf(
+            StreamEnclosedEnvelope(streamType1, streamId1, PersistedEventEnvelope(InMemoryBookmark(1), "test", version = 1u, "some payload", hashMapOf())),
+        )
+
+        assertEquals(expectedEvents, eventsRead)
+    }
+
+    @Test
+    fun `given events, when streamFrom at the start, then return existing events`() {
+        val envelopeStart = GenericEventEnvelope(eventType = "test1", version1, payload = "some payload 1", hashMapOf())
+        eventStore.append(streamType2, streamId2, listOf(envelopeStart))
+
+        val envelopeStart2 = GenericEventEnvelope(eventType = "test2", version2, payload = "some payload 2", hashMapOf())
+
+        val eventsRead = mutableListOf<StreamEnclosedEnvelope<Int>>()
+
+        thread(start = true) {
+            var eventAdded = false
+            val delayFunction: (retryCount: Int) -> Duration = {
+                if (it == 2 && !eventAdded) {
+                    eventStore.append(streamType1, streamId1, listOf(envelopeStart2))
+                    eventAdded = true
+                    Duration.ofMillis(100)
+                } else if (it < 4) {
+                    Duration.ofMillis(100)
+                } else {
+                    throw RuntimeException()
+                }
+            }
+
+            try {
+                eventStore.streamFrom(InMemoryBookmark(position = 0), delayFunction).forEach {
+                    eventsRead.add(it)
+                }
+            } catch (e: RuntimeException) {
+                // this is assumed, mainly to stop redundant logging of thread crash
+            }
+        }.join()
+
+        val expectedEvents = listOf(
+            StreamEnclosedEnvelope(streamType2, streamId2, PersistedEventEnvelope(InMemoryBookmark(1), "test1", version = 1u, "some payload 1", hashMapOf())),
+            StreamEnclosedEnvelope(streamType1, streamId1, PersistedEventEnvelope(InMemoryBookmark(2), "test2", version = 2u, "some payload 2", hashMapOf())),
+        )
+
+        assertEquals(expectedEvents, eventsRead)
     }
 
 }

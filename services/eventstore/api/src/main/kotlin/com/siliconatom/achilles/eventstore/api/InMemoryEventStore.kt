@@ -21,6 +21,10 @@ class InMemoryEventStore: EventStore<Int> {
         return events.filter { it.bookmarkedEventEnvelope.getBookmark().get() > bookmark.get() }
     }
 
+    fun streamFrom(bookmark: Bookmark<Int>, delayFunction: DelayFunction): Iterable<StreamEnclosedEnvelope<Int>> {
+        return EventIterable(this::readPageEvents, bookmark.get(), 1000, delayFunction)
+    }
+
     override fun append(streamType: String, streamId: String, events: List<EventEnvelope>) {
         events.forEach {
             val bookmarked = PersistedEventEnvelope(
@@ -32,6 +36,13 @@ class InMemoryEventStore: EventStore<Int> {
             )
             this.events.add(StreamEnclosedEnvelope(streamType, streamId, bookmarked))
         }
+    }
+
+    private fun readPageEvents(bookmark: Int, limit: Int): List<StreamEnclosedEnvelope<Int>> {
+        return events.stream()
+            .skip(bookmark.toLong())
+            .limit(limit.toLong())
+            .toList()
     }
 
     @TestOnly
