@@ -29,8 +29,8 @@ class PostgresDataIngestRepository(
     private val READ_INGEST_DATA_PAGE_SQL = """
         SELECT tx_id, event_position, contract_id, payload, metadata
         FROM $tableName
-        WHERE tx_id > ?
-            OR (tx_id = ? AND event_position > ?)
+        WHERE tx_id < txid_snapshot_xmin(txid_current_snapshot())
+            AND(tx_id > ? OR (tx_id = ? AND event_position > ?))
         ORDER BY tx_id, event_position
         LIMIT ?
     """.trimIndent()
