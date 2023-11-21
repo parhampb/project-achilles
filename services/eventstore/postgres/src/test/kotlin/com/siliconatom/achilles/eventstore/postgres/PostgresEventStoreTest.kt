@@ -1,17 +1,11 @@
 package com.siliconatom.achilles.eventstore.postgres
 
-import com.siliconatom.achilles.eventstore.api.DuplicateVersionException
-import com.siliconatom.achilles.eventstore.api.GenericEventEnvelope
-import com.siliconatom.achilles.eventstore.api.PersistedEventEnvelope
-import com.siliconatom.achilles.eventstore.api.STREAM_METADATA_NO_LAST_EVENT_TYPE
-import com.siliconatom.achilles.eventstore.api.StreamEnclosedEnvelope
-import com.siliconatom.achilles.eventstore.api.StreamMetadata
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Nested
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
+import com.siliconatom.achilles.eventstore.api.*
+import org.junit.jupiter.api.*
+import org.junit.jupiter.api.Assertions.*
+import java.sql.SQLException
+import java.time.Duration
+import kotlin.concurrent.thread
 
 class PostgresEventStoreTest {
 
@@ -252,6 +246,112 @@ class PostgresEventStoreTest {
 
         val metadata = eventStore.readStreamMetadata(streamType, streamId)
         assertEquals(StreamMetadata(streamType, streamId, version = 2u, lastEventType = DummyEventType.BASIC2.name), metadata)
+    }
+
+    @Test
+    fun `given no events, when streamFrom, then return nothing`() {
+        val eventsRead = mutableListOf<StreamEnclosedEnvelope<PostgresBookmark>>()
+
+        thread(start = true) {
+            val delayFunction: (retryCount: Int) -> Duration = {
+                if (it < 2) {
+                    Duration.ofMillis(250)
+                } else {
+                    throw RuntimeException()
+                }
+            }
+
+            try {
+                eventStore.streamFrom(PostgresBookmark(txId = 0, version = 0), delayFunction).forEach {
+                    eventsRead.add(it)
+                }
+            } catch (e: SQLException) {
+                assertTrue(false)
+            } catch (e: RuntimeException) {
+                // this is assumed, mainly to stop redundant logging of thread crash
+            }
+        }.join()
+
+        assertTrue(eventsRead.isEmpty())
+    }
+
+    @Test
+    fun `given no events, when streamFrom and new events added, then return new events`() {
+        val envelopeStart = GenericEventEnvelope(DummyEventType.BASIC.name, version = 1u, BasicEvent("some payload"), hashMapOf())
+        val eventsRead = mutableListOf<StreamEnclosedEnvelope<PostgresBookmark>>()
+
+        thread(start = true) {
+            var eventAdded = false
+            val delayFunction: (retryCount: Int) -> Duration = {
+                if (it == 2 && !eventAdded) {
+                    eventStore.append(streamType, streamId, listOf(envelopeStart))
+                    eventAdded = true
+                    Duration.ofMillis(100)
+                } else if (it < 4) {
+                    Duration.ofMillis(100)
+                } else {
+                    throw RuntimeException()
+                }
+            }
+
+            try {
+                eventStore.streamFrom(PostgresBookmark(txId = 0, version = 0), delayFunction).forEach {
+                    eventsRead.add(it)
+                }
+            } catch (e: SQLException) {
+                assertTrue(false)
+            } catch (e: RuntimeException) {
+                // this is assumed, mainly to stop redundant logging of thread crash
+            }
+        }.join()
+
+        val expectedEvents = listOf(
+            BasicEvent("some payload"),
+        )
+
+        assertEquals(expectedEvents, eventsRead.map { it.bookmarkedEventEnvelope.getPayload() as BasicEvent })
+    }
+
+    @Test
+    fun `given events, when streamFrom at the start, then return existing events`() {
+        val envelopeStart = GenericEventEnvelope(DummyEventType.BASIC.name, version = 1u, BasicEvent("some payload 1"), hashMapOf())
+        eventStore.append("streamType2", "streamId2", listOf(envelopeStart))
+
+        val envelopeStart2 = GenericEventEnvelope(DummyEventType.BASIC.name, version = 2u, BasicEvent("some payload 2"), hashMapOf())
+
+        val eventsRead = mutableListOf<StreamEnclosedEnvelope<PostgresBookmark>>()
+
+        thread(start = true) {
+            var eventAdded = false
+            val delayFunction: (retryCount: Int) -> Duration = {
+                if (it == 2 && !eventAdded) {
+                    eventStore.append(streamType, streamId, listOf(envelopeStart2))
+                    eventAdded = true
+                    Duration.ofMillis(100)
+                } else if (it < 4) {
+                    Duration.ofMillis(100)
+                } else {
+                    throw RuntimeException()
+                }
+            }
+
+            try {
+                eventStore.streamFrom(PostgresBookmark(txId = 0, version = 0), delayFunction).forEach {
+                    eventsRead.add(it)
+                }
+            } catch (e: SQLException) {
+                assertTrue(false)
+            } catch (e: RuntimeException) {
+                // this is assumed, mainly to stop redundant logging of thread crash
+            }
+        }.join()
+
+        val expectedEvents = listOf(
+            BasicEvent("some payload 1"),
+            BasicEvent("some payload 2"),
+        )
+
+        assertEquals(expectedEvents, eventsRead.map { it.bookmarkedEventEnvelope.getPayload() as BasicEvent })
     }
 
     @Nested

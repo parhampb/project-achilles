@@ -1,16 +1,6 @@
 package com.siliconatom.achilles.eventstore.postgres
 
-import com.siliconatom.achilles.eventstore.api.Bookmark
-import com.siliconatom.achilles.eventstore.api.BookmarkedEventEnvelope
-import com.siliconatom.achilles.eventstore.api.DuplicateVersionException
-import com.siliconatom.achilles.eventstore.api.EventEnvelope
-import com.siliconatom.achilles.eventstore.api.EventStore
-import com.siliconatom.achilles.eventstore.api.PersistedEventEnvelope
-import com.siliconatom.achilles.eventstore.api.STREAM_METADATA_NO_LAST_EVENT_TYPE
-import com.siliconatom.achilles.eventstore.api.SerialiserMetadata
-import com.siliconatom.achilles.eventstore.api.SerialiserPayload
-import com.siliconatom.achilles.eventstore.api.StreamEnclosedEnvelope
-import com.siliconatom.achilles.eventstore.api.StreamMetadata
+import com.siliconatom.achilles.eventstore.api.*
 import org.postgresql.util.PGobject
 import java.sql.SQLException
 import javax.sql.DataSource
@@ -46,6 +36,15 @@ class PostgresEventStore(
             AND (tx_id > ? OR (tx_id = ? AND version > ?))
         ORDER BY tx_id, version
         LIMIT 1000
+    """.trimIndent()
+
+    private val READ_EVENT_STORE_PAGE_SQL = """
+        SELECT tx_id, version, stream_type, stream_id, event_type, payload, metadata
+        FROM $tableName
+        WHERE tx_id < txid_snapshot_xmin(txid_current_snapshot())
+            AND (tx_id > ? OR (tx_id = ? AND version > ?))
+        ORDER BY tx_id, version
+        LIMIT ?
     """.trimIndent()
 
     private val APPEND_STREAM_SQL = """
@@ -175,5 +174,50 @@ class PostgresEventStore(
                 }
             }
         }
+    }
+
+    override fun streamFrom(
+        bookmark: Bookmark<PostgresBookmark>,
+        delayFunction: DelayFunction,
+    ): Iterable<StreamEnclosedEnvelope<PostgresBookmark>> {
+        return EventIterable(this::readPageEvents, bookmark.get(), 1000, delayFunction)
+    }
+
+    private fun readPageEvents(bookmark: PostgresBookmark, limit: Int): List<StreamEnclosedEnvelope<PostgresBookmark>> {
+        val events = mutableListOf<StreamEnclosedEnvelope<PostgresBookmark>>()
+        dataSource.connection.use { conn ->
+            conn.prepareStatement(READ_EVENT_STORE_PAGE_SQL).use { stmt ->
+                stmt.setLong(1, bookmark.get().txId)
+                stmt.setLong(2, bookmark.get().txId)
+                stmt.setInt(3, bookmark.get().version)
+                stmt.setInt(4, limit)
+                stmt.executeQuery().use { rs ->
+                    while (rs.next()) {
+                        val txId = rs.getLong("tx_id")
+                        val version = rs.getInt("version")
+                        val streamType = rs.getString("stream_type")
+                        val streamId = rs.getString("stream_id")
+                        val eventType = rs.getString("event_type")
+                        val payload = payloadSerialiser.decode(streamType, eventType, rs.getString("payload"))
+                        val metadata = metadataSerialiser.decodeMap(streamType, rs.getString("metadata"))
+
+                        events.add(
+                            StreamEnclosedEnvelope(
+                                streamType,
+                                streamId,
+                                PersistedEventEnvelope(
+                                    PostgresBookmark(txId, version),
+                                    eventType,
+                                    version.toUInt(),
+                                    payload,
+                                    metadata.toMutableMap(),
+                                )
+                            )
+                        )
+                    }
+                }
+            }
+        }
+        return events
     }
 }
