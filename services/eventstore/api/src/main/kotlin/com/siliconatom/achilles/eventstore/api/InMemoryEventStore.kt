@@ -21,7 +21,7 @@ class InMemoryEventStore: EventStore<Int> {
         return events.filter { it.bookmarkedEventEnvelope.getBookmark().get() > bookmark.get() }
     }
 
-    fun streamFrom(bookmark: Bookmark<Int>, delayFunction: DelayFunction): Iterable<StreamEnclosedEnvelope<Int>> {
+    override fun streamFrom(bookmark: Bookmark<Int>, delayFunction: DelayFunction): Iterable<StreamEnclosedEnvelope<Int>> {
         return EventIterable(this::readPageEvents, bookmark.get(), 1000, delayFunction)
     }
 
