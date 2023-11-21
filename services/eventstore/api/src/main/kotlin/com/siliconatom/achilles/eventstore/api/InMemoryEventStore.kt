@@ -1,5 +1,7 @@
 package com.siliconatom.achilles.eventstore.api
 
+import org.jetbrains.annotations.TestOnly
+
 class InMemoryEventStore: EventStore<Int> {
 
     private var position = 0
@@ -32,8 +34,10 @@ class InMemoryEventStore: EventStore<Int> {
         }
     }
 
+    @TestOnly
     fun getAllEvents(): List<StreamEnclosedEnvelope<Int>> = events.toList()
 
+    @TestOnly
     fun getAllPayloads(): List<Any> = events.map { it.bookmarkedEventEnvelope.getPayload() as Any }
 
 }
