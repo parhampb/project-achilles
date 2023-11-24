@@ -15,3 +15,11 @@ dependencies {
     testImplementation(libs.flyway)
     testImplementation(libs.testContainers)
 }
+
+sourceSets {
+    main {
+        resources {
+            srcDir("../migrator")
+        }
+    }
+}
