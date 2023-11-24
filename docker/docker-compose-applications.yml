@@ -86,3 +86,18 @@ services:
         condition: service_completed_successfully
       segment-processor-migrator:
         condition: service_completed_successfully
+
+  contract-rmp-list:
+    image: contract-rmp-list:latest
+    container_name: contract_rmp_list
+    restart: on-failure
+    environment:
+      DB_HOST: db
+      DB_NAME: app
+      DB_PASSWORD: app
+      DB_PORT: 5432
+      DB_SSL_MODE: disable
+      DB_USER: app
+    depends_on:
+      contract-rmp-migrator:
+        condition: service_completed_successfully

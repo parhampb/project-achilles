@@ -18,6 +18,10 @@ docker build -f ./docker/application.dockerfile \
   -t segment-processor-rmp:latest \
   ./services/segment-processor/app/build/distributions
 
+docker build -f ./docker/application.dockerfile \
+  -t contract-rmp-list:latest \
+  ./services/contract-rmp/list/build/distributions
+
 docker build -f ./docker/flyway.dockerfile \
   -t eventstore-migrator:latest \
   ./services/eventstore/postgres/src/main/resources/database-eventstore-postgres
