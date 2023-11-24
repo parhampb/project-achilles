@@ -5,8 +5,10 @@ import com.siliconatom.achilles.contract.serialiser.ContractPayloadSerialiser
 import com.siliconatom.achilles.eventstore.postgres.PostgresBookmarkRepository
 import com.siliconatom.achilles.eventstore.postgres.PostgresEventStore
 import org.postgresql.ds.PGSimpleDataSource
+import org.slf4j.LoggerFactory
 
 const val PROCESS_NAME = "contract_rmp_list"
+private val LOGGER = LoggerFactory.getLogger("Contract RMP List")
 fun main() {
     val databaseConnection = Environment.databaseConnection
     val dataSource = PGSimpleDataSource()
@@ -27,6 +29,8 @@ fun main() {
     )
 
     val bookmarkRepository = PostgresBookmarkRepository(dataSource)
+
+    LOGGER.info("starting rmp")
 
     try {
         val initialBookmark = bookmarkRepository.load(PROCESS_NAME)
