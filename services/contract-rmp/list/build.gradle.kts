@@ -1,4 +1,5 @@
 plugins {
+    application
     standardKotlinModule()
     alias(libs.plugins.kotlin.serialization)
 }
@@ -22,4 +23,15 @@ sourceSets {
             srcDir("../migrator")
         }
     }
+}
+
+tasks {
+    distZip {
+        enabled = false
+    }
+}
+
+application {
+    applicationName = "app"
+    mainClass.set("com.siliconatom.achilles.contractrmp.list.AppKt")
 }
