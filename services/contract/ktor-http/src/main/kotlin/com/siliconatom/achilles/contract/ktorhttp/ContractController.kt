@@ -25,9 +25,9 @@ class ContractController<T>(
 
                 val request = call.receive<CreateContractRequest>()
                 val command = request.toCommand()
-                commandHandler.handle(command)
+                val contractId = commandHandler.handle(command)
 
-                call.respond(HttpStatusCode.Accepted)
+                call.respond(HttpStatusCode.Created, ContractCreatedResponse(contractId.toString()))
             }
 
             patch("/contracts/{contractId}/fields") {
