@@ -34,3 +34,10 @@ services:
       db:
         condition: service_healthy
     command: "-url=jdbc:postgresql://db:5432/app -user=app -password=app -defaultSchema=segment_processor migrate"
+
+  contracts-rmp-migrator:
+    image: contracts-rmp-migrator:latest
+    depends_on:
+      db:
+        condition: service_healthy
+    command: "-url=jdbc:postgresql://db:5432/app -user=app -password=app -defaultSchema=contracts migrate"
