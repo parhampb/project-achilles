@@ -2,6 +2,7 @@ package com.siliconatom.achilles.contractrmp.list
 
 import com.siliconatom.achilles.contract.serialiser.ContractMetadataSerialiser
 import com.siliconatom.achilles.contract.serialiser.ContractPayloadSerialiser
+import com.siliconatom.achilles.eventstore.postgres.PostgresBookmark
 import com.siliconatom.achilles.eventstore.postgres.PostgresBookmarkRepository
 import com.siliconatom.achilles.eventstore.postgres.PostgresEventStore
 import org.postgresql.ds.PGSimpleDataSource
@@ -28,6 +29,8 @@ fun main() {
         metadataSerialiser,
     )
 
+    val worker = Worker<PostgresBookmark>(dataSource)
+
     val bookmarkRepository = PostgresBookmarkRepository(dataSource)
 
     LOGGER.info("starting rmp")
@@ -35,8 +38,9 @@ fun main() {
     try {
         val initialBookmark = bookmarkRepository.load(PROCESS_NAME)
         eventStore.streamFrom(initialBookmark).forEach { event ->
-
+            worker.process(event)
             bookmarkRepository.save(PROCESS_NAME, event.bookmarkedEventEnvelope.getBookmark())
+            LOGGER.info("processed bookmark: txId[${event.bookmarkedEventEnvelope.getBookmark().get().txId}] version[${event.bookmarkedEventEnvelope.getBookmark().get().version}]")
         }
     } catch (e: InterruptedException) {
 
