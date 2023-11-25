@@ -1,10 +1,12 @@
 package com.siliconatom.achilles.segmentprocessor.app
 
 import com.siliconatom.achilles.common.TimeServiceImpl
+import com.siliconatom.achilles.common.serialiser.GlobalESSerialiser
 import com.siliconatom.achilles.dataingest.postgresrepository.PostgresDataIngestBookmarkRepository
 import com.siliconatom.achilles.dataingest.postgresrepository.PostgresDataIngestRepository
 import com.siliconatom.achilles.eventstore.postgres.PostgresBookmark
 import com.siliconatom.achilles.eventstore.postgres.PostgresEventStore
+import com.siliconatom.achilles.segment.domain.SEGMENT_STREAM
 import com.siliconatom.achilles.segment.serialiser.SegmentMetadataSerialiser
 import com.siliconatom.achilles.segment.serialiser.SegmentPayloadSerialiser
 import com.siliconatom.achilles.segmentprocessor.domain.ProcessEventCommand
@@ -50,10 +52,19 @@ fun main() {
     val metadataSerialiser = SegmentMetadataSerialiser()
     val payloadSerialiser = SegmentPayloadSerialiser()
 
+    val globalSafeSerialiser = GlobalESSerialiser(
+        mapOf(
+            Pair(SEGMENT_STREAM, payloadSerialiser),
+        ),
+        mapOf(
+            Pair(SEGMENT_STREAM, metadataSerialiser),
+        ),
+    )
+
     val eventStore = PostgresEventStore(
         dataSourceEventStore,
-        payloadSerialiser,
-        metadataSerialiser,
+        globalSafeSerialiser,
+        globalSafeSerialiser,
     )
 
     val segmentRepository = SegmentRepository(eventStore, PostgresBookmark(txId = 0L, version = 0))
