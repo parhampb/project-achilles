@@ -2,6 +2,7 @@ package com.siliconatom.achilles.segment.domain
 
 import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.eventstore.api.AggregateRoot
+import java.util.UUID
 import kotlin.math.absoluteValue
 
 class SegmentConfiguration(id: String): AggregateRoot(id) {
@@ -168,6 +169,10 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
     fun isGroupingKeysPartOfEvent(event: Map<String, Any>): Boolean {
         val groupingKeyNames = groupingKeys.map { it.contractField.name }
         return event.keys.containsAll(groupingKeyNames)
+    }
+
+    fun containsContractIdConstraint(contractId: UUID): Boolean {
+        return constraints.find { it.contractId == contractId.toString() } != null
     }
 
     fun getGroupingValuesFromEvent(event: Map<String, Any>): List<Any> {

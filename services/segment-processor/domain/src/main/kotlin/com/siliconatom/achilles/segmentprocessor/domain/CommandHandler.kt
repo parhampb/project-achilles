@@ -9,7 +9,7 @@ class CommandHandler(
 
     fun handle(command: ProcessEventCommand) {
         segments.forEach { segment ->
-            if (segment.isGroupingKeysPartOfEvent(command.event)) {
+            if (segment.containsContractIdConstraint(command.contractId) && segment.isGroupingKeysPartOfEvent(command.event)) {
                 val groupingKeys = segment.getGroupingValuesFromEvent(command.event)
 
                 val existingFields = segmentDataProcessorRepository.load(segment, groupingKeys)

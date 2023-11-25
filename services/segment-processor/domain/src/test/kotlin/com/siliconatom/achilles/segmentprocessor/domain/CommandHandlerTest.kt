@@ -242,4 +242,20 @@ class CommandHandlerTest {
         assertFalse(repository.isGroupingKeyCompleted(segmentIdSecondary, groupingKeysUser1))
     }
 
+    @Test
+    fun `given segment exists with contractId constraint, when another contractId is provided with same fields, then do nothing`() {
+        val anotherContractId = UUID.randomUUID()
+        val command = ProcessEventCommand(anotherContractId, mapOf(
+            Pair("fieldGK", "user1"),
+            Pair("fieldA", "valueA"),
+        ))
+
+        commandHandler.handle(command)
+
+        val expected = emptyMap<String, Any>()
+        val actual = repository.getGroupingKeyMap(segmentId.toString(), groupingKeysUser1)
+
+        assertEquals(expected, actual)
+    }
+
 }
