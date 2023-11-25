@@ -79,6 +79,16 @@ fun main() {
     val segmentProcessorRepository = SegmentProcessorPostgresRepository(dataSourceSegmentProcessor)
     val commandHandler = SegmentProcessorCommandHandler(segmentProcessorRepository, *segments.toTypedArray())
 
+    LOGGER.info("initialising customised tables")
+    segments.forEach {
+        if (!SegmentProcessorPostgresRepository.isSegmentTableInitialised(dataSourceSegmentProcessor, it)) {
+            LOGGER.info("initialising table for ${it.id}")
+            SegmentProcessorPostgresRepository.initialiseSegmentTable(dataSourceSegmentProcessor, it)
+            LOGGER.info("initialised table for ${it.id}")
+        }
+    }
+    LOGGER.info("customised tables complete")
+
     val dataIngestBookmarkRepo = PostgresDataIngestBookmarkRepository(dataSourceDataIngest)
     val currentBookmark = dataIngestBookmarkRepo.load(PROCESS_NAME)
 
