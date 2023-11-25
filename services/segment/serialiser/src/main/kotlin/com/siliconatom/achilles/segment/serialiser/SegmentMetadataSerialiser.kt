@@ -1,6 +1,6 @@
 package com.siliconatom.achilles.segment.serialiser
 
-import com.siliconatom.achilles.common.MapSerialiser
+import com.siliconatom.achilles.common.serialiser.MapSerialiser
 import com.siliconatom.achilles.eventstore.api.SerialiserMetadata
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json

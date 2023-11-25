@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.common
+package com.siliconatom.achilles.common.serialiser
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
