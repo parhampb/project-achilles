@@ -1,5 +1,7 @@
 package com.siliconatom.achilles.contractrmp.list
 
+import com.siliconatom.achilles.common.serialiser.GlobalESSerialiser
+import com.siliconatom.achilles.contract.domain.CONTRACT_STREAM
 import com.siliconatom.achilles.contract.serialiser.ContractMetadataSerialiser
 import com.siliconatom.achilles.contract.serialiser.ContractPayloadSerialiser
 import com.siliconatom.achilles.eventstore.postgres.PostgresBookmark
@@ -23,10 +25,19 @@ fun main() {
     val metadataSerialiser = ContractMetadataSerialiser()
     val payloadSerialiser = ContractPayloadSerialiser()
 
+    val globalSafeSerialiser = GlobalESSerialiser(
+        mapOf(
+            Pair(CONTRACT_STREAM, payloadSerialiser),
+        ),
+        mapOf(
+            Pair(CONTRACT_STREAM, metadataSerialiser),
+        ),
+    )
+
     val eventStore = PostgresEventStore(
         dataSource,
-        payloadSerialiser,
-        metadataSerialiser,
+        payloadSerialiser = globalSafeSerialiser,
+        metadataSerialiser = globalSafeSerialiser,
     )
 
     val worker = Worker<PostgresBookmark>(dataSource)
