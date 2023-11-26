@@ -31,9 +31,5 @@ docker build -f ./docker/flyway.dockerfile \
   ./services/data-ingest/postgres-repository/src/main/resources/database-data-ingest-postgres-repository
 
 docker build -f ./docker/flyway.dockerfile \
-  -t segment-processor-migrator:latest \
-  ./services/segment-processor/postgres-repository/src/main/resources/database-segment-processor-postgres-repository
-
-docker build -f ./docker/flyway.dockerfile \
   -t contract-rmp-migrator:latest \
   ./services/contract-rmp/migrator
