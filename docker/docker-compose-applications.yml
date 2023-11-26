@@ -12,6 +12,12 @@ services:
       DB_EVENT_STORE_PORT: 5432
       DB_EVENT_STORE_SSL_MODE: disable
       DB_EVENT_STORE_USER: app
+      DB_CONTRACT_HOST: db
+      DB_CONTRACT_NAME: app
+      DB_CONTRACT_PORT: app
+      DB_CONTRACT_USER: 5432
+      DB_CONTRACT_PASSWORD: disable
+      DB_CONTRACT_SSL_MODE: app
       SERVICE_PORT: 8080
     depends_on:
       eventstore-migrator:

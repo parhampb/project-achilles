@@ -10,6 +10,7 @@ dependencies {
     implementation(project(":contract-domain"))
     implementation(project(":contract-ktor-http"))
     implementation(project(":contract-serialiser"))
+    implementation(project(":contract-postgres-readmodel"))
 
     implementation(libs.postgres)
 }

@@ -4,6 +4,7 @@ import com.siliconatom.achilles.common.IdGeneratorServiceImpl
 import com.siliconatom.achilles.common.TimeServiceImpl
 import com.siliconatom.achilles.common.http.auth.FakeAuthHandler
 import com.siliconatom.achilles.contract.domain.ContractCommandHandler
+import com.siliconatom.achilles.contract.domain.ContractQueryHandler
 import com.siliconatom.achilles.contract.domain.ContractRepository
 import com.siliconatom.achilles.contract.ktorhttp.ContractController
 import com.siliconatom.achilles.contract.ktorhttp.Server
@@ -12,16 +13,11 @@ import com.siliconatom.achilles.contract.serialiser.ContractMetadataSerialiser
 import com.siliconatom.achilles.contract.serialiser.ContractPayloadSerialiser
 import com.siliconatom.achilles.eventstore.postgres.PostgresEventStore
 import org.postgresql.ds.PGSimpleDataSource
+import javax.sql.DataSource
 
 fun main() {
-    val databaseConnection = Environment.eventStoreDatabaseConnection
-    val eventStoreDataSource = PGSimpleDataSource()
-    eventStoreDataSource.setURL("jdbc:postgresql://${databaseConnection.host}/")
-    eventStoreDataSource.databaseName = databaseConnection.name
-    eventStoreDataSource.portNumbers = intArrayOf(databaseConnection.port)
-    eventStoreDataSource.sslMode = databaseConnection.sslMode
-    eventStoreDataSource.user = databaseConnection.user
-    eventStoreDataSource.password = databaseConnection.password
+    val eventStoreDataSource = createDataSource(Environment.eventStoreDatabaseConnection)
+    val contractDataSource = createDataSource(Environment.contractDatabaseConnection)
 
     val timeService = TimeServiceImpl()
     val idGeneratorService = IdGeneratorServiceImpl()
@@ -37,11 +33,14 @@ fun main() {
     )
 
     val contractRepository = ContractRepository(eventStore, timeService)
+    val readmodel = ContractPostgresReadModel(contractDataSource)
     val commandHandler = ContractCommandHandler(contractRepository, idGeneratorService)
+    val queryHandler = ContractQueryHandler(readmodel)
 
     val contractController = ContractController(
         FakeAuthHandler(),
         commandHandler,
+        queryHandler,
     )
 
     val server = Server(
@@ -52,4 +51,16 @@ fun main() {
     )
 
     server.startup(true)
+}
+
+private fun createDataSource(databaseConnection: PostgresConnection): DataSource {
+    val dataSource = PGSimpleDataSource()
+    dataSource.setURL("jdbc:postgresql://${databaseConnection.host}/")
+    dataSource.databaseName = databaseConnection.name
+    dataSource.portNumbers = intArrayOf(databaseConnection.port)
+    dataSource.sslMode = databaseConnection.sslMode
+    dataSource.user = databaseConnection.user
+    dataSource.password = databaseConnection.password
+
+    return dataSource
 }

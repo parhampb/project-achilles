@@ -2,6 +2,8 @@ package com.siliconatom.achilles.contract.ktorhttp
 
 import com.siliconatom.achilles.common.http.auth.Auth
 import com.siliconatom.achilles.contract.domain.ContractCommandHandler
+import com.siliconatom.achilles.contract.domain.ContractQueryHandler
+import com.siliconatom.achilles.contract.domain.GetContractQuery
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.request.*
@@ -12,6 +14,7 @@ import java.util.*
 class ContractController<T>(
     private val authHandler: Auth,
     private val commandHandler: ContractCommandHandler<T>,
+    private val queryHandler: ContractQueryHandler,
 ): Controller {
 
     override fun setupCustomModules(application: Application) {
@@ -28,6 +31,19 @@ class ContractController<T>(
                 val contractId = commandHandler.handle(command)
 
                 call.respond(HttpStatusCode.Created, ContractCreatedResponse(contractId.toString()))
+            }
+
+            get("/contracts/{contractId}") {
+                authHandler.authenticate(call.request.authorization() ?: "")
+
+                val contractIdString = call.parameters["contractId"] ?: throw IllegalArgumentException()
+                val contractId = UUID.fromString(contractIdString)
+
+                val query = GetContractQuery(contractId)
+
+                val contract = queryHandler.handle(query)
+
+                call.respond(HttpStatusCode.OK, ContractModelResponse.from(contract))
             }
 
             patch("/contracts/{contractId}/fields") {

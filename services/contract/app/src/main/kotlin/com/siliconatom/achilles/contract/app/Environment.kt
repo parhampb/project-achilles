@@ -11,6 +11,15 @@ object Environment {
         getStringEnv("DB_EVENT_STORE_PASSWORD"),
         getOptionalStringEnv("DB_EVENT_STORE_SSL_MODE"),
     )
+
+    val contractDatabaseConnection = PostgresConnection(
+        getStringEnv("DB_CONTRACT_HOST"),
+        getStringEnv("DB_CONTRACT_NAME"),
+        getIntEnv("DB_CONTRACT_PORT"),
+        getStringEnv("DB_CONTRACT_USER"),
+        getStringEnv("DB_CONTRACT_PASSWORD"),
+        getOptionalStringEnv("DB_CONTRACT_SSL_MODE"),
+    )
 }
 
 private fun getStringEnv(key: String): String {
