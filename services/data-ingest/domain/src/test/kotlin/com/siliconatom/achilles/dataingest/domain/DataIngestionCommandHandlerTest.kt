@@ -1,7 +1,6 @@
 package com.siliconatom.achilles.dataingest.domain
 
 import com.siliconatom.achilles.contract.domain.*
-import com.siliconatom.achilles.eventstore.api.InMemoryEventStore
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -10,19 +9,25 @@ import kotlin.test.assertEquals
 
 class DataIngestionCommandHandlerTest {
 
-    private lateinit var eventStore: InMemoryEventStore
     private lateinit var ingestStore: InMemoryDataIngestionRepository
-    private lateinit var contractRepository: DataIngestionContractRepository<Int>
-    private lateinit var commandHandler: DataIngestionCommandHandler<Int, Int>
+    private lateinit var contractReadModel: InMemoryContractRMRepository
+    private lateinit var commandHandler: DataIngestionCommandHandler<Int>
 
     private val contractId = UUID.randomUUID()
 
+    private val defaultContract = Contract(
+        contractId,
+        "name",
+        "description",
+        fields = emptySet(),
+    )
+
     @BeforeEach
     fun setup() {
-        eventStore = InMemoryEventStore()
         ingestStore = InMemoryDataIngestionRepository()
-        contractRepository = DataIngestionContractRepository(eventStore)
-        commandHandler = DataIngestionCommandHandler(contractRepository, ingestStore)
+        contractReadModel = InMemoryContractRMRepository()
+        val contractValidationService = ContractValidationService(contractReadModel)
+        commandHandler = DataIngestionCommandHandler(ingestStore, contractValidationService)
     }
 
     @Test
@@ -34,15 +39,9 @@ class DataIngestionCommandHandlerTest {
 
     @Test
     fun `given contract does exist, when IngestDataCommand supplied, then data ingested`() {
-        val config = ContractConfiguration(contractId.toString())
-        config.create(CreateContractCommand("name", "description"))
-        config.updateFields(ContractFieldsUpdatedCommand(
-            contractId,
-            addedFields = setOf(ContractField("fieldA", ContractFieldType.INTEGER)),
-            removedFields = emptySet(),
-            renamedFields = emptyMap(),
+        contractReadModel.setRMContract(defaultContract.copy(
+            fields = setOf(ContractField("fieldA", ContractFieldType.INTEGER)),
         ))
-        eventStore.append(CONTRACT_STREAM, config.id, config.getUnpublishedEvents())
 
         val command = IngestDataCommand(contractId, mapOf(Pair("fieldA", 2L)))
 
@@ -54,15 +53,9 @@ class DataIngestionCommandHandlerTest {
 
     @Test
     fun `given contract does exist, when bad event payload supplied (key), then throw IllegalArgumentException`() {
-        val config = ContractConfiguration(contractId.toString())
-        config.create(CreateContractCommand("name", "description"))
-        config.updateFields(ContractFieldsUpdatedCommand(
-            contractId,
-            addedFields = setOf(ContractField("fieldA", ContractFieldType.INTEGER)),
-            removedFields = emptySet(),
-            renamedFields = emptyMap(),
+        contractReadModel.setRMContract(defaultContract.copy(
+            fields = setOf(ContractField("fieldA", ContractFieldType.INTEGER)),
         ))
-        eventStore.append(CONTRACT_STREAM, config.id, config.getUnpublishedEvents())
 
         val command = IngestDataCommand(contractId, mapOf(Pair("fieldB", 2L)))
 
@@ -71,15 +64,9 @@ class DataIngestionCommandHandlerTest {
 
     @Test
     fun `given contract does exist, when bad event payload supplied (value), then throw IllegalArgumentException`() {
-        val config = ContractConfiguration(contractId.toString())
-        config.create(CreateContractCommand("name", "description"))
-        config.updateFields(ContractFieldsUpdatedCommand(
-            contractId,
-            addedFields = setOf(ContractField("fieldA", ContractFieldType.INTEGER)),
-            removedFields = emptySet(),
-            renamedFields = emptyMap(),
+        contractReadModel.setRMContract(defaultContract.copy(
+            fields = setOf(ContractField("fieldA", ContractFieldType.INTEGER)),
         ))
-        eventStore.append(CONTRACT_STREAM, config.id, config.getUnpublishedEvents())
 
         val command = IngestDataCommand(contractId, mapOf(Pair("fieldA", "bad string")))
 
