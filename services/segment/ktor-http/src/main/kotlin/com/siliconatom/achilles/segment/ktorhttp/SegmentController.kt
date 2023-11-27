@@ -1,7 +1,9 @@
 package com.siliconatom.achilles.segment.ktorhttp
 
 import com.siliconatom.achilles.common.http.auth.Auth
+import com.siliconatom.achilles.segment.domain.GetSegmentQuery
 import com.siliconatom.achilles.segment.domain.SegmentCommandHandler
+import com.siliconatom.achilles.segment.domain.SegmentQueryHandler
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.request.*
@@ -12,6 +14,7 @@ import java.util.*
 class SegmentController<T>(
     private val authHandler: Auth,
     private val commandHandler: SegmentCommandHandler<T>,
+    private val queryHandler: SegmentQueryHandler,
 ): Controller {
 
     override fun setupCustomModules(application: Application) {
@@ -34,6 +37,18 @@ class SegmentController<T>(
                 }
 
                 route("/{segmentId}") {
+                    get {
+                        authHandler.authenticate(call.request.authorization() ?: "")
+
+                        val segmentIdString = call.parameters["segmentId"] ?: throw IllegalArgumentException()
+                        val segmentId = UUID.fromString(segmentIdString)
+
+                        val query = GetSegmentQuery(segmentId)
+                        val segment = queryHandler.handle(query)
+
+                        call.respond(HttpStatusCode.OK, SegmentModelResponse.from(segment))
+                    }
+
                     post("/grouping-keys") {
                         authHandler.authenticate(call.request.authorization() ?: "")
 
