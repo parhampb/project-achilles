@@ -81,35 +81,6 @@ class ContractConfiguration(id: String): AggregateRoot(id) {
         }
     }
 
-    fun validateEvent(event: Map<String, Any>) {
-        val existingFieldNames = fields.map { it.name }.toSet()
-        val eventFieldNames = event.keys
-        if (!eventFieldNames.containsAll(existingFieldNames)) {
-            throw IllegalArgumentException()
-        }
-
-        fields.forEach { field ->
-            val valueAtKey = event[field.name]
-            when (field.type) {
-                ContractFieldType.STRING -> {
-                    if (valueAtKey !is String) {
-                        throw IllegalArgumentException()
-                    }
-                }
-                ContractFieldType.INTEGER -> {
-                    if (valueAtKey !is Long) {
-                        throw IllegalArgumentException()
-                    }
-                }
-                ContractFieldType.DECIMAL -> {
-                    if (valueAtKey !is Double) {
-                        throw IllegalArgumentException()
-                    }
-                }
-            }
-        }
-    }
-
     private fun assertContractExists() {
         if (versionNumber == 0u) throw IllegalArgumentException()
     }
