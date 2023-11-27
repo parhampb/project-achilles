@@ -8,6 +8,7 @@ dependencies {
     implementation(project(":eventstore-postgres"))
     implementation(project(":common"))
     implementation(project(":segment-domain"))
+    implementation(project(":segment-postgres-readmodel"))
     implementation(project(":segment-ktor-http"))
     implementation(project(":segment-serialiser"))
 
