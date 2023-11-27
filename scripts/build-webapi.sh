@@ -2,6 +2,7 @@
 set -eox pipefail
 
 (cd ./services && ./gradlew build)
+
 docker build -f ./docker/application.dockerfile \
   -t data-ingest-webapi:latest \
   ./services/data-ingest/app/build/distributions
@@ -22,6 +23,10 @@ docker build -f ./docker/application.dockerfile \
   -t contract-rmp-list:latest \
   ./services/contract-rmp/list/build/distributions
 
+docker build -f ./docker/application.dockerfile \
+  -t segment-rmp-list:latest \
+  ./services/segment-rmp/list/build/distributions
+
 docker build -f ./docker/flyway.dockerfile \
   -t eventstore-migrator:latest \
   ./services/eventstore/postgres/src/main/resources/database-eventstore-postgres
@@ -33,3 +38,7 @@ docker build -f ./docker/flyway.dockerfile \
 docker build -f ./docker/flyway.dockerfile \
   -t contract-rmp-migrator:latest \
   ./services/contract-rmp/migrator
+
+docker build -f ./docker/flyway.dockerfile \
+  -t segment-rmp-migrator:latest \
+  ./services/segment-rmp/migrator
