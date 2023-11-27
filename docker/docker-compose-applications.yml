@@ -22,6 +22,8 @@ services:
     depends_on:
       eventstore-migrator:
         condition: service_completed_successfully
+      contract-rmp-migrator:
+        condition: service_completed_successfully
 
   data-ingest-webapi:
     image: data-ingest-webapi:latest
