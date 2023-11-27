@@ -10,6 +10,7 @@ import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import java.sql.ResultSet
 import java.sql.SQLException
 import java.util.*
 import kotlin.test.assertEquals
@@ -36,10 +37,7 @@ class WorkerTest {
         )
         worker.process(nonContractEvent)
 
-        TestDataSource.executeQuery("""
-            SELECT contract_id, name, description, fields
-            FROM contracts.contracts_list_rm
-        """.trimIndent()).use { rs ->
+        getAllContractsFromTable().use { rs ->
             assertFalse(rs.next())
         }
     }
@@ -59,10 +57,7 @@ class WorkerTest {
 
         worker.process(event)
 
-        TestDataSource.executeQuery("""
-            SELECT contract_id, name, description, fields
-            FROM contracts.contracts_list_rm
-        """.trimIndent()).use { rs ->
+        getAllContractsFromTable().use { rs ->
             rs.next()
 
             assertEquals(contractId.toString(), rs.getString("contract_id"))
@@ -96,10 +91,7 @@ class WorkerTest {
             worker.process(event)
         }
 
-        TestDataSource.executeQuery("""
-            SELECT contract_id, name, description, fields
-            FROM contracts.contracts_list_rm
-        """.trimIndent()).use { rs ->
+        getAllContractsFromTable().use { rs ->
             rs.next()
 
             assertEquals(contractId.toString(), rs.getString("contract_id"))
@@ -131,10 +123,7 @@ class WorkerTest {
 
         worker.process(event)
 
-        TestDataSource.executeQuery("""
-            SELECT contract_id, name, description, fields
-            FROM contracts.contracts_list_rm
-        """.trimIndent()).use { rs ->
+        getAllContractsFromTable().use { rs ->
             rs.next()
 
             assertEquals(contractId.toString(), rs.getString("contract_id"))
@@ -169,10 +158,7 @@ class WorkerTest {
 
         worker.process(event)
 
-        TestDataSource.executeQuery("""
-            SELECT contract_id, name, description, fields
-            FROM contracts.contracts_list_rm
-        """.trimIndent()).use { rs ->
+        getAllContractsFromTable().use { rs ->
             rs.next()
 
             assertEquals(contractId.toString(), rs.getString("contract_id"))
@@ -210,10 +196,7 @@ class WorkerTest {
 
         worker.process(event)
 
-        TestDataSource.executeQuery("""
-            SELECT contract_id, name, description, fields
-            FROM contracts.contracts_list_rm
-        """.trimIndent()).use { rs ->
+        getAllContractsFromTable().use { rs ->
             rs.next()
 
             assertEquals(contractId.toString(), rs.getString("contract_id"))
@@ -253,10 +236,7 @@ class WorkerTest {
 
         worker.process(event)
 
-        TestDataSource.executeQuery("""
-            SELECT contract_id, name, description, fields
-            FROM contracts.contracts_list_rm
-        """.trimIndent()).use { rs ->
+        getAllContractsFromTable().use { rs ->
             rs.next()
 
             assertEquals(contractId.toString(), rs.getString("contract_id"))
@@ -295,10 +275,7 @@ class WorkerTest {
 
         worker.process(event)
 
-        TestDataSource.executeQuery("""
-            SELECT contract_id, name, description, fields
-            FROM contracts.contracts_list_rm
-        """.trimIndent()).use { rs ->
+        getAllContractsFromTable().use { rs ->
             rs.next()
 
             assertEquals(contractId.toString(), rs.getString("contract_id"))
@@ -338,10 +315,7 @@ class WorkerTest {
 
         worker.process(event)
 
-        TestDataSource.executeQuery("""
-            SELECT contract_id, name, description, fields
-            FROM contracts.contracts_list_rm
-        """.trimIndent()).use { rs ->
+        getAllContractsFromTable().use { rs ->
             rs.next()
 
             assertEquals(contractId.toString(), rs.getString("contract_id"))
@@ -378,10 +352,7 @@ class WorkerTest {
 
         worker.process(event)
 
-        TestDataSource.executeQuery("""
-            SELECT contract_id, name, description, fields
-            FROM contracts.contracts_list_rm
-        """.trimIndent()).use { rs ->
+        getAllContractsFromTable().use { rs ->
             rs.next()
 
             assertEquals(contractId.toString(), rs.getString("contract_id"))
@@ -434,10 +405,7 @@ class WorkerTest {
 
         worker.process(event)
 
-        TestDataSource.executeQuery("""
-            SELECT contract_id, name, description, fields
-            FROM contracts.contracts_list_rm
-        """.trimIndent()).use { rs ->
+        getAllContractsFromTable().use { rs ->
             rs.next()
 
             assertEquals(contractId.toString(), rs.getString("contract_id"))
@@ -457,6 +425,13 @@ class WorkerTest {
 
             assertFalse(rs.next())
         }
+    }
+
+    private fun getAllContractsFromTable(): ResultSet {
+        return TestDataSource.executeQuery("""
+            SELECT contract_id, name, description, fields
+            FROM contracts.contracts_list_rm
+        """.trimIndent())
     }
 
 }
