@@ -57,15 +57,23 @@ services:
     ports:
       - "9002:8080"
     environment:
-      DB_HOST: db
-      DB_NAME: app
-      DB_PASSWORD: app
-      DB_PORT: 5432
-      DB_SSL_MODE: disable
-      DB_USER: app
+      DB_EVENT_STORE_HOST: db
+      DB_EVENT_STORE_NAME: app
+      DB_EVENT_STORE_PASSWORD: app
+      DB_EVENT_STORE_PORT: 5432
+      DB_EVENT_STORE_SSL_MODE: disable
+      DB_EVENT_STORE_USER: app
+      DB_SEGMENT_HOST: db
+      DB_SEGMENT_NAME: app
+      DB_SEGMENT_PASSWORD: app
+      DB_SEGMENT_PORT: 5432
+      DB_SEGMENT_SSL_MODE: disable
+      DB_SEGMENT_USER: app
       SERVICE_PORT: 8080
     depends_on:
       eventstore-migrator:
+        condition: service_completed_successfully
+      segment-rmp-migrator:
         condition: service_completed_successfully
 
   segment-processor-rmp:
