@@ -9,18 +9,12 @@ import com.siliconatom.achilles.eventstore.postgres.PostgresBookmarkRepository
 import com.siliconatom.achilles.eventstore.postgres.PostgresEventStore
 import org.postgresql.ds.PGSimpleDataSource
 import org.slf4j.LoggerFactory
+import javax.sql.DataSource
 
 const val PROCESS_NAME = "contract_rmp_list"
 private val LOGGER = LoggerFactory.getLogger("Contract RMP List")
 fun main() {
-    val databaseConnection = Environment.databaseConnection
-    val dataSource = PGSimpleDataSource()
-    dataSource.setURL("jdbc:postgresql://${databaseConnection.host}/")
-    dataSource.databaseName = databaseConnection.name
-    dataSource.portNumbers = intArrayOf(databaseConnection.port)
-    dataSource.sslMode = databaseConnection.sslMode
-    dataSource.user = databaseConnection.user
-    dataSource.password = databaseConnection.password
+    val eventStoreDataSource = createDataSource(Environment.eventStoreDatabaseConnection)
 
     val metadataSerialiser = ContractMetadataSerialiser()
     val payloadSerialiser = ContractPayloadSerialiser()
@@ -35,14 +29,14 @@ fun main() {
     )
 
     val eventStore = PostgresEventStore(
-        dataSource,
+        eventStoreDataSource,
         payloadSerialiser = globalSafeSerialiser,
         metadataSerialiser = globalSafeSerialiser,
     )
 
-    val worker = Worker<PostgresBookmark>(dataSource)
+    val worker = Worker<PostgresBookmark>(eventStoreDataSource)
 
-    val bookmarkRepository = PostgresBookmarkRepository(dataSource)
+    val bookmarkRepository = PostgresBookmarkRepository(eventStoreDataSource)
 
     LOGGER.info("starting rmp")
 
@@ -56,4 +50,16 @@ fun main() {
     } catch (e: InterruptedException) {
 
     }
+}
+
+private fun createDataSource(databaseConnection: PostgresConnection): DataSource {
+    val dataSource = PGSimpleDataSource()
+    dataSource.setURL("jdbc:postgresql://${databaseConnection.host}/")
+    dataSource.databaseName = databaseConnection.name
+    dataSource.portNumbers = intArrayOf(databaseConnection.port)
+    dataSource.sslMode = databaseConnection.sslMode
+    dataSource.user = databaseConnection.user
+    dataSource.password = databaseConnection.password
+
+    return dataSource
 }

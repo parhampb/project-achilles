@@ -1,13 +1,13 @@
 package com.siliconatom.achilles.contractrmp.list
 
 object Environment {
-    val databaseConnection = PostgresConnection(
-        getStringEnv("DB_HOST"),
-        getStringEnv("DB_NAME"),
-        getIntEnv("DB_PORT"),
-        getStringEnv("DB_USER"),
-        getStringEnv("DB_PASSWORD"),
-        getOptionalStringEnv("DB_SSL_MODE"),
+    val eventStoreDatabaseConnection = PostgresConnection(
+        getStringEnv("DB_EVENT_STORE_HOST"),
+        getStringEnv("DB_EVENT_STORE_NAME"),
+        getIntEnv("DB_EVENT_STORE_PORT"),
+        getStringEnv("DB_EVENT_STORE_USER"),
+        getStringEnv("DB_EVENT_STORE_PASSWORD"),
+        getOptionalStringEnv("DB_EVENT_STORE_SSL_MODE"),
     )
 }
 

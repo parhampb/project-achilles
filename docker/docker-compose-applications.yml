@@ -114,12 +114,12 @@ services:
     container_name: contract_rmp_list
     restart: on-failure
     environment:
-      DB_HOST: db
-      DB_NAME: app
-      DB_PASSWORD: app
-      DB_PORT: 5432
-      DB_SSL_MODE: disable
-      DB_USER: app
+      DB_EVENT_STORE_HOST: db
+      DB_EVENT_STORE_NAME: app
+      DB_EVENT_STORE_PASSWORD: app
+      DB_EVENT_STORE_PORT: 5432
+      DB_EVENT_STORE_SSL_MODE: disable
+      DB_EVENT_STORE_USER: app
     depends_on:
       contract-rmp-migrator:
         condition: service_completed_successfully
