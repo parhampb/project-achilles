@@ -3,13 +3,22 @@ package com.siliconatom.achilles.dataingest.app
 object Environment {
     val servicePort = getIntEnv("SERVICE_PORT")
 
-    val databaseConnection = PostgresConnection(
-        getStringEnv("DB_HOST"),
-        getStringEnv("DB_NAME"),
-        getIntEnv("DB_PORT"),
-        getStringEnv("DB_USER"),
-        getStringEnv("DB_PASSWORD"),
-        getOptionalStringEnv("DB_SSL_MODE"),
+    val dataIngestDatabaseConnection = PostgresConnection(
+        getStringEnv("DB_DATA_INGEST_HOST"),
+        getStringEnv("DB_DATA_INGEST_NAME"),
+        getIntEnv("DB_DATA_INGEST_PORT"),
+        getStringEnv("DB_DATA_INGEST_USER"),
+        getStringEnv("DB_DATA_INGEST_PASSWORD"),
+        getOptionalStringEnv("DB_DATA_INGEST_SSL_MODE"),
+    )
+
+    val contractDatabaseConnection = PostgresConnection(
+        getStringEnv("DB_CONTRACT_HOST"),
+        getStringEnv("DB_CONTRACT_NAME"),
+        getIntEnv("DB_CONTRACT_PORT"),
+        getStringEnv("DB_CONTRACT_USER"),
+        getStringEnv("DB_CONTRACT_PASSWORD"),
+        getOptionalStringEnv("DB_CONTRACT_SSL_MODE"),
     )
 }
 
