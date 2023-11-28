@@ -14,36 +14,15 @@ import com.siliconatom.achilles.segmentprocessor.domain.CommandHandler as Segmen
 import com.siliconatom.achilles.segmentprocessor.postgresrepository.PostgresRepository as SegmentProcessorPostgresRepository
 import org.postgresql.ds.PGSimpleDataSource
 import org.slf4j.LoggerFactory
+import javax.sql.DataSource
 
 const val PROCESS_NAME = "segment_processor_app"
 private val LOGGER = LoggerFactory.getLogger(PROCESS_NAME)
 fun main() {
-    val databaseConnectionDataIngest = Environment.databaseConnectionDataIngest
-    val dataSourceDataIngest = PGSimpleDataSource()
-    dataSourceDataIngest.setURL("jdbc:postgresql://${databaseConnectionDataIngest.host}/")
-    dataSourceDataIngest.databaseName = databaseConnectionDataIngest.name
-    dataSourceDataIngest.portNumbers = intArrayOf(databaseConnectionDataIngest.port)
-    dataSourceDataIngest.sslMode = databaseConnectionDataIngest.sslMode
-    dataSourceDataIngest.user = databaseConnectionDataIngest.user
-    dataSourceDataIngest.password = databaseConnectionDataIngest.password
+    val dataSourceDataIngest = createDataSource(Environment.databaseConnectionDataIngest)
+    val dataSourceEventStore = createDataSource(Environment.databaseConnectionEventStore)
+    val dataSourceSegmentProcessor = createDataSource(Environment.databaseConnectionSegmentProcessor)
 
-    val databaseConnectionEventStore = Environment.databaseConnectionEventStore
-    val dataSourceEventStore = PGSimpleDataSource()
-    dataSourceEventStore.setURL("jdbc:postgresql://${databaseConnectionEventStore.host}/")
-    dataSourceEventStore.databaseName = databaseConnectionEventStore.name
-    dataSourceEventStore.portNumbers = intArrayOf(databaseConnectionEventStore.port)
-    dataSourceEventStore.sslMode = databaseConnectionEventStore.sslMode
-    dataSourceEventStore.user = databaseConnectionEventStore.user
-    dataSourceEventStore.password = databaseConnectionEventStore.password
-
-    val databaseConnectionSegmentProcessor = Environment.databaseConnectionSegmentProcessor
-    val dataSourceSegmentProcessor = PGSimpleDataSource()
-    dataSourceSegmentProcessor.setURL("jdbc:postgresql://${databaseConnectionSegmentProcessor.host}/")
-    dataSourceSegmentProcessor.databaseName = databaseConnectionSegmentProcessor.name
-    dataSourceSegmentProcessor.portNumbers = intArrayOf(databaseConnectionSegmentProcessor.port)
-    dataSourceSegmentProcessor.sslMode = databaseConnectionSegmentProcessor.sslMode
-    dataSourceSegmentProcessor.user = databaseConnectionSegmentProcessor.user
-    dataSourceSegmentProcessor.password = databaseConnectionSegmentProcessor.password
 
     val dataIngestRepository = PostgresDataIngestRepository(
         writerDataSource = dataSourceDataIngest,
@@ -103,4 +82,16 @@ fun main() {
 
         LOGGER.info("processed bookmark: txId[${newBookmark.txId}] eventPosition[${newBookmark.eventPosition}]")
     }
+}
+
+private fun createDataSource(databaseConnection: PostgresConnection): DataSource {
+    val dataSource = PGSimpleDataSource()
+    dataSource.setURL("jdbc:postgresql://${databaseConnection.host}/")
+    dataSource.databaseName = databaseConnection.name
+    dataSource.portNumbers = intArrayOf(databaseConnection.port)
+    dataSource.sslMode = databaseConnection.sslMode
+    dataSource.user = databaseConnection.user
+    dataSource.password = databaseConnection.password
+
+    return dataSource
 }
