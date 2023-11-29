@@ -1,9 +1,9 @@
 package com.siliconatom.achilles.segmentprocessor.domain
 
-import java.util.UUID
+import com.siliconatom.achilles.segment.domain.Segment
 
 interface SegmentDataProcessorRepository {
-    fun load(segmentId: UUID, groupingKeys: List<Any>): Map<String, Any?>
-    fun progress(segmentId: UUID, groupingKeys: List<Any>, newFields: Map<String, Any?>)
-    fun save(segmentId: UUID, groupingKeys: List<Any>, fields: Map<String, Any?>)
+    fun load(segment: Segment, groupingKeys: List<Any>): Map<String, Any?>
+    fun progress(segment: Segment, groupingKeys: List<Any>, newFields: Map<String, Any?>)
+    fun save(segment: Segment, groupingKeys: List<Any>, fields: Map<String, Any?>)
 }

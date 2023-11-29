@@ -17,32 +17,26 @@ class PostgresRepositoryTest {
     private lateinit var repository: PostgresRepository
 
     private val contractId = UUID.randomUUID().toString()
-    private val segmentId = UUID.randomUUID().toString()
-    private val segment = SegmentConfiguration(segmentId)
     private val groupingKeysConstraints = listOf(SegmentGroupingKey(ContractField("fieldGK", ContractFieldType.INTEGER)))
-    private val groupingKeysUser1 = listOf(10L)
-
-    private lateinit var dataSource: DataSource
-
-    init {
-        segment.setGroupingKey(SetSegmentGroupingKeysCommand(UUID.fromString(segmentId), groupingKeysConstraints))
-        segment.addConstraint(
+    private val segmentId = UUID.randomUUID()
+    private val segment = Segment(
+        segmentId,
+        "segment name",
+        "segment description",
+        groupingKeysConstraints,
+        setOf(
             SegmentConstraint(
                 contractId,
                 ContractField("fieldA", ContractFieldType.STRING),
                 SegmentConstraintOperator.EQUAL,
                 "valueA",
-            )
-        )
-        segment.addConstraint(
+            ),
             SegmentConstraint(
                 contractId,
                 ContractField("fieldB", ContractFieldType.INTEGER),
                 SegmentConstraintOperator.EQUAL,
                 "10",
-            )
-        )
-        segment.addConstraint(
+            ),
             SegmentConstraint(
                 contractId,
                 ContractField("fieldC", ContractFieldType.DECIMAL),
@@ -50,7 +44,10 @@ class PostgresRepositoryTest {
                 "3.14",
             )
         )
-    }
+    )
+    private val groupingKeysUser1 = listOf(10L)
+
+    private lateinit var dataSource: DataSource
 
     @BeforeEach
     fun setup() {

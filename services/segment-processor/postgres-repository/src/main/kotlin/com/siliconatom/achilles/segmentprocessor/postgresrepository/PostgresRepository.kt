@@ -1,8 +1,10 @@
 package com.siliconatom.achilles.segmentprocessor.postgresrepository
 
 import com.siliconatom.achilles.contract.domain.ContractFieldType
+import com.siliconatom.achilles.segment.domain.Segment
 import com.siliconatom.achilles.segment.domain.SegmentConfiguration
 import com.siliconatom.achilles.segmentprocessor.domain.SegmentDataProcessorRepository
+import java.util.UUID
 import javax.sql.DataSource
 
 const val SEGMENT_PROCESSOR_SCHEMA = "segment_processor"
@@ -29,9 +31,9 @@ class PostgresRepository(
         ON CONFLICT ON CONSTRAINT "%s" DO UPDATE SET %s, __is_complete = true
     """.trimIndent() // in the values section, the ending comma gets added in through code before the false value
 
-    override fun load(segment: SegmentConfiguration, groupingKeys: List<Any>): Map<String, Any> {
-        val groupingKeyConstraints = segment.getGroupingKeys()
-        val constraintFields = segment.getConstraints()
+    override fun load(segment: Segment, groupingKeys: List<Any>): Map<String, Any> {
+        val groupingKeyConstraints = segment.groupingKeys
+        val constraintFields = segment.constraintFields
 
         val selectKeys = constraintFields.joinToString(", ") { "\"" + it.contractField.name + "\"" }
         val whereKeys = groupingKeyConstraints.joinToString(separator = "= ? AND ", postfix = "= ?") { "\"" + it.contractField.name + "\"" }
@@ -71,9 +73,9 @@ class PostgresRepository(
         }
     }
 
-    override fun progress(segment: SegmentConfiguration, groupingKeys: List<Any>, newFields: Map<String, Any>) {
-        val groupingKeyConstraints = segment.getGroupingKeys()
-        val constraintFields = segment.getConstraints().toList()
+    override fun progress(segment: Segment, groupingKeys: List<Any>, newFields: Map<String, Any?>) {
+        val groupingKeyConstraints = segment.groupingKeys
+        val constraintFields = segment.constraintFields.toList()
         val tableName = segment.id
 
         val actualConstraintFields = constraintFields.filter { newFields.containsKey(it.contractField.name) }
@@ -125,9 +127,9 @@ class PostgresRepository(
         }
     }
 
-    override fun save(segment: SegmentConfiguration, groupingKeys: List<Any>, fields: Map<String, Any>) {
-        val groupingKeyConstraints = segment.getGroupingKeys()
-        val constraintFields = segment.getConstraints().toList()
+    override fun save(segment: Segment, groupingKeys: List<Any>, fields: Map<String, Any?>) {
+        val groupingKeyConstraints = segment.groupingKeys
+        val constraintFields = segment.constraintFields.toList()
         val tableName = segment.id
 
         val groupingKeyNames = groupingKeyConstraints.joinToString(separator = ", ") { "\"" + it.contractField.name + "\"" }
@@ -200,7 +202,7 @@ class PostgresRepository(
             )
         """.trimIndent()
 
-        fun isSegmentTableInitialised(dataSource: DataSource, segment: SegmentConfiguration): Boolean {
+        fun isSegmentTableInitialised(dataSource: DataSource, segment: Segment): Boolean {
             val tableName = segment.id
             val formattedSQL = String.format(
                 CHECK_TABLE_EXISTS_SQL,
@@ -216,23 +218,23 @@ class PostgresRepository(
             }
         }
 
-        fun initialiseSegmentTable(dataSource: DataSource, segment: SegmentConfiguration) {
+        fun initialiseSegmentTable(dataSource: DataSource, segment: Segment) {
             val tableName = segment.id
-            val groupingKeysSQL = segment.getGroupingKeys().joinToString(",\n") {
+            val groupingKeysSQL = segment.groupingKeys.joinToString(",\n") {
                 "\"" + it.contractField.name + "\" " + when(it.contractField.type) {
                     ContractFieldType.STRING -> "TEXT"
                     ContractFieldType.INTEGER -> "BIGINT"
                     ContractFieldType.DECIMAL -> "DECIMAL"
                 } + " NOT NULL"
             }
-            val constraintFieldsSQL = segment.getConstraints().joinToString(",\n") {
+            val constraintFieldsSQL = segment.groupingKeys.joinToString(",\n") {
                 "\"" + it.contractField.name + "\" " + when(it.contractField.type) {
                     ContractFieldType.STRING -> "TEXT"
                     ContractFieldType.INTEGER -> "BIGINT"
                     ContractFieldType.DECIMAL -> "DECIMAL"
                 }
             }
-            val primaryKeysSQL = segment.getGroupingKeys().joinToString(", ") {
+            val primaryKeysSQL = segment.groupingKeys.joinToString(", ") {
                 "\"" + it.contractField.name + "\""
             }
 
