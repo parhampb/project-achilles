@@ -1,7 +1,10 @@
 package com.siliconatom.achilles.segment.domain
 
 import com.siliconatom.achilles.contract.domain.ContractField
+import com.siliconatom.achilles.contract.domain.ContractFieldType
 import kotlinx.serialization.Serializable
+import java.util.*
+import kotlin.math.absoluteValue
 
 enum class SegmentConstraintOperator {
     EQUAL,
@@ -18,9 +21,119 @@ data class SegmentConstraint(
     val contractField: ContractField,
     val operator: SegmentConstraintOperator,
     val value: String,
-)
+) {
+
+    fun doesFieldPassConstraint(eventValue: Any?): Boolean {
+        if (eventValue == null) return false
+
+        return when (contractField.type) {
+            ContractFieldType.STRING -> doesFieldPassConstraintString(eventValue)
+            ContractFieldType.INTEGER -> doesFieldPassConstraintInteger(eventValue)
+            ContractFieldType.DECIMAL -> doesFieldPassConstraintDecimal(eventValue)
+        }
+    }
+
+    private fun doesFieldPassConstraintString(fieldValue: Any): Boolean {
+        val stringFieldValue = fieldValue as String
+
+        return when (operator) {
+            SegmentConstraintOperator.EQUAL -> stringFieldValue == value
+            SegmentConstraintOperator.NOT_EQUAL -> stringFieldValue != value
+            else -> throw IllegalArgumentException()
+        }
+    }
+
+    private fun doesFieldPassConstraintInteger(fieldValue: Any): Boolean {
+        val intFieldValue = fieldValue as Long
+        val constraintValue = value.toLong()
+
+        return when (operator) {
+            SegmentConstraintOperator.EQUAL -> intFieldValue == constraintValue
+            SegmentConstraintOperator.NOT_EQUAL -> intFieldValue != constraintValue
+            SegmentConstraintOperator.GREATER_THAN -> intFieldValue > constraintValue
+            SegmentConstraintOperator.LESS_THAN -> intFieldValue < constraintValue
+            SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> intFieldValue >= constraintValue
+            SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> intFieldValue <= constraintValue
+        }
+    }
+
+    private fun doesFieldPassConstraintDecimal(fieldValue: Any): Boolean {
+        val floatingFieldValue = fieldValue as Double
+        val constraintValue = value.toDouble()
+
+        return when (operator) {
+            SegmentConstraintOperator.EQUAL -> (floatingFieldValue - constraintValue).absoluteValue < 0.00001
+            SegmentConstraintOperator.NOT_EQUAL -> (floatingFieldValue - constraintValue).absoluteValue > 0.00001
+            SegmentConstraintOperator.GREATER_THAN -> floatingFieldValue > constraintValue
+            SegmentConstraintOperator.LESS_THAN -> floatingFieldValue < constraintValue
+            SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> floatingFieldValue >= constraintValue
+            SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> floatingFieldValue <= constraintValue
+        }
+    }
+
+}
 
 @Serializable
 data class SegmentGroupingKey(
     val contractField: ContractField,
 )
+
+data class Segment(
+    val id: UUID,
+    val name: String,
+    val description: String,
+    val groupingKeys: List<SegmentGroupingKey>,
+    val constraintFields: Set<SegmentConstraint>,
+) {
+
+    fun isContractIdPartOfSegment(contractId: String): Boolean {
+        return constraintFields.find { it.contractId == contractId } != null
+    }
+
+    fun isEventPartOfGroupingKeys(event: Map<String, Any?>): Boolean {
+        val groupingKeyNames = groupingKeys.map { it.contractField.name }.toSet()
+        return event.keys.containsAll(groupingKeyNames)
+    }
+
+    fun areConstraintsComplete(existingFields: Map<String, Any?>): Boolean {
+        val constraintFullyQualifiedNames = constraintFields.map {
+            "${it.contractId}.${it.contractField.name}"
+        }.toSet()
+
+        return existingFields.keys == constraintFullyQualifiedNames
+    }
+
+    fun extractGroupingValuesFromEvent(event: Map<String, Any?>): List<Any> {
+        val groupingKeyNames = groupingKeys.map { it.contractField.name }
+        if (!event.keys.containsAll(groupingKeyNames)) {
+            throw IllegalArgumentException()
+        }
+
+        val groupingKeyValues = mutableListOf<Any>()
+
+        groupingKeyNames.forEach { key ->
+            groupingKeyValues.add(event[key]!!)
+        }
+
+        return groupingKeyValues
+    }
+
+    fun extractConstraintValuesFromEvent(contractId: String, event: Map<String, Any?>): Map<String, Any?> {
+        val segmentApprovedFields = mutableMapOf<String, Any?>()
+        val constraintContractIds = constraintFields.filter { it.contractId == contractId }.toSet()
+
+        if (constraintContractIds.isEmpty()) {
+            return emptyMap()
+        }
+
+        constraintContractIds.forEach { constraint ->
+            val fieldValue = event[constraint.contractField.name]
+            if (constraint.doesFieldPassConstraint(fieldValue)) {
+                segmentApprovedFields[constraint.contractField.name] = fieldValue
+            }
+        }
+
+        return segmentApprovedFields
+    }
+
+}
