@@ -7,6 +7,7 @@ dependencies {
     implementation(project(":common"))
     implementation(project(":segment-domain"))
     implementation(project(":segment-serialiser"))
+    implementation(project(":segment-postgres-readmodel"))
     implementation(project(":segment-processor-domain"))
     implementation(project(":segment-processor-postgres-repository"))
     implementation(project(":data-ingest-domain"))

@@ -10,13 +10,13 @@ object Environment {
         sslMode = getOptionalStringEnv("DB_DATA_INGEST_SSL_MODE"),
     )
 
-    val databaseConnectionEventStore = PostgresConnection(
-        host = getStringEnv("DB_EVENT_STORE_HOST"),
-        name = getStringEnv("DB_EVENT_STORE_NAME"),
-        port = getIntEnv("DB_EVENT_STORE_PORT"),
-        user = getStringEnv("DB_EVENT_STORE_USER"),
-        password = getStringEnv("DB_EVENT_STORE_PASSWORD"),
-        sslMode = getOptionalStringEnv("DB_EVENT_STORE_SSL_MODE"),
+    val databaseConnectionSegment = PostgresConnection(
+        host = getStringEnv("DB_SEGMENT_HOST"),
+        name = getStringEnv("DB_SEGMENT_NAME"),
+        port = getIntEnv("DB_SEGMENT_PORT"),
+        user = getStringEnv("DB_SEGMENT_USER"),
+        password = getStringEnv("DB_SEGMENT_PASSWORD"),
+        sslMode = getOptionalStringEnv("DB_SEGMENT_SSL_MODE"),
     )
 
     val databaseConnectionSegmentProcessor = PostgresConnection(
