@@ -227,7 +227,7 @@ class PostgresRepository(
                     ContractFieldType.DECIMAL -> "DECIMAL"
                 } + " NOT NULL"
             }
-            val constraintFieldsSQL = segment.groupingKeys.joinToString(",\n") {
+            val constraintFieldsSQL = segment.constraintFields.joinToString(",\n") {
                 "\"" + it.contractField.name + "\" " + when(it.contractField.type) {
                     ContractFieldType.STRING -> "TEXT"
                     ContractFieldType.INTEGER -> "BIGINT"
