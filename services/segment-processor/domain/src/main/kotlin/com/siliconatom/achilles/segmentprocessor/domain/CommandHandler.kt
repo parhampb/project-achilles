@@ -1,27 +1,27 @@
 package com.siliconatom.achilles.segmentprocessor.domain
 
-import com.siliconatom.achilles.segment.domain.SegmentConfiguration
+import com.siliconatom.achilles.segment.domain.Segment
 
 class CommandHandler(
     private val segmentDataProcessorRepository: SegmentDataProcessorRepository,
-    private vararg val segments: SegmentConfiguration,
+    private vararg val segments: Segment,
 ) {
 
     fun handle(command: ProcessEventCommand) {
         segments.forEach { segment ->
-            if (segment.containsContractIdConstraint(command.contractId) && segment.isGroupingKeysPartOfEvent(command.event)) {
-                val groupingKeys = segment.getGroupingValuesFromEvent(command.event)
+            if (segment.isContractIdPartOfSegment(command.contractId.toString()) && segment.isEventPartOfGroupingKeys(command.event)) {
+                val groupingKeys = segment.extractGroupingValuesFromEvent(command.event)
 
-                val existingFields = segmentDataProcessorRepository.load(segment, groupingKeys)
+                val existingFields = segmentDataProcessorRepository.load(segment.id, groupingKeys)
 
-                if (!segment.areConstraintsMet(existingFields)) {
-                    val matchedFields = segment.contractFieldMatchesSegmentConstraints(command.contractId.toString(), command.event).toMutableMap()
+                if (!segment.areConstraintsComplete(existingFields)) {
+                    val matchedFields = segment.extractConstraintValuesFromEvent(command.contractId.toString(), command.event).toMutableMap()
                     existingFields.keys.forEach { matchedFields.remove(it) }
 
-                    if (segment.areConstraintsMet(existingFields)) {
-                        segmentDataProcessorRepository.save(segment, groupingKeys, matchedFields + existingFields)
+                    if (segment.areConstraintsComplete(existingFields)) {
+                        segmentDataProcessorRepository.save(segment.id, groupingKeys, matchedFields + existingFields)
                     } else {
-                        segmentDataProcessorRepository.progress(segment, groupingKeys, matchedFields)
+                        segmentDataProcessorRepository.progress(segment.id, groupingKeys, matchedFields)
                     }
                 }
             }

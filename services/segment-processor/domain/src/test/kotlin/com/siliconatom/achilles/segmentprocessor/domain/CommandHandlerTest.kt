@@ -16,7 +16,7 @@ class CommandHandlerTest {
     private lateinit var repository: InMemorySegmentProcessorRepository
 
     private val segmentId = UUID.randomUUID()
-    private lateinit var segmentMain: SegmentConfiguration
+    private lateinit var segmentMain: Segment
     private val groupingKeysConstraints = listOf(SegmentGroupingKey(ContractField("fieldGK", ContractFieldType.STRING)))
     private val groupingKeysUser1 = listOf("user1")
 
@@ -24,22 +24,24 @@ class CommandHandlerTest {
 
     @BeforeEach
     fun setup() {
-        segmentMain = SegmentConfiguration(segmentId.toString())
-        segmentMain.setGroupingKey(SetSegmentGroupingKeysCommand(segmentId, groupingKeysConstraints))
-        segmentMain.addConstraint(
-            SegmentConstraint(
-                contractId.toString(),
-                ContractField("fieldA", ContractFieldType.STRING),
-                SegmentConstraintOperator.EQUAL,
-                "valueA",
-            )
-        )
-        segmentMain.addConstraint(
-            SegmentConstraint(
-                contractId.toString(),
-                ContractField("fieldB", ContractFieldType.STRING),
-                SegmentConstraintOperator.EQUAL,
-                "valueB",
+        segmentMain = Segment(
+            segmentId,
+            "segment name 1",
+            "segment description 1",
+            groupingKeysConstraints,
+            setOf(
+                SegmentConstraint(
+                    contractId.toString(),
+                    ContractField("fieldA", ContractFieldType.STRING),
+                    SegmentConstraintOperator.EQUAL,
+                    "valueA",
+                ),
+                SegmentConstraint(
+                    contractId.toString(),
+                    ContractField("fieldB", ContractFieldType.STRING),
+                    SegmentConstraintOperator.EQUAL,
+                    "valueB",
+                ),
             )
         )
 
@@ -57,23 +59,27 @@ class CommandHandlerTest {
         commandHandler.handle(command)
 
         val expected = mapOf(Pair("fieldA", "valueA"))
-        val actual = repository.getGroupingKeyMap(segmentId.toString(), groupingKeysUser1)
+        val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
         assertEquals(expected, actual)
     }
 
     @Test
     fun `given field events, when event progresses with new fields only, then new fields are saved in repository`() {
-        repository.setGroupingKeyMap(segmentId.toString(), groupingKeysUser1, mapOf(Pair("fieldA", "valueA")))
+        repository.setGroupingKeyMap(segmentId, groupingKeysUser1, mapOf(Pair("fieldA", "valueA")))
 
-        segmentMain.addConstraint(
-            SegmentConstraint(
-                contractId.toString(),
-                ContractField("fieldTemp", ContractFieldType.STRING),
-                SegmentConstraintOperator.EQUAL,
-                "valueTemp",
+        segmentMain = segmentMain.copy(
+            constraintFields = setOf(
+                *segmentMain.constraintFields.toTypedArray(),
+                SegmentConstraint(
+                    contractId.toString(),
+                    ContractField("fieldTemp", ContractFieldType.STRING),
+                    SegmentConstraintOperator.EQUAL,
+                    "valueTemp",
+                ),
             )
         )
+        commandHandler = CommandHandler(repository, segmentMain)
 
         val command = ProcessEventCommand(contractId, mapOf(
             Pair("fieldGK", "user1"),
@@ -86,23 +92,27 @@ class CommandHandlerTest {
             Pair("fieldA", "valueA"),
             Pair("fieldTemp", "valueTemp"),
         )
-        val actual = repository.getGroupingKeyMap(segmentId.toString(), groupingKeysUser1)
+        val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
         assertEquals(expected, actual)
     }
 
     @Test
     fun `given field events, when event progresses with old and new fields, then old fields are retained and new fields are saved in repository`() {
-        repository.setGroupingKeyMap(segmentId.toString(), groupingKeysUser1, mapOf(Pair("fieldA", "valueA")))
+        repository.setGroupingKeyMap(segmentId, groupingKeysUser1, mapOf(Pair("fieldA", "valueA")))
 
-        segmentMain.addConstraint(
-            SegmentConstraint(
-                contractId.toString(),
-                ContractField("fieldTemp", ContractFieldType.STRING),
-                SegmentConstraintOperator.EQUAL,
-                "valueTemp",
+        segmentMain = segmentMain.copy(
+            constraintFields = setOf(
+                *segmentMain.constraintFields.toTypedArray(),
+                SegmentConstraint(
+                    contractId.toString(),
+                    ContractField("fieldTemp", ContractFieldType.STRING),
+                    SegmentConstraintOperator.EQUAL,
+                    "valueTemp",
+                ),
             )
         )
+        commandHandler = CommandHandler(repository, segmentMain)
 
         val command = ProcessEventCommand(contractId, mapOf(
             Pair("fieldGK", "user1"),
@@ -116,7 +126,7 @@ class CommandHandlerTest {
             Pair("fieldA", "valueA"),
             Pair("fieldTemp", "valueTemp"),
         )
-        val actual = repository.getGroupingKeyMap(segmentId.toString(), groupingKeysUser1)
+        val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
         assertEquals(expected, actual)
     }
@@ -135,15 +145,15 @@ class CommandHandlerTest {
             Pair("fieldA", "valueA"),
             Pair("fieldB", "valueB"),
         )
-        val actualData = repository.getGroupingKeyMap(segmentId.toString(), groupingKeysUser1)
+        val actualData = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
         assertEquals(expectedData, actualData)
-        assertTrue(repository.isGroupingKeyCompleted(segmentId.toString(), groupingKeysUser1))
+        assertTrue(repository.isGroupingKeyCompleted(segmentId, groupingKeysUser1))
     }
 
     @Test
     fun `given field events, when event is saved, then old field values are retained and new fields are saved in repository and completed is set to true`() {
-        repository.setGroupingKeyMap(segmentId.toString(), groupingKeysUser1, mapOf(Pair("fieldA", "valueA")))
+        repository.setGroupingKeyMap(segmentId, groupingKeysUser1, mapOf(Pair("fieldA", "valueA")))
 
         val command = ProcessEventCommand(contractId, mapOf(
             Pair("fieldGK", "user1"),
@@ -157,23 +167,27 @@ class CommandHandlerTest {
             Pair("fieldA", "valueA"),
             Pair("fieldB", "valueB"),
         )
-        val actualData = repository.getGroupingKeyMap(segmentId.toString(), groupingKeysUser1)
+        val actualData = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
         assertEquals(expectedData, actualData)
-        assertTrue(repository.isGroupingKeyCompleted(segmentId.toString(), groupingKeysUser1))
+        assertTrue(repository.isGroupingKeyCompleted(segmentId, groupingKeysUser1))
     }
 
     @Test
     fun `given no events, when event is saved in multiple segments, then multiple grouping keys values are saved`() {
-        val segmentIdSecondary = UUID.randomUUID().toString()
-        val segmentSecondary = SegmentConfiguration(segmentIdSecondary)
-        segmentSecondary.setGroupingKey(SetSegmentGroupingKeysCommand(segmentId, groupingKeysConstraints))
-        segmentSecondary.addConstraint(
-            SegmentConstraint(
-                contractId.toString(),
-                ContractField("fieldC", ContractFieldType.STRING),
-                SegmentConstraintOperator.EQUAL,
-                "valueC",
+        val segmentIdSecondary = UUID.randomUUID()
+        val segmentSecondary = Segment(
+            segmentIdSecondary,
+            "segment name 2",
+            "segment description 2",
+            groupingKeysConstraints,
+            setOf(
+                SegmentConstraint(
+                    contractId.toString(),
+                    ContractField("fieldC", ContractFieldType.STRING),
+                    SegmentConstraintOperator.EQUAL,
+                    "valueC",
+                ),
             )
         )
         commandHandler = CommandHandler(repository, segmentMain, segmentSecondary)
@@ -191,9 +205,9 @@ class CommandHandlerTest {
             Pair("fieldA", "valueA"),
             Pair("fieldB", "valueB"),
         )
-        val actualDataMain = repository.getGroupingKeyMap(segmentId.toString(), groupingKeysUser1)
+        val actualDataMain = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
         assertEquals(expectedDataMain, actualDataMain)
-        assertTrue(repository.isGroupingKeyCompleted(segmentId.toString(), groupingKeysUser1))
+        assertTrue(repository.isGroupingKeyCompleted(segmentId, groupingKeysUser1))
 
         val expectedDataSecondary = mapOf(
             Pair("fieldC", "valueC"),
@@ -205,16 +219,20 @@ class CommandHandlerTest {
 
     @Test
     fun `given 2 segments, when grouping key only matches 1, then events are only saved for the matching segment`() {
-        val segmentIdSecondary = UUID.randomUUID().toString()
-        val segmentSecondary = SegmentConfiguration(segmentIdSecondary)
+        val segmentIdSecondary = UUID.randomUUID()
         val groupingKeysConstraintsSecondary = listOf(SegmentGroupingKey(ContractField("fieldSkip", ContractFieldType.STRING)))
-        segmentSecondary.setGroupingKey(SetSegmentGroupingKeysCommand(segmentId, groupingKeysConstraintsSecondary))
-        segmentSecondary.addConstraint(
-            SegmentConstraint(
-                contractId.toString(),
-                ContractField("fieldC", ContractFieldType.STRING),
-                SegmentConstraintOperator.EQUAL,
-                "valueC",
+        val segmentSecondary = Segment(
+            segmentIdSecondary,
+            "segment name 2",
+            "segment description 2",
+            groupingKeysConstraintsSecondary,
+            setOf(
+                SegmentConstraint(
+                    contractId.toString(),
+                    ContractField("fieldC", ContractFieldType.STRING),
+                    SegmentConstraintOperator.EQUAL,
+                    "valueC",
+                ),
             )
         )
         commandHandler = CommandHandler(repository, segmentMain, segmentSecondary)
@@ -232,9 +250,9 @@ class CommandHandlerTest {
             Pair("fieldA", "valueA"),
             Pair("fieldB", "valueB"),
         )
-        val actualDataMain = repository.getGroupingKeyMap(segmentId.toString(), groupingKeysUser1)
+        val actualDataMain = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
         assertEquals(expectedDataMain, actualDataMain)
-        assertTrue(repository.isGroupingKeyCompleted(segmentId.toString(), groupingKeysUser1))
+        assertTrue(repository.isGroupingKeyCompleted(segmentId, groupingKeysUser1))
 
         val expectedDataSecondary = emptyMap<String, Any>()
         val actualDataSecondary = repository.getGroupingKeyMap(segmentIdSecondary, groupingKeysUser1)
@@ -253,7 +271,7 @@ class CommandHandlerTest {
         commandHandler.handle(command)
 
         val expected = emptyMap<String, Any>()
-        val actual = repository.getGroupingKeyMap(segmentId.toString(), groupingKeysUser1)
+        val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
         assertEquals(expected, actual)
     }
