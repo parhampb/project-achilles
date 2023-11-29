@@ -87,4 +87,82 @@ class SegmentPostgresReadModelTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `given no segments, when getAll called, then return empty list`() {
+        val actual = readModel.getAll()
+
+        assertEquals(emptyList(), actual)
+    }
+
+    @Test
+    fun `given multiple segments, when getAll called, then return all segments`() {
+        val contractId = UUID.randomUUID()
+        val segmentId2 = UUID.randomUUID()
+
+        TestDataSource.executeUpdate("""
+            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, constraint_fields)
+            VALUES ('$segmentId', 'segment name 1', 'segment description 1', '[
+                {"name":"fieldD","type":"STRING"}
+            ]'::jsonb,
+            '{
+                "fieldA":{
+                    "contractId": "$contractId",
+                    "contractField": {"name":"fieldA","type":"STRING"},
+                    "operator": "EQUAL",
+                    "value": "test1"
+                }
+            }'::jsonb),
+            ('$segmentId2', 'segment name 2', 'segment description 2', '[
+                {"name":"fieldD","type":"STRING"}
+            ]'::jsonb,
+            '{
+                "fieldA":{
+                    "contractId": "$contractId",
+                    "contractField": {"name":"fieldA","type":"STRING"},
+                    "operator": "EQUAL",
+                    "value": "test1"
+                }
+            }'::jsonb)
+        """.trimIndent())
+
+        val actual = readModel.getAll()
+
+        val expected = listOf(
+            Segment(
+                segmentId,
+                "segment name 1",
+                "segment description 1",
+                groupingKeys = listOf(
+                    SegmentGroupingKey(ContractField("fieldD", ContractFieldType.STRING)),
+                ),
+                constraintFields = setOf(
+                    SegmentConstraint(
+                        contractId.toString(),
+                        ContractField("fieldA", ContractFieldType.STRING),
+                        SegmentConstraintOperator.EQUAL,
+                        value = "test1",
+                    ),
+                )
+            ),
+            Segment(
+                segmentId2,
+                "segment name 2",
+                "segment description 2",
+                groupingKeys = listOf(
+                    SegmentGroupingKey(ContractField("fieldD", ContractFieldType.STRING)),
+                ),
+                constraintFields = setOf(
+                    SegmentConstraint(
+                        contractId.toString(),
+                        ContractField("fieldA", ContractFieldType.STRING),
+                        SegmentConstraintOperator.EQUAL,
+                        value = "test1",
+                    ),
+                )
+            ),
+        )
+
+        assertEquals(expected, actual)
+    }
+
 }

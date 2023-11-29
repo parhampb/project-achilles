@@ -24,6 +24,11 @@ class SegmentPostgresReadModel(
         LIMIT 1
     """.trimIndent()
 
+    private val GET_ALL_SEGMENTS_SQL = """
+        SELECT segment_id, name, description, grouping_keys, constraint_fields
+        FROM $tableName
+    """.trimIndent()
+
     override fun getSegment(segmentId: UUID): Segment {
         readerDataSource.connection.use { conn ->
             conn.prepareStatement(GET_SEGMENT_SQL).use { stmt ->
@@ -55,6 +60,40 @@ class SegmentPostgresReadModel(
                 }
             }
         }
+    }
+
+    override fun getAll(): Collection<Segment> {
+        val segments = mutableListOf<Segment>()
+        readerDataSource.connection.use { conn ->
+            conn.prepareStatement(GET_ALL_SEGMENTS_SQL).use { stmt ->
+                stmt.executeQuery().use { rs ->
+                    while (rs.next()) {
+                        val groupingKeysList = Json.decodeFromString(
+                            ListSerializer(ContractField.serializer()),
+                            rs.getString("grouping_keys"),
+                        )
+                        val groupingKeys = groupingKeysList.map { SegmentGroupingKey(it) }
+
+                        val constraintFieldsMap = Json.decodeFromString(
+                            MapSerializer(String.serializer(), SegmentConstraint.serializer()),
+                            rs.getString("constraint_fields"),
+                        )
+                        val constraintFields = constraintFieldsMap.values.toSet()
+
+                        segments.add(
+                            Segment(
+                                UUID.fromString(rs.getString("segment_id")),
+                                rs.getString("name"),
+                                rs.getString("description"),
+                                groupingKeys,
+                                constraintFields,
+                            )
+                        )
+                    }
+                }
+            }
+        }
+        return segments
     }
 
 }
