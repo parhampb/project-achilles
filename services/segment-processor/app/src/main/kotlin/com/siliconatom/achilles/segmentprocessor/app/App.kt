@@ -26,7 +26,9 @@ fun main() {
     )
 
     val segmentReadModel = SegmentPostgresReadModel(dataSourceSegment)
-    val segments = segmentReadModel.getAll()
+    val segments = segmentReadModel.getAll().filter {
+        it.groupingKeys.isNotEmpty() && it.constraintFields.isNotEmpty()
+    }
 
     if (segments.isEmpty()) throw IllegalArgumentException("no segments found")
 
