@@ -2,6 +2,8 @@ services:
   contract-webapi:
     image: contract-webapi:latest
     container_name: contract_webapi
+    labels:
+      logging: "promtail"
     restart: on-failure
     ports:
       - "9000:8080"
@@ -28,6 +30,8 @@ services:
   data-ingest-webapi:
     image: data-ingest-webapi:latest
     container_name: data_ingest_webapi
+    labels:
+      logging: "promtail"
     restart: on-failure
     ports:
       - "9001:8080"
@@ -55,6 +59,8 @@ services:
   segment-webapi:
     image: segment-webapi:latest
     container_name: segment_webapi
+    labels:
+      logging: "promtail"
     restart: on-failure
     ports:
       - "9002:8080"
@@ -81,6 +87,8 @@ services:
   segment-processor-rmp:
     image: segment-processor-rmp:latest
     container_name: segment_processor_rmp
+    labels:
+      logging: "promtail"
     restart: on-failure
     environment:
       DB_DATA_INGEST_HOST: db
@@ -112,6 +120,8 @@ services:
   contract-rmp-list:
     image: contract-rmp-list:latest
     container_name: contract_rmp_list
+    labels:
+      logging: "promtail"
     restart: on-failure
     environment:
       DB_EVENT_STORE_HOST: db
@@ -127,6 +137,8 @@ services:
   segment-rmp-list:
     image: segment-rmp-list:latest
     container_name: segment_rmp_list
+    labels:
+      logging: "promtail"
     restart: on-failure
     environment:
       DB_EVENT_STORE_HOST: db
