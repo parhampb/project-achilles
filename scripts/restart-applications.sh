@@ -1,7 +1,11 @@
 #!/bin/sh
 set -eox pipefail
 
-docker compose -f ./docker/docker-compose-applications.yml -f ./docker/docker-compose-database.yml rm -f -s \
+docker compose \
+  -f ./docker/docker-compose-applications.yml \
+  -f ./docker/docker-compose-database.yml \
+  -f ./docker/docker-compose-observability.yml \
+  rm -s \
   contract-webapi \
   data-ingest-webapi \
   segment-webapi \
@@ -9,7 +13,11 @@ docker compose -f ./docker/docker-compose-applications.yml -f ./docker/docker-co
   contract-rmp-list \
   segment-rmp-list
 
-docker compose -f ./docker/docker-compose-applications.yml -f ./docker/docker-compose-database.yml up -d \
+docker compose \
+  -f ./docker/docker-compose-applications.yml \
+  -f ./docker/docker-compose-database.yml \
+  -f ./docker/docker-compose-observability.yml \
+  up -d \
   contract-webapi \
   data-ingest-webapi \
   segment-webapi \
