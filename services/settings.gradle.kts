@@ -50,3 +50,6 @@ include("segment-processor-app")
 project(":segment-processor-domain").projectDir = File("segment-processor/domain")
 project(":segment-processor-postgres-repository").projectDir = File("segment-processor/postgres-repository")
 project(":segment-processor-app").projectDir = File("segment-processor/app")
+
+include("fallow-groups-domain")
+project(":fallow-groups-domain").projectDir = File("fallow-groups/domain")
