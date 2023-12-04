@@ -8,7 +8,7 @@ class FallowGroupAggregate(id: String): AggregateRoot(id) {
     private var name: String = ""
     private var description: String = ""
     private var segmentId: UUID? = null
-    private var inclusionPercentage: Int = 100
+    private var inclusionPercentage: UInt = 100u
 
     init {
         registerHandler<FallowGroupInitialisedEvent>(FallowGroupEvents.FALLOW_GROUP_INITIALISED_EVENT.name) {
@@ -17,6 +17,9 @@ class FallowGroupAggregate(id: String): AggregateRoot(id) {
         }
         registerHandler<SegmentLinkedEvent>(FallowGroupEvents.SEGMENT_LINKED_EVENT.name) {
             segmentId = it.segmentId
+        }
+        registerHandler<RandomisedInclusionSetEvent>(FallowGroupEvents.RANDOMISED_INCLUSION_SET_EVENT.name) {
+            inclusionPercentage = it.percentage
         }
     }
 
@@ -27,12 +30,18 @@ class FallowGroupAggregate(id: String): AggregateRoot(id) {
         add(FallowGroupEvents.SEGMENT_LINKED_EVENT.name, SegmentLinkedEvent(command.segmentId))
     }
 
-    fun setRandomisedInclusionPercentage() {
+    fun setRandomisedInclusionPercentage(command: SetInclusionPercentageCommand) {
+        assertAggregateExists()
 
+        add(FallowGroupEvents.RANDOMISED_INCLUSION_SET_EVENT.name, RandomisedInclusionSetEvent(command.percentageInclusion, command.randomSeed))
     }
 
     fun setRollingExitFromGroup() {
 
+    }
+
+    private fun assertAggregateExists() {
+        if (this.versionNumber == 0u) throw IllegalArgumentException()
     }
 
 }

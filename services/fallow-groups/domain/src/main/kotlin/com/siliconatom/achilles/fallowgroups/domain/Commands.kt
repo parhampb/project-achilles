@@ -14,3 +14,16 @@ data class CreateFallowGroupCommand(
         require(name.isNotBlank()) { "name must be a non blank string" }
     }
 }
+
+data class SetInclusionPercentageCommand(
+    val fallowGroupId: UUID,
+    val percentageInclusion: UInt,
+    val randomSeed: Long,
+): MetadataCommand {
+    override val metadata: MutableMap<String, Any> = mutableMapOf()
+
+    init {
+        require(percentageInclusion > 0u) { "percentageInclusion must be greater than 0" }
+    }
+
+}

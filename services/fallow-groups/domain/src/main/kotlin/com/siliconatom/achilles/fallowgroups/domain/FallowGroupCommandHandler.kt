@@ -19,4 +19,12 @@ class FallowGroupCommandHandler<T>(
         return id
     }
 
+    fun handle(command: SetInclusionPercentageCommand) {
+        val aggregate = repository.load(command.fallowGroupId.toString())
+
+        aggregate.setRandomisedInclusionPercentage(command)
+
+        repository.save(aggregate, command.metadata)
+    }
+
 }

@@ -26,6 +26,7 @@ data class SegmentLinkedEvent(
 )
 
 @Serializable
-data class SetRandomisedInclusionEvent(
-    val percentage: Int,
+data class RandomisedInclusionSetEvent(
+    val percentage: UInt,
+    val seed: Long,
 )

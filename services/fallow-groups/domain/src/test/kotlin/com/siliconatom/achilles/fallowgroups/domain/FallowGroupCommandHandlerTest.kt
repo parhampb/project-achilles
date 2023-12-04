@@ -76,4 +76,91 @@ class FallowGroupCommandHandlerTest {
         val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
     }
 
+    @Test
+    fun `given no events, when SetInclusionPercentageCommand provided, then throw IllegalArgumentException`() {
+        val command = SetInclusionPercentageCommand(
+            fallowGroupId,
+            percentageInclusion = 10u,
+            randomSeed = 10L,
+        )
+
+        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+    }
+
+    @Test
+    fun `given events, when SetInclusionPercentageCommand provided, then raise a RandomisedInclusionSetEvent event`() {
+        val segmentId = UUID.randomUUID()
+        eventStore.append(FALLOW_GROUP_STREAM, fallowGroupId.toString(), listOf(
+            GenericEventEnvelope(
+                FallowGroupEvents.FALLOW_GROUP_INITIALISED_EVENT.name,
+                version = 1u,
+                FallowGroupInitialisedEvent("name", "description"),
+            ),
+            GenericEventEnvelope(
+                FallowGroupEvents.SEGMENT_LINKED_EVENT.name,
+                version = 2u,
+                SegmentLinkedEvent(segmentId),
+            ),
+        ))
+
+        val command = SetInclusionPercentageCommand(
+            fallowGroupId,
+            percentageInclusion = 10u,
+            randomSeed = 10L,
+        )
+
+        commandHandler.handle(command)
+
+        val actual = eventStore.getAllPayloads()
+
+        val expected = listOf(
+            FallowGroupInitialisedEvent("name", "description"),
+            SegmentLinkedEvent(segmentId),
+            RandomisedInclusionSetEvent(percentage = 10u, seed = 10L),
+        )
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `given randomised percentage set, when SetInclusionPercentageCommand provided, then raise updated RandomisedInclusionSetEvent event`() {
+        val segmentId = UUID.randomUUID()
+        eventStore.append(FALLOW_GROUP_STREAM, fallowGroupId.toString(), listOf(
+            GenericEventEnvelope(
+                FallowGroupEvents.FALLOW_GROUP_INITIALISED_EVENT.name,
+                version = 1u,
+                FallowGroupInitialisedEvent("name", "description"),
+            ),
+            GenericEventEnvelope(
+                FallowGroupEvents.SEGMENT_LINKED_EVENT.name,
+                version = 2u,
+                SegmentLinkedEvent(segmentId),
+            ),
+            GenericEventEnvelope(
+                FallowGroupEvents.RANDOMISED_INCLUSION_SET_EVENT.name,
+                version = 3u,
+                RandomisedInclusionSetEvent(percentage = 10u, seed = 10L),
+            ),
+        ))
+
+        val command = SetInclusionPercentageCommand(
+            fallowGroupId,
+            percentageInclusion = 20u,
+            randomSeed = 300L,
+        )
+
+        commandHandler.handle(command)
+
+        val actual = eventStore.getAllPayloads()
+
+        val expected = listOf(
+            FallowGroupInitialisedEvent("name", "description"),
+            SegmentLinkedEvent(segmentId),
+            RandomisedInclusionSetEvent(percentage = 10u, seed = 10L),
+            RandomisedInclusionSetEvent(percentage = 20u, seed = 300L),
+        )
+
+        assertEquals(expected, actual)
+    }
+
 }
