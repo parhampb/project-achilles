@@ -4,6 +4,7 @@ import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.segment.domain.Segment
 import com.siliconatom.achilles.segment.domain.SegmentConfiguration
 import com.siliconatom.achilles.segmentprocessor.domain.SegmentDataProcessorRepository
+import java.sql.SQLException
 import java.util.UUID
 import javax.sql.DataSource
 
@@ -20,15 +21,15 @@ class PostgresRepository(
     """.trimIndent()
 
     private val PROGRESS_SQL = """
-        INSERT INTO $SEGMENT_PROCESSOR_SCHEMA."%s" (%s, %s, __is_complete)
-        VALUES (%s false)
+        INSERT INTO $SEGMENT_PROCESSOR_SCHEMA."%s" (%s, %s, __is_complete, __tx_version)
+        VALUES (%s false, txid_current())
         ON CONFLICT ON CONSTRAINT "%s" DO UPDATE SET %s
     """.trimIndent() // in the values section, the ending comma gets added in through code before the false value
 
     private val SAVE_SQL = """
-        INSERT INTO $SEGMENT_PROCESSOR_SCHEMA."%s" (%s, %s, __is_complete)
-        VALUES (%s true)
-        ON CONFLICT ON CONSTRAINT "%s" DO UPDATE SET %s, __is_complete = true
+        INSERT INTO $SEGMENT_PROCESSOR_SCHEMA."%s" (%s, %s, __is_complete, __tx_version)
+        VALUES (%s true, txid_current())
+        ON CONFLICT ON CONSTRAINT "%s" DO UPDATE SET %s, __is_complete = true, __tx_version = txid_current()
     """.trimIndent() // in the values section, the ending comma gets added in through code before the false value
 
     override fun load(segment: Segment, groupingKeys: List<Any>): Map<String, Any> {
@@ -184,11 +185,13 @@ class PostgresRepository(
         private val INITIALISE_TABLE_SQL = """
             CREATE TABLE $SEGMENT_PROCESSOR_SCHEMA."%s"
             (
+                __tx_version BIGINT NOT NULL DEFAULT txid_current(),
                 %s,
                 __is_complete BOOLEAN NOT NULL,
                 %s,
                 PRIMARY KEY (%s)
-            )
+            );
+            CREATE INDEX ON $SEGMENT_PROCESSOR_SCHEMA."%s" (__tx_version, __is_complete);
         """.trimIndent()
 
         private val CHECK_TABLE_EXISTS_SQL = """
@@ -243,12 +246,20 @@ class PostgresRepository(
                 tableName,
                 groupingKeysSQL,
                 constraintFieldsSQL,
-                primaryKeysSQL
+                primaryKeysSQL,
+                tableName,
             )
 
             dataSource.connection.use { conn ->
-                conn.prepareStatement(formattedSQL).use { stmt ->
-                    stmt.executeUpdate()
+                conn.autoCommit = false
+                try {
+                    conn.prepareStatement(formattedSQL).use { stmt ->
+                        stmt.executeUpdate()
+                        conn.commit()
+                    }
+                } catch (e: SQLException) {
+                    conn.rollback()
+                    throw e
                 }
             }
         }

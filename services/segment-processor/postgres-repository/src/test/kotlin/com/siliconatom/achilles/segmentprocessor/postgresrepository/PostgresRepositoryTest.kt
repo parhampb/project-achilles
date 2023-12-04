@@ -245,6 +245,11 @@ class PostgresRepositoryTest {
                 ORDER BY ordinal_position ASC
             """.trimIndent()).use { rs ->
                 rs.next()
+                assertEquals("__tx_version", rs.getString("column_name"))
+                assertFalse(rs.getBoolean("is_nullable"))
+                assertEquals("bigint", rs.getString("data_type"))
+
+                rs.next()
                 assertEquals("fieldGK", rs.getString("column_name"))
                 assertFalse(rs.getBoolean("is_nullable"))
                 assertEquals("bigint", rs.getString("data_type"))
