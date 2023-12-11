@@ -5,7 +5,7 @@ docker compose \
   -f ./docker/docker-compose-applications.yml \
   -f ./docker/docker-compose-database.yml \
   -f ./docker/docker-compose-observability.yml \
-  rm -s \
+  rm -s -f \
   contract-webapi \
   data-ingest-webapi \
   segment-webapi \
