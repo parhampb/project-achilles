@@ -8,4 +8,8 @@ class ContractQueryHandler(
         return readModel.getContract(query.contractId)
     }
 
+    fun handle(query: ListContractQuery): List<Contract> {
+        return readModel.listContracts(query)
+    }
+
 }
