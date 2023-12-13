@@ -4,6 +4,7 @@ import com.siliconatom.achilles.common.http.auth.Auth
 import com.siliconatom.achilles.contract.domain.ContractCommandHandler
 import com.siliconatom.achilles.contract.domain.ContractQueryHandler
 import com.siliconatom.achilles.contract.domain.GetContractQuery
+import com.siliconatom.achilles.contract.domain.ListContractQuery
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.request.*
@@ -23,6 +24,21 @@ class ContractController<T>(
 
     override fun startup(routing: Routing) {
         routing {
+            get("/contracts") {
+                authHandler.authenticate(call.request.authorization() ?: "")
+
+                val page = call.request.queryParameters["page"]?.toUInt() ?: 1u
+                val pageSize = call.request.queryParameters["pageSize"]?.toUInt() ?: 20u
+
+                val query = ListContractQuery(page, pageSize)
+
+                val contracts = queryHandler.handle(query)
+
+                val contractsList = contracts.map { ContractModelResponse.from(it) }
+
+                call.respond(HttpStatusCode.OK, listOf(contractsList))
+            }
+
             post("/contracts") {
                 authHandler.authenticate(call.request.authorization() ?: "")
 
