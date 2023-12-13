@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import java.util.*
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CommandHandlerTest {
@@ -62,6 +63,20 @@ class CommandHandlerTest {
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `given no field events, when event does not match any constraints, then do not save any progress`() {
+        val command = ProcessEventCommand(contractId, mapOf(
+            Pair("fieldGK", "user1"),
+            Pair("some_field", "valueA"),
+        ))
+
+        commandHandler.handle(command)
+
+        val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
+
+        assertNull(actual)
     }
 
     @Test

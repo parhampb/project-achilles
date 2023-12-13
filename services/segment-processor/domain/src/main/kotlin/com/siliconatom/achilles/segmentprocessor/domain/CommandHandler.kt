@@ -18,10 +18,12 @@ class CommandHandler(
                     val matchedFields = segment.extractConstraintValuesFromEvent(command.contractId.toString(), command.event).toMutableMap()
                     existingFields.keys.forEach { matchedFields.remove(it) }
 
-                    if (segment.areConstraintsComplete(existingFields)) {
-                        segmentDataProcessorRepository.save(segment, groupingKeys, matchedFields + existingFields)
-                    } else {
-                        segmentDataProcessorRepository.progress(segment, groupingKeys, matchedFields)
+                    if (matchedFields.isNotEmpty()) {
+                        if (segment.areConstraintsComplete(existingFields)) {
+                            segmentDataProcessorRepository.save(segment, groupingKeys, matchedFields + existingFields)
+                        } else {
+                            segmentDataProcessorRepository.progress(segment, groupingKeys, matchedFields)
+                        }
                     }
                 }
             }
