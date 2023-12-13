@@ -32,8 +32,8 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
         groupingKeysSet.add(groupingKeys)
     }
 
-    internal fun getGroupingKeyMap(segmentId: UUID, groupingKeys: List<Any>): Map<String, Any?> {
-        return groupingKeyMaps[segmentId]?.get(groupingKeys) ?: emptyMap()
+    internal fun getGroupingKeyMap(segmentId: UUID, groupingKeys: List<Any>): Map<String, Any?>? {
+        return groupingKeyMaps[segmentId]?.get(groupingKeys)
     }
 
     internal fun isGroupingKeyCompleted(segmentId: UUID, groupingKeys: List<Any>): Boolean {
