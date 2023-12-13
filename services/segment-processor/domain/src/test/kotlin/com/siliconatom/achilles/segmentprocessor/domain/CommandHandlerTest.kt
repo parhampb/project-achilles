@@ -269,9 +269,8 @@ class CommandHandlerTest {
         assertEquals(expectedDataMain, actualDataMain)
         assertTrue(repository.isGroupingKeyCompleted(segmentId, groupingKeysUser1))
 
-        val expectedDataSecondary = emptyMap<String, Any>()
         val actualDataSecondary = repository.getGroupingKeyMap(segmentIdSecondary, groupingKeysUser1)
-        assertEquals(expectedDataSecondary, actualDataSecondary)
+        assertNull(actualDataSecondary)
         assertFalse(repository.isGroupingKeyCompleted(segmentIdSecondary, groupingKeysUser1))
     }
 
@@ -285,10 +284,9 @@ class CommandHandlerTest {
 
         commandHandler.handle(command)
 
-        val expected = emptyMap<String, Any>()
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
-        assertEquals(expected, actual)
+        assertNull(actual)
     }
 
 }
