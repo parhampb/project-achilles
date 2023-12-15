@@ -58,13 +58,13 @@ class PostgresRepository(
 
                     val data = mutableMapOf<String, Any>()
                     constraintFields.forEach { constraintField ->
-                        data[constraintField.contractField.name] = when (constraintField.contractField.type) {
+                         val dbValue: Any? = when (constraintField.contractField.type) {
                             ContractFieldType.STRING -> rs.getString(constraintField.contractField.name)
                             ContractFieldType.INTEGER -> rs.getLong(constraintField.contractField.name)
                             ContractFieldType.DECIMAL -> rs.getDouble(constraintField.contractField.name)
                         }
-                        if (rs.wasNull()) {
-                            data.remove(constraintField.contractField.name)
+                        if (!rs.wasNull()) {
+                            data[constraintField.contractField.name] = dbValue!!
                         }
                     }
 
