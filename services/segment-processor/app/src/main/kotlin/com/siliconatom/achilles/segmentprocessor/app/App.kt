@@ -5,6 +5,8 @@ import com.siliconatom.achilles.dataingest.postgresrepository.PostgresDataIngest
 import com.siliconatom.achilles.dataingest.postgresrepository.PostgresDataIngestRepository
 import com.siliconatom.achilles.segment.postgresreadmodel.SegmentPostgresReadModel
 import com.siliconatom.achilles.segmentprocessor.domain.ProcessEventCommand
+import com.zaxxer.hikari.HikariConfig
+import com.zaxxer.hikari.HikariDataSource
 import com.siliconatom.achilles.segmentprocessor.domain.CommandHandler as SegmentProcessorCommandHandler
 import com.siliconatom.achilles.segmentprocessor.postgresrepository.PostgresRepository as SegmentProcessorPostgresRepository
 import org.postgresql.ds.PGSimpleDataSource
@@ -64,13 +66,12 @@ fun main() {
 }
 
 private fun createDataSource(databaseConnection: PostgresConnection): DataSource {
-    val dataSource = PGSimpleDataSource()
-    dataSource.setURL("jdbc:postgresql://${databaseConnection.host}/")
-    dataSource.databaseName = databaseConnection.name
-    dataSource.portNumbers = intArrayOf(databaseConnection.port)
-    dataSource.sslMode = databaseConnection.sslMode
-    dataSource.user = databaseConnection.user
-    dataSource.password = databaseConnection.password
+    val config = HikariConfig()
+    config.username = databaseConnection.user
+    config.password = databaseConnection.password
+    config.jdbcUrl = "jdbc:postgresql://${databaseConnection.host}:${databaseConnection.port}/${databaseConnection.name}"
+    config.maximumPoolSize = 10
+    config.validate()
 
-    return dataSource
+    return HikariDataSource(config)
 }

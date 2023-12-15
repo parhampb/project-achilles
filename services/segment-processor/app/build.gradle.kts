@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":eventstore-postgres"))
 
     implementation(libs.postgres)
+    implementation(libs.hikariCP)
 }
 
 tasks {
