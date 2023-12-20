@@ -68,8 +68,8 @@ class PostgresRepositoryTest {
     @Test
     fun `given semi segment data, when loading for grouping key, then return filled in values only`() {
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (tx_id, segment_id, grouping_keys, is_complete, metadata, payload)
-            VALUES (txid_current(), '${segment.id}', '[10]', false, '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, is_complete, metadata, payload)
+            VALUES ('${segment.id}', '[10]', false, '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb)
         """.trimIndent())
 
         val actualData = repository.load(segment, groupingKeysUser1)
@@ -83,8 +83,8 @@ class PostgresRepositoryTest {
     @Test
     fun `given completed segment data, when loading for grouping key, then return full values`() {
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (tx_id, segment_id, grouping_keys, is_complete, metadata, payload)
-            VALUES (txid_current(), '${segment.id}', '[10]', false, '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5, "fieldC": 3.14}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, is_complete, metadata, payload)
+            VALUES ('${segment.id}', '[10]', false, '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5, "fieldC": 3.14}'::jsonb)
         """.trimIndent())
 
         val actualData = repository.load(segment, groupingKeysUser1)
