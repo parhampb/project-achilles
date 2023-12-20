@@ -11,4 +11,5 @@ dependencies {
     implementation(libs.postgres)
 
     testImplementation(libs.testContainers)
+    testImplementation(libs.flyway)
 }

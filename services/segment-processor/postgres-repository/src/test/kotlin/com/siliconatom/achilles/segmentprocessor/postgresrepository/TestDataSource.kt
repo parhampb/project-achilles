@@ -1,5 +1,7 @@
 package com.siliconatom.achilles.segmentprocessor.postgresrepository
 
+import org.flywaydb.core.Flyway
+import org.flywaydb.core.api.configuration.FluentConfiguration
 import org.postgresql.ds.PGSimpleDataSource
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.utility.DockerImageName
@@ -7,15 +9,23 @@ import java.sql.ResultSet
 import javax.sql.DataSource
 
 object TestDataSource {
+
+    const val SEGMENT_PROCESSOR_SCHEMA = "segment_processor"
+
     private val testContainer = PostgreSQLContainer(DockerImageName.parse("postgres:15-alpine"))
     private var dataSource: DataSource? = null
+    private val flyways = mutableListOf<Flyway>()
 
     fun prepare(): DataSource {
         if (dataSource == null) {
             dataSource = getTestContainerDataSource()
+
+            flyways.add(getFlyway(SEGMENT_PROCESSOR_SCHEMA, "/database-segment-processor-postgres-repository"))
         }
 
         recreateSchema()
+
+        flyways.forEach { it.migrate() }
 
         return dataSource!!
     }
@@ -56,6 +66,15 @@ object TestDataSource {
                 }
             }
         }
+    }
+
+    private fun getFlyway(schema: String, location: String): Flyway {
+        val config = FluentConfiguration()
+        config.dataSource(dataSource)
+        config.schemas(schema)
+        config.locations(location)
+        config.cleanDisabled(false)
+        return Flyway(config)
     }
 
     private fun getTestContainerDataSource(): DataSource {
