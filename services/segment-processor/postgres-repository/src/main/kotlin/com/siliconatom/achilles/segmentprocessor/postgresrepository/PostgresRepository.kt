@@ -1,18 +1,15 @@
 package com.siliconatom.achilles.segmentprocessor.postgresrepository
 
 import com.siliconatom.achilles.common.TimeService
-import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.segment.domain.Segment
 import com.siliconatom.achilles.segmentprocessor.domain.SegmentDataProcessorRepository
 import kotlinx.serialization.json.Json
 import org.postgresql.util.PGobject
-import java.sql.SQLException
 import java.sql.Timestamp
 import java.time.ZoneId
 import java.util.*
 import javax.sql.DataSource
 
-const val SEGMENT_PROCESSOR_SCHEMA = "segment_processor"
 class PostgresRepository(
     private val dataSource: DataSource,
     private val timeService: TimeService,
@@ -102,91 +99,5 @@ class PostgresRepository(
                 stmt.executeUpdate()
             }
         }
-    }
-
-    companion object {
-
-        private val INITIALISE_TABLE_SQL = """
-            CREATE TABLE $SEGMENT_PROCESSOR_SCHEMA."%s"
-            (
-                __tx_version BIGINT NOT NULL DEFAULT txid_current(),
-                %s,
-                __is_complete BOOLEAN NOT NULL,
-                %s,
-                PRIMARY KEY (%s)
-            );
-            CREATE INDEX ON $SEGMENT_PROCESSOR_SCHEMA."%s" (__tx_version, __is_complete);
-        """.trimIndent()
-
-        private val CHECK_TABLE_EXISTS_SQL = """
-            SELECT EXISTS (
-                SELECT c.* 
-                FROM pg_catalog.pg_class c
-                JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-                WHERE n.nspname = '$SEGMENT_PROCESSOR_SCHEMA'
-                    AND c.relname = '%s'
-                    AND c.relkind = 'r'
-            )
-        """.trimIndent()
-
-        fun isSegmentTableInitialised(dataSource: DataSource, segment: Segment): Boolean {
-            val tableName = segment.id
-            val formattedSQL = String.format(
-                CHECK_TABLE_EXISTS_SQL,
-                tableName,
-            )
-            dataSource.connection.use { conn ->
-                conn.prepareStatement(formattedSQL).use { stmt ->
-                    stmt.executeQuery().use { rs ->
-                        rs.next()
-                        return rs.getBoolean(1)
-                    }
-                }
-            }
-        }
-
-        fun initialiseSegmentTable(dataSource: DataSource, segment: Segment) {
-            val tableName = segment.id
-            val groupingKeysSQL = segment.groupingKeys.joinToString(",\n") {
-                "\"" + it.contractField.name + "\" " + when(it.contractField.type) {
-                    ContractFieldType.STRING -> "TEXT"
-                    ContractFieldType.INTEGER -> "BIGINT"
-                    ContractFieldType.DECIMAL -> "DECIMAL"
-                } + " NOT NULL"
-            }
-            val constraintFieldsSQL = segment.constraintFields.joinToString(",\n") {
-                "\"" + it.contractField.name + "\" " + when(it.contractField.type) {
-                    ContractFieldType.STRING -> "TEXT"
-                    ContractFieldType.INTEGER -> "BIGINT"
-                    ContractFieldType.DECIMAL -> "DECIMAL"
-                }
-            }
-            val primaryKeysSQL = segment.groupingKeys.joinToString(", ") {
-                "\"" + it.contractField.name + "\""
-            }
-
-            val formattedSQL = String.format(
-                INITIALISE_TABLE_SQL,
-                tableName,
-                groupingKeysSQL,
-                constraintFieldsSQL,
-                primaryKeysSQL,
-                tableName,
-            )
-
-            dataSource.connection.use { conn ->
-                conn.autoCommit = false
-                try {
-                    conn.prepareStatement(formattedSQL).use { stmt ->
-                        stmt.executeUpdate()
-                        conn.commit()
-                    }
-                } catch (e: SQLException) {
-                    conn.rollback()
-                    throw e
-                }
-            }
-        }
-
     }
 }

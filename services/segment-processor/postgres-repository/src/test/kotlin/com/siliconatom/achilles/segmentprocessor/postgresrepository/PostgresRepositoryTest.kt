@@ -6,7 +6,6 @@ import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.segment.domain.*
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import java.time.Instant
 import java.time.ZoneId
@@ -64,7 +63,6 @@ class PostgresRepositoryTest {
     fun setup() {
         dataSource = TestDataSource.prepare()
         repository = PostgresRepository(dataSource, timeService)
-        PostgresRepository.initialiseSegmentTable(dataSource, segment)
     }
 
     @Test
@@ -262,84 +260,6 @@ class PostgresRepositoryTest {
 
             assertFalse(rs.next())
         }
-    }
-
-    @Nested
-    inner class TableInitialisationTests {
-
-        @BeforeEach
-        fun setup() {
-            /// make sure we clear out all data
-            dataSource = TestDataSource.prepare()
-        }
-
-        @Test
-        fun `given table does not exist, when checking isSegmentTableInitialised, then return false`() {
-            assertFalse(PostgresRepository.isSegmentTableInitialised(dataSource, segment))
-        }
-
-        @Test
-        fun `given table does exist, when checking isSegmentTableInitialised, then return true`() {
-            TestDataSource.executeUpdate("""
-                CREATE TABLE $SEGMENT_PROCESSOR_SCHEMA."${segment.id}"
-                (
-                    fieldGK BIGINT NOT NULL,
-                    __is_complete BOOLEAN NOT NULL,
-                    fieldA TEXT,
-                    fieldB BIGINT,
-                    fieldC DECIMAL,
-                    PRIMARY KEY (fieldGK)
-                )
-            """.trimIndent())
-
-            assertTrue(PostgresRepository.isSegmentTableInitialised(dataSource, segment))
-        }
-
-        @Test
-        fun `given table does not exist, when using initialiseSegmentTable, then initialise table with correct columns`() {
-            PostgresRepository.initialiseSegmentTable(dataSource, segment)
-
-            TestDataSource.executeQuery("""
-                SELECT column_name, is_nullable, data_type
-                FROM information_schema.columns
-                WHERE table_schema = '$SEGMENT_PROCESSOR_SCHEMA'
-                    AND table_name = '${segment.id}'
-                ORDER BY ordinal_position ASC
-            """.trimIndent()).use { rs ->
-                rs.next()
-                assertEquals("__tx_version", rs.getString("column_name"))
-                assertFalse(rs.getBoolean("is_nullable"))
-                assertEquals("bigint", rs.getString("data_type"))
-
-                rs.next()
-                assertEquals("fieldGK", rs.getString("column_name"))
-                assertFalse(rs.getBoolean("is_nullable"))
-                assertEquals("bigint", rs.getString("data_type"))
-
-                rs.next()
-                assertEquals("__is_complete", rs.getString("column_name"))
-                assertFalse(rs.getBoolean("is_nullable"))
-                assertEquals("boolean", rs.getString("data_type"))
-
-                rs.next()
-                assertEquals("fieldA", rs.getString("column_name"))
-                assertTrue(rs.getBoolean("is_nullable"))
-                assertEquals("text", rs.getString("data_type"))
-
-                rs.next()
-                assertEquals("fieldB", rs.getString("column_name"))
-                assertTrue(rs.getBoolean("is_nullable"))
-                assertEquals("bigint", rs.getString("data_type"))
-
-                rs.next()
-                assertEquals("fieldC", rs.getString("column_name"))
-                assertTrue(rs.getBoolean("is_nullable"))
-                assertEquals("numeric", rs.getString("data_type"))
-
-                assertFalse(rs.next())
-            }
-        }
-
     }
 
 }
