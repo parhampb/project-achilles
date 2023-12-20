@@ -1,6 +1,6 @@
 package com.siliconatom.achilles.segmentprocessor.postgresrepository
 
-import com.siliconatom.achilles.common.serialiser.MapSerialiser
+import com.siliconatom.achilles.common.FakeTimeService
 import com.siliconatom.achilles.contract.domain.ContractField
 import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.segment.domain.*
@@ -8,7 +8,9 @@ import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
-import java.util.UUID
+import java.time.Instant
+import java.time.ZoneId
+import java.util.*
 import javax.sql.DataSource
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -54,10 +56,14 @@ class PostgresRepositoryTest {
 
     private lateinit var dataSource: DataSource
 
+    private val now = Instant.now()
+    private val timeService = FakeTimeService(now)
+    private val utc = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC")))
+
     @BeforeEach
     fun setup() {
         dataSource = TestDataSource.prepare()
-        repository = PostgresRepository(dataSource)
+        repository = PostgresRepository(dataSource, timeService)
         PostgresRepository.initialiseSegmentTable(dataSource, segment)
     }
 
@@ -192,6 +198,8 @@ class PostgresRepositoryTest {
 
     @Test
     fun `given no segment data, when event saves, then save the new fields in repository and update complete flag`() {
+        val nextMaxCurrentID = TestDataSource.getCurrentMaxTxId() + 1
+
         repository.save(segment, groupingKeysUser1, mapOf(
             Pair("fieldA", "valueA"),
             Pair("fieldB", 10L),
@@ -199,16 +207,23 @@ class PostgresRepositoryTest {
         ))
 
         TestDataSource.executeQuery("""
-            SELECT "fieldGK", __is_complete, "fieldA", "fieldB", "fieldC"
-            FROM $SEGMENT_PROCESSOR_SCHEMA."${segment.id}"
+            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload
+            FROM $tableName
         """.trimIndent()).use { rs ->
             rs.next()
 
-            assertEquals(10L, rs.getLong("fieldGK"))
-            assertEquals(true, rs.getBoolean("__is_complete"))
-            assertEquals("valueA", rs.getString("fieldA"))
-            assertEquals(10L, rs.getLong("fieldB"))
-            assertEquals(3.14, rs.getDouble("fieldC"))
+            assertEquals(segment.id.toString(), rs.getString("segment_id"))
+            assertEquals("[10]", rs.getString("grouping_keys"))
+            assertEquals(now, rs.getTimestamp("entered_at", utc).toInstant())
+            assertEquals(nextMaxCurrentID, rs.getLong("entered_at_tx_id"))
+            assertEquals(
+                mapOf<String, Any>(
+                    Pair("fieldA", "valueA"),
+                    Pair("fieldB", 10L),
+                    Pair("fieldC", 3.14),
+                ),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
 
             assertFalse(rs.next())
         }
@@ -217,27 +232,33 @@ class PostgresRepositoryTest {
     @Test
     fun `given segment data, when event saves with new fields, then new fields are saved in repository and complete flag is set to true`() {
         TestDataSource.executeUpdate("""
-            INSERT INTO $SEGMENT_PROCESSOR_SCHEMA."${segment.id}" ("fieldGK", __is_complete, "fieldA", "fieldB", "fieldC")
-            VALUES (10, false, 'valueA', null, null)
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb)
         """.trimIndent())
 
         repository.save(segment, groupingKeysUser1, mapOf(
-            Pair("fieldA", "valueA"),
+            Pair("fieldA", "value_SHOULD_NOT_USE"),
             Pair("fieldB", 10L),
             Pair("fieldC", 3.14),
         ))
 
         TestDataSource.executeQuery("""
-            SELECT "fieldGK", __is_complete, "fieldA", "fieldB", "fieldC"
-            FROM $SEGMENT_PROCESSOR_SCHEMA."${segment.id}"
+            SELECT segment_id, grouping_keys, entered_at, metadata, payload
+            FROM $tableName
         """.trimIndent()).use { rs ->
             rs.next()
 
-            assertEquals(10L, rs.getLong("fieldGK"))
-            assertEquals(true, rs.getBoolean("__is_complete"))
-            assertEquals("valueA", rs.getString("fieldA"))
-            assertEquals(10L, rs.getLong("fieldB"))
-            assertEquals(3.14, rs.getDouble("fieldC"))
+            assertEquals(segment.id.toString(), rs.getString("segment_id"))
+            assertEquals("[10]", rs.getString("grouping_keys"))
+            assertEquals(now, rs.getTimestamp("entered_at", utc).toInstant())
+            assertEquals(
+                mapOf<String, Any>(
+                    Pair("fieldA", "valueA"),
+                    Pair("fieldB", 10L),
+                    Pair("fieldC", 3.14),
+                ),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
 
             assertFalse(rs.next())
         }
