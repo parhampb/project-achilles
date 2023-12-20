@@ -42,3 +42,7 @@ docker build -f ./docker/flyway.dockerfile \
 docker build -f ./docker/flyway.dockerfile \
   -t segment-rmp-migrator:latest \
   ./services/segment-rmp/migrator
+
+docker build -f ./docker/flyway.dockerfile \
+  -t segment-processor-migrator:latest \
+  ./services/segment-processor/postgres-repository/src/main/resources/database-segment-processor-postgres-repository
