@@ -4,7 +4,6 @@ CREATE TABLE grouping_key_segments
     grouping_keys       TEXT             NOT NULL,
     entered_at          TIMESTAMP,
     entered_at_tx_id    BIGINT,
-    is_complete         BOOLEAN          NOT NULL,
     metadata            JSONB            NOT NULL,
     payload             JSONB            NOT NULL,
 

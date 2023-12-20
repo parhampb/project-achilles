@@ -22,8 +22,8 @@ class PostgresRepository(
     """.trimIndent()
 
     private val PROGRESS_SQL = """
-        INSERT INTO $tableName (segment_id, grouping_keys, is_complete, metadata, payload)
-        VALUES (?, ?, false, '{}'::jsonb, ?)
+        INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
+        VALUES (?, ?, '{}'::jsonb, ?)
         ON CONFLICT ON CONSTRAINT grouping_key_segments_pkey DO UPDATE SET payload = excluded.payload || $tableName.payload
     """.trimIndent() // in the values section, the ending comma gets added in through code before the false value
 

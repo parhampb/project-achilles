@@ -71,8 +71,8 @@ class PostgresRepositoryTest {
     @Test
     fun `given semi segment data, when loading for grouping key, then return filled in values only`() {
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, is_complete, metadata, payload)
-            VALUES ('${segment.id}', '[10]', false, '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb)
         """.trimIndent())
 
         val actualData = repository.load(segment, groupingKeysUser1)
@@ -86,8 +86,8 @@ class PostgresRepositoryTest {
     @Test
     fun `given completed segment data, when loading for grouping key, then return full values`() {
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, is_complete, metadata, payload)
-            VALUES ('${segment.id}', '[10]', false, '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5, "fieldC": 3.14}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5, "fieldC": 3.14}'::jsonb)
         """.trimIndent())
 
         val actualData = repository.load(segment, groupingKeysUser1)
@@ -104,7 +104,7 @@ class PostgresRepositoryTest {
         repository.progress(segment, groupingKeysUser1, mapOf(Pair("fieldA", "valueA")))
 
         TestDataSource.executeQuery("""
-            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, is_complete, metadata, payload
+            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload
             FROM $tableName
         """.trimIndent()).use { rs ->
             rs.next()
@@ -114,7 +114,6 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertFalse(rs.getBoolean("is_complete"))
             assertEquals(
                 mapOf<String, Any>(Pair("fieldA", "valueA")),
                 PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
@@ -127,14 +126,14 @@ class PostgresRepositoryTest {
     @Test
     fun `given segment data, when event progresses with new fields only, then new fields are saved in repository`() {
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, is_complete, metadata, payload)
-            VALUES ('${segment.id}', '[10]', false, '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb)
         """.trimIndent())
 
         repository.progress(segment, groupingKeysUser1, mapOf(Pair("fieldB", 10L)))
 
         TestDataSource.executeQuery("""
-            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, is_complete, metadata, payload
+            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload
             FROM $tableName
         """.trimIndent()).use { rs ->
             rs.next()
@@ -144,7 +143,6 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertFalse(rs.getBoolean("is_complete"))
             assertEquals(
                 mapOf<String, Any>(
                     Pair("fieldA", "valueA"),
@@ -160,8 +158,8 @@ class PostgresRepositoryTest {
     @Test
     fun `given segment data, when event progresses with new fields and new existing field, then only new fields are saved in repository`() {
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, is_complete, metadata, payload)
-            VALUES ('${segment.id}', '[10]', false, '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb)
         """.trimIndent())
 
         repository.progress(segment, groupingKeysUser1, mapOf(
@@ -170,7 +168,7 @@ class PostgresRepositoryTest {
         ))
 
         TestDataSource.executeQuery("""
-            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, is_complete, metadata, payload
+            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload
             FROM $tableName
         """.trimIndent()).use { rs ->
             rs.next()
@@ -180,7 +178,6 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertFalse(rs.getBoolean("is_complete"))
             assertEquals(
                 mapOf<String, Any>(
                     Pair("fieldA", "valueA"),
