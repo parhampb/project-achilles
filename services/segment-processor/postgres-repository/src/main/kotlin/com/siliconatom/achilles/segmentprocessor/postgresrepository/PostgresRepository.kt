@@ -1,9 +1,11 @@
 package com.siliconatom.achilles.segmentprocessor.postgresrepository
 
+import com.siliconatom.achilles.common.serialiser.MapSerialiser
 import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.segment.domain.Segment
 import com.siliconatom.achilles.segment.domain.SegmentConfiguration
 import com.siliconatom.achilles.segmentprocessor.domain.SegmentDataProcessorRepository
+import kotlinx.serialization.json.Json
 import java.sql.SQLException
 import java.util.UUID
 import javax.sql.DataSource
@@ -11,12 +13,13 @@ import javax.sql.DataSource
 const val SEGMENT_PROCESSOR_SCHEMA = "segment_processor"
 class PostgresRepository(
     private val dataSource: DataSource,
+    tableName: String = "segment_processor.grouping_key_segments",
 ): SegmentDataProcessorRepository {
 
     private val LOAD_SQL = """
-        SELECT %s
-        FROM $SEGMENT_PROCESSOR_SCHEMA."%s"
-        WHERE %s
+        SELECT payload
+        FROM $tableName
+        WHERE segment_id = ? AND grouping_keys = ?
         LIMIT 1
     """.trimIndent()
 
@@ -33,42 +36,23 @@ class PostgresRepository(
     """.trimIndent() // in the values section, the ending comma gets added in through code before the false value
 
     override fun load(segment: Segment, groupingKeys: List<Any>): Map<String, Any> {
-        val groupingKeyConstraints = segment.groupingKeys
-        val constraintFields = segment.constraintFields
-
-        val selectKeys = constraintFields.joinToString(", ") { "\"" + it.contractField.name + "\"" }
-        val whereKeys = groupingKeyConstraints.joinToString(separator = "= ? AND ", postfix = "= ?") { "\"" + it.contractField.name + "\"" }
-        val formattedSQL = String.format(LOAD_SQL, selectKeys, segment.id, whereKeys)
-
         dataSource.connection.use { conn ->
-            conn.prepareStatement(formattedSQL).use { stmt ->
-                var queryParameterIndex = 1
-                groupingKeyConstraints.forEachIndexed { index, segmentGroupingKey ->
-                    when (segmentGroupingKey.contractField.type) {
-                        ContractFieldType.STRING -> stmt.setString(queryParameterIndex++, groupingKeys[index] as String)
-                        ContractFieldType.INTEGER -> stmt.setLong(queryParameterIndex++, groupingKeys[index] as Long)
-                        ContractFieldType.DECIMAL -> stmt.setDouble(queryParameterIndex++, groupingKeys[index] as Double)
-                    }
-                }
+            conn.prepareStatement(LOAD_SQL).use { stmt ->
+
+                stmt.setObject(1, segment.id)
+                stmt.setString(2, GroupingKeysSerialiser.encode(groupingKeys))
 
                 stmt.executeQuery().use { rs ->
                     if (!rs.next()) {
                         return emptyMap()
                     }
 
-                    val data = mutableMapOf<String, Any>()
-                    constraintFields.forEach { constraintField ->
-                         val dbValue: Any? = when (constraintField.contractField.type) {
-                            ContractFieldType.STRING -> rs.getString(constraintField.contractField.name)
-                            ContractFieldType.INTEGER -> rs.getLong(constraintField.contractField.name)
-                            ContractFieldType.DECIMAL -> rs.getDouble(constraintField.contractField.name)
-                        }
-                        if (!rs.wasNull()) {
-                            data[constraintField.contractField.name] = dbValue!!
-                        }
-                    }
+                    val payloadJsonString = rs.getString("payload")
+                    val payloadJsonElement = Json.parseToJsonElement(payloadJsonString)
 
-                    return data
+                    val payload = PayloadSerialiser.decode(payloadJsonElement)
+
+                    return payload
                 }
             }
         }

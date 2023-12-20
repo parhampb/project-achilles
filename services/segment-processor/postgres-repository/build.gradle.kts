@@ -9,6 +9,8 @@ dependencies {
     implementation(project(":contract-domain"))
     implementation(project(":eventstore-api"))
     implementation(libs.postgres)
+    implementation(libs.kotlinx.serialization.core)
+    implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.testContainers)
     testImplementation(libs.flyway)

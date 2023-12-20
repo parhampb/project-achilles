@@ -16,6 +16,8 @@ class PostgresRepositoryTest {
 
     private lateinit var repository: PostgresRepository
 
+    private val tableName = "${TestDataSource.SEGMENT_PROCESSOR_SCHEMA}.grouping_key_segments"
+
     private val contractId = UUID.randomUUID().toString()
     private val groupingKeysConstraints = listOf(SegmentGroupingKey(ContractField("fieldGK", ContractFieldType.INTEGER)))
     private val segmentId = UUID.randomUUID()
@@ -66,8 +68,8 @@ class PostgresRepositoryTest {
     @Test
     fun `given semi segment data, when loading for grouping key, then return filled in values only`() {
         TestDataSource.executeUpdate("""
-            INSERT INTO $SEGMENT_PROCESSOR_SCHEMA."${segment.id}" ("fieldGK", __is_complete, "fieldA", "fieldB", "fieldC")
-            VALUES (10, false, 'valueA', 5, null)
+            INSERT INTO $tableName (tx_id, segment_id, grouping_keys, is_complete, metadata, payload)
+            VALUES (txid_current(), '${segment.id}', '[10]', false, '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb)
         """.trimIndent())
 
         val actualData = repository.load(segment, groupingKeysUser1)
@@ -81,8 +83,8 @@ class PostgresRepositoryTest {
     @Test
     fun `given completed segment data, when loading for grouping key, then return full values`() {
         TestDataSource.executeUpdate("""
-            INSERT INTO $SEGMENT_PROCESSOR_SCHEMA."${segment.id}" ("fieldGK", __is_complete, "fieldA", "fieldB", "fieldC")
-            VALUES (10, false, 'valueA', 5, 3.14)
+            INSERT INTO $tableName (tx_id, segment_id, grouping_keys, is_complete, metadata, payload)
+            VALUES (txid_current(), '${segment.id}', '[10]', false, '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5, "fieldC": 3.14}'::jsonb)
         """.trimIndent())
 
         val actualData = repository.load(segment, groupingKeysUser1)
