@@ -7,5 +7,6 @@ CREATE TABLE grouping_key_segments
     is_complete         BOOLEAN          NOT NULL,
     metadata            JSONB            NOT NULL,
     payload             JSONB            NOT NULL,
-    PRIMARY KEY (segment_id, grouping_keys)
+
+    CONSTRAINT grouping_key_segments_pkey PRIMARY KEY (segment_id, grouping_keys)
 );

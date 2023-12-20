@@ -1,13 +1,11 @@
 package com.siliconatom.achilles.segmentprocessor.postgresrepository
 
-import com.siliconatom.achilles.common.serialiser.MapSerialiser
 import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.segment.domain.Segment
-import com.siliconatom.achilles.segment.domain.SegmentConfiguration
 import com.siliconatom.achilles.segmentprocessor.domain.SegmentDataProcessorRepository
 import kotlinx.serialization.json.Json
+import org.postgresql.util.PGobject
 import java.sql.SQLException
-import java.util.UUID
 import javax.sql.DataSource
 
 const val SEGMENT_PROCESSOR_SCHEMA = "segment_processor"
@@ -24,9 +22,9 @@ class PostgresRepository(
     """.trimIndent()
 
     private val PROGRESS_SQL = """
-        INSERT INTO $SEGMENT_PROCESSOR_SCHEMA."%s" (%s, %s, __is_complete, __tx_version)
-        VALUES (%s false, txid_current())
-        ON CONFLICT ON CONSTRAINT "%s" DO UPDATE SET %s
+        INSERT INTO $tableName (segment_id, grouping_keys, is_complete, metadata, payload)
+        VALUES (?, ?, false, '{}'::jsonb, ?)
+        ON CONFLICT ON CONSTRAINT grouping_key_segments_pkey DO UPDATE SET payload = excluded.payload || $tableName.payload
     """.trimIndent() // in the values section, the ending comma gets added in through code before the false value
 
     private val SAVE_SQL = """
@@ -59,53 +57,18 @@ class PostgresRepository(
     }
 
     override fun progress(segment: Segment, groupingKeys: List<Any>, newFields: Map<String, Any?>) {
-        val groupingKeyConstraints = segment.groupingKeys
-        val constraintFields = segment.constraintFields.toList()
-        val tableName = segment.id
-
-        val actualConstraintFields = constraintFields.filter { newFields.containsKey(it.contractField.name) }
-        val newFieldKeys = newFields.keys.toList()
-
-        val groupingKeyNames = groupingKeyConstraints.joinToString(separator = ", ") { "\"" + it.contractField.name + "\"" }
-        val dataKeyNames = actualConstraintFields.joinToString(", ") { "\"" + it.contractField.name + "\"" }
-        val formattedSQL = String.format(
-            PROGRESS_SQL,
-            tableName,
-            groupingKeyNames,
-            dataKeyNames,
-            "?, ".repeat(groupingKeyConstraints.size + actualConstraintFields.size),
-            "${tableName}_pkey",
-            newFieldKeys.joinToString(", ") { "\"$it\" = ?" }
-        )
-
         dataSource.connection.use { conn ->
-            conn.prepareStatement(formattedSQL).use { stmt ->
-                var queryParameterIndex = 1
-                groupingKeyConstraints.forEachIndexed { index, segmentGroupingKey ->
-                    when (segmentGroupingKey.contractField.type) {
-                        ContractFieldType.STRING -> stmt.setString(queryParameterIndex++, groupingKeys[index] as String)
-                        ContractFieldType.INTEGER -> stmt.setLong(queryParameterIndex++, groupingKeys[index] as Long)
-                        ContractFieldType.DECIMAL -> stmt.setDouble(queryParameterIndex++, groupingKeys[index] as Double)
-                    }
-                }
+            conn.prepareStatement(PROGRESS_SQL).use { stmt ->
 
-                actualConstraintFields.forEach { field ->
-                    val fieldValue = newFields[field.contractField.name]!!
-                    when (field.contractField.type) {
-                        ContractFieldType.STRING -> stmt.setString(queryParameterIndex++, fieldValue as String)
-                        ContractFieldType.INTEGER -> stmt.setLong(queryParameterIndex++, fieldValue as Long)
-                        ContractFieldType.DECIMAL -> stmt.setDouble(queryParameterIndex++, fieldValue as Double)
-                    }
-                }
+                val payloadJsonString = PayloadSerialiser.encode(newFields)
 
-                newFieldKeys.forEach { key ->
-                    val fieldValue = newFields[key]!!
-                    when (actualConstraintFields.find { it.contractField.name == key }!!.contractField.type) {
-                        ContractFieldType.STRING -> stmt.setString(queryParameterIndex++, fieldValue as String)
-                        ContractFieldType.INTEGER -> stmt.setLong(queryParameterIndex++, fieldValue as Long)
-                        ContractFieldType.DECIMAL -> stmt.setDouble(queryParameterIndex++, fieldValue as Double)
-                    }
-                }
+                val payload = PGobject()
+                payload.type = "jsonb"
+                payload.value = payloadJsonString
+
+                stmt.setObject(1, segment.id)
+                stmt.setString(2, GroupingKeysSerialiser.encode(groupingKeys))
+                stmt.setObject(3, payload)
 
                 stmt.executeUpdate()
             }

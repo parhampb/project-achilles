@@ -1,8 +1,10 @@
 package com.siliconatom.achilles.segmentprocessor.postgresrepository
 
+import com.siliconatom.achilles.common.serialiser.MapSerialiser
 import com.siliconatom.achilles.contract.domain.ContractField
 import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.segment.domain.*
+import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -10,6 +12,7 @@ import java.util.UUID
 import javax.sql.DataSource
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PostgresRepositoryTest {
@@ -101,21 +104,21 @@ class PostgresRepositoryTest {
         repository.progress(segment, groupingKeysUser1, mapOf(Pair("fieldA", "valueA")))
 
         TestDataSource.executeQuery("""
-            SELECT "fieldGK", __is_complete, "fieldA", "fieldB", "fieldC"
-            FROM $SEGMENT_PROCESSOR_SCHEMA."${segment.id}"
+            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, is_complete, metadata, payload
+            FROM $tableName
         """.trimIndent()).use { rs ->
             rs.next()
 
-            assertEquals(10L, rs.getLong("fieldGK"))
-            assertFalse(rs.wasNull())
-            assertEquals(false, rs.getBoolean("__is_complete"))
-            assertFalse(rs.wasNull())
-            assertEquals("valueA", rs.getString("fieldA"))
-            assertFalse(rs.wasNull())
-            rs.getLong("fieldB")
+            assertEquals(segment.id.toString(), rs.getString("segment_id"))
+            assertEquals("[10]", rs.getString("grouping_keys"))
+            assertNull(rs.getString("entered_at"))
+            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            rs.getDouble("fieldC")
-            assertTrue(rs.wasNull())
+            assertFalse(rs.getBoolean("is_complete"))
+            assertEquals(
+                mapOf<String, Any>(Pair("fieldA", "valueA")),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
 
             assertFalse(rs.next())
         }
@@ -124,28 +127,67 @@ class PostgresRepositoryTest {
     @Test
     fun `given segment data, when event progresses with new fields only, then new fields are saved in repository`() {
         TestDataSource.executeUpdate("""
-            INSERT INTO $SEGMENT_PROCESSOR_SCHEMA."${segment.id}" ("fieldGK", __is_complete, "fieldA", "fieldB", "fieldC")
-            VALUES (10, false, 'valueA', null, null)
+            INSERT INTO $tableName (segment_id, grouping_keys, is_complete, metadata, payload)
+            VALUES ('${segment.id}', '[10]', false, '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb)
         """.trimIndent())
 
         repository.progress(segment, groupingKeysUser1, mapOf(Pair("fieldB", 10L)))
 
         TestDataSource.executeQuery("""
-            SELECT "fieldGK", __is_complete, "fieldA", "fieldB", "fieldC"
-            FROM $SEGMENT_PROCESSOR_SCHEMA."${segment.id}"
+            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, is_complete, metadata, payload
+            FROM $tableName
         """.trimIndent()).use { rs ->
             rs.next()
 
-            assertEquals(10L, rs.getLong("fieldGK"))
-            assertFalse(rs.wasNull())
-            assertEquals(false, rs.getBoolean("__is_complete"))
-            assertFalse(rs.wasNull())
-            assertEquals("valueA", rs.getString("fieldA"))
-            assertFalse(rs.wasNull())
-            assertEquals(10L, rs.getLong("fieldB"))
-            assertFalse(rs.wasNull())
-            rs.getDouble("fieldC")
+            assertEquals(segment.id.toString(), rs.getString("segment_id"))
+            assertEquals("[10]", rs.getString("grouping_keys"))
+            assertNull(rs.getString("entered_at"))
+            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
+            assertFalse(rs.getBoolean("is_complete"))
+            assertEquals(
+                mapOf<String, Any>(
+                    Pair("fieldA", "valueA"),
+                    Pair("fieldB", 10L),
+                ),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
+
+            assertFalse(rs.next())
+        }
+    }
+
+    @Test
+    fun `given segment data, when event progresses with new fields and new existing field, then only new fields are saved in repository`() {
+        TestDataSource.executeUpdate("""
+            INSERT INTO $tableName (segment_id, grouping_keys, is_complete, metadata, payload)
+            VALUES ('${segment.id}', '[10]', false, '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb)
+        """.trimIndent())
+
+        repository.progress(segment, groupingKeysUser1, mapOf(
+            Pair("fieldA", "NEW_VALUE"),
+            Pair("fieldB", 10L),
+        ))
+
+        TestDataSource.executeQuery("""
+            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, is_complete, metadata, payload
+            FROM $tableName
+        """.trimIndent()).use { rs ->
+            rs.next()
+
+            assertEquals(segment.id.toString(), rs.getString("segment_id"))
+            assertEquals("[10]", rs.getString("grouping_keys"))
+            assertNull(rs.getString("entered_at"))
+            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertFalse(rs.getBoolean("is_complete"))
+            assertEquals(
+                mapOf<String, Any>(
+                    Pair("fieldA", "valueA"),
+                    Pair("fieldB", 10L),
+                ),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
 
             assertFalse(rs.next())
         }
