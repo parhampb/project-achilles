@@ -5,19 +5,15 @@ import kotlinx.serialization.json.*
 object GroupingKeysSerialiser {
 
     fun encode(value: List<Any>): String {
-        val jsonArray = buildJsonArray {
-            value.forEach {
-                when(it) {
-                    is String -> this.add(it)
-                    is Boolean -> this.add(it)
-                    is Long -> this.add(it)
-                    is Double -> this.add(it)
-                    else -> throw IllegalArgumentException()
-                }
+        return value.joinToString(separator = ",", prefix = "[", postfix = "]") {
+            when(it) {
+                is String -> "\"$it\""
+                is Boolean -> it.toString()
+                is Long -> it.toString()
+                is Double -> it.toString()
+                else -> throw IllegalArgumentException()
             }
         }
-
-        return Json.encodeToString(JsonArray.serializer(), jsonArray)
     }
 
     fun decode(element: JsonElement): MutableList<Any> {
