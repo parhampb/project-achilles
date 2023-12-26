@@ -51,7 +51,7 @@ class PostgresRepository(
             SELECT segment_id, grouping_keys, payload
             FROM $tableName
             WHERE $whereClause
-        """.trimIndent()
+        """
     }
 
     override fun load(segment: Segment, groupingKeys: List<Any>): Map<String, Any> {
@@ -125,6 +125,9 @@ class PostgresRepository(
         }
 
         val loadedSegmentGroups = mutableMapOf<SegmentGroup, SegmentEventPayload>()
+        segmentGroups.forEach {
+            loadedSegmentGroups[it] = emptyMap()
+        }
 
         dataSource.connection.use { conn ->
             val querySQL = createBatchLoadSql(segmentGroupsMap)

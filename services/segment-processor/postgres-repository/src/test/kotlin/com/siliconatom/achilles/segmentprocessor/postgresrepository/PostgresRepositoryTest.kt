@@ -272,7 +272,10 @@ class PostgresRepositoryTest {
         )
         val data = repository.batchLoad(segmentGroups)
 
-        assertEquals(emptyMap(), data)
+        assertEquals(mapOf(
+            SegmentGroup(segment, groupingKeysUser1) to emptyMap(),
+            SegmentGroup(segment, groupingKeysUser2) to emptyMap(),
+        ), data)
     }
 
     @Test
