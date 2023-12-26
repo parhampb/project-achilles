@@ -20,6 +20,18 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
         segmentFieldValues.putAll(newFields)
     }
 
+    override fun progress(newFields: Map<SegmentGroup, SegmentEventPayload>) {
+        newFields.entries.forEach {
+            val segment = it.key.segment
+            val groupingKeys = it.key.groupingKey
+
+            val segmentData = groupingKeyMaps.computeIfAbsent(segment.id) { mutableMapOf() }
+            val segmentFieldValues = segmentData.computeIfAbsent(groupingKeys) { mutableMapOf() }
+
+            segmentFieldValues.putAll(it.value)
+        }
+    }
+
     override fun save(segment: Segment, groupingKeys: List<Any>, fields: Map<String, Any?>) {
         val segmentData = groupingKeyMaps.computeIfAbsent(segment.id) { mutableMapOf() }
         val segmentFieldValues = segmentData.computeIfAbsent(groupingKeys) { mutableMapOf() }
