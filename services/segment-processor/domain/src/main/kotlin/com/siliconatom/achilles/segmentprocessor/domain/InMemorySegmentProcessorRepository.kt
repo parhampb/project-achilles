@@ -42,6 +42,23 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
         groupingKeysSet.add(groupingKeys)
     }
 
+    override fun save(fields: Map<SegmentGroup, SegmentEventPayload>) {
+        fields.entries.forEach {
+            val segment = it.key.segment
+            val groupingKeys = it.key.groupingKey
+
+            val fieldsData = it.value
+
+            val segmentData = groupingKeyMaps.computeIfAbsent(segment.id) { mutableMapOf() }
+            val segmentFieldValues = segmentData.computeIfAbsent(groupingKeys) { mutableMapOf() }
+
+            segmentFieldValues.putAll(fieldsData)
+
+            val groupingKeysSet = groupingKeyCompleted.computeIfAbsent(segment.id) { mutableSetOf() }
+            groupingKeysSet.add(groupingKeys)
+        }
+    }
+
     override fun batchLoad(segmentGroups: List<SegmentGroup>): Map<SegmentGroup, SegmentEventPayload> {
         val segmentGroupsResult = mutableMapOf<SegmentGroup, SegmentEventPayload>()
         segmentGroups.forEach { segmentGroup ->

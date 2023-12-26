@@ -145,6 +145,37 @@ class PostgresRepository(
         }
     }
 
+    override fun save(fields: Map<SegmentGroup, SegmentEventPayload>) {
+        dataSource.connection.use { conn ->
+            conn.autoCommit = false
+
+            conn.prepareStatement(SAVE_SQL).use { stmt ->
+                fields.entries.forEach {
+                    val segment = it.key.segment
+                    val groupingKeys = it.key.groupingKey
+
+                    val savedFields = it.value
+
+                    val payloadJsonString = PayloadSerialiser.encode(savedFields)
+
+                    val payload = PGobject()
+                    payload.type = "jsonb"
+                    payload.value = payloadJsonString
+
+                    stmt.setObject(1, segment.id)
+                    stmt.setString(2, GroupingKeysSerialiser.encode(groupingKeys))
+                    stmt.setTimestamp(3, Timestamp.from(timeService.now()), utc)
+                    stmt.setObject(4, payload)
+
+                    stmt.addBatch()
+                }
+
+                stmt.executeBatch()
+                conn.commit()
+            }
+        }
+    }
+
     override fun batchLoad(segmentGroups: List<SegmentGroup>): Map<SegmentGroup, SegmentEventPayload> {
         val segmentGroupMapping = segmentGroups.associateBy { it.segment.id }
         // UUID key here is the segment id

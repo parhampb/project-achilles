@@ -7,6 +7,7 @@ interface SegmentDataProcessorRepository {
     fun progress(segment: Segment, groupingKeys: List<Any>, newFields: Map<String, Any?>)
     fun progress(newFields: Map<SegmentGroup, SegmentEventPayload>)
     fun save(segment: Segment, groupingKeys: List<Any>, fields: Map<String, Any?>)
+    fun save(fields: Map<SegmentGroup, SegmentEventPayload>)
 
     fun batchLoad(segmentGroups: List<SegmentGroup>): Map<SegmentGroup, SegmentEventPayload>
 }
