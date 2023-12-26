@@ -2,6 +2,7 @@ services:
   db:
     image: postgres:15-alpine
     container_name: db
+    command: ["postgres", "-c", "log_statement=all"]
     ports:
       - "5432:5432"
     healthcheck:
