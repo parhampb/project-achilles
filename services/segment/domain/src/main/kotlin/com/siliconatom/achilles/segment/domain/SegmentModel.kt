@@ -86,6 +86,10 @@ data class Segment(
     val constraintFields: Set<SegmentConstraint>,
 ) {
 
+    private val constraintFullyQualifiedNames = constraintFields.map {
+        "${it.contractId}.${it.contractField.name}"
+    }.toSet()
+
     fun isContractIdPartOfSegment(contractId: String): Boolean {
         return constraintFields.find { it.contractId == contractId } != null
     }
@@ -96,10 +100,6 @@ data class Segment(
     }
 
     fun areConstraintsComplete(existingFields: Map<String, Any?>): Boolean {
-        val constraintFullyQualifiedNames = constraintFields.map {
-            "${it.contractId}.${it.contractField.name}"
-        }.toSet()
-
         return existingFields.keys == constraintFullyQualifiedNames
     }
 
