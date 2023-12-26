@@ -76,6 +76,13 @@ class PostgresDataIngestRepository(
         return DataIngestIterable(this::readPageEvents, bookmark.get(), 1000)
     }
 
+    override fun batchRead(
+        bookmark: DataIngestionBookmark<PostgresDataIngestBookmark>,
+        limit: UInt
+    ): List<EnclosedContractEvent<PostgresDataIngestBookmark>> {
+        return readPageEvents(bookmark.get(), limit.toInt())
+    }
+
     private fun readPageEvents(bookmark: PostgresDataIngestBookmark, limit: Int): List<EnclosedContractEvent<PostgresDataIngestBookmark>> {
         val events = mutableListOf<EnclosedContractEvent<PostgresDataIngestBookmark>>()
         readerDataSource.connection.use { conn ->

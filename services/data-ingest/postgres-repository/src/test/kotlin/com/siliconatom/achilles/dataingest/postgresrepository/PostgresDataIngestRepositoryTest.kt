@@ -13,6 +13,7 @@ import java.util.*
 import kotlin.concurrent.thread
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class PostgresDataIngestRepositoryTest {
 
@@ -216,6 +217,82 @@ class PostgresDataIngestRepositoryTest {
             mapOf(Pair("fieldA", "valueA")),
         )
         assertEquals(expectedData, actualData?.toContractEvent())
+    }
+
+    @Test
+    fun `given no events, when batchRead is called, then return empty list`() {
+        val bookmark = PostgresDataIngestBookmark.createEmpty()
+
+        val actualData = repository.batchRead(bookmark, limit = 5u)
+
+        assertTrue(actualData.isEmpty())
+    }
+
+    @Test
+    fun `given 2 events, when batchRead with limit of 1 is called, then return first item only`() {
+        insertData(listOf(
+            InsertDataFields(contractId.toString(), payload = """{"fieldA":"valueA"}""", metadata = "{}", txId = 1),
+            InsertDataFields(contractId.toString(), payload = """{"fieldB":"valueB"}""", metadata = "{}", txId = 2),
+        ))
+        val bookmark = PostgresDataIngestBookmark(txId = 0L, eventPosition = 0)
+
+        val actual = repository.batchRead(bookmark, limit = 1u)
+            .map { it.toContractEvent() }
+
+        val expected = listOf(
+            ContractEvent(
+                contractId,
+                mapOf(Pair("fieldA", "valueA")),
+            ),
+        )
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `given 2 events, when batchRead with limit of 1 is called with bookmark of 1, then return second item`() {
+        insertData(listOf(
+            InsertDataFields(contractId.toString(), payload = """{"fieldA":"valueA"}""", metadata = "{}", txId = 1),
+            InsertDataFields(contractId.toString(), payload = """{"fieldB":"valueB"}""", metadata = "{}", txId = 2),
+        ))
+        val bookmark = PostgresDataIngestBookmark(txId = 1L, eventPosition = 1)
+
+        val actual = repository.batchRead(bookmark, limit = 1u)
+            .map { it.toContractEvent() }
+
+        val expected = listOf(
+            ContractEvent(
+                contractId,
+                mapOf(Pair("fieldB", "valueB")),
+            ),
+        )
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `given 2 events, when batchRead with limit of 5 is called, then return all items`() {
+        insertData(listOf(
+            InsertDataFields(contractId.toString(), payload = """{"fieldA":"valueA"}""", metadata = "{}", txId = 1),
+            InsertDataFields(contractId.toString(), payload = """{"fieldB":"valueB"}""", metadata = "{}", txId = 2),
+        ))
+        val bookmark = PostgresDataIngestBookmark(txId = 0L, eventPosition = 0)
+
+        val actual = repository.batchRead(bookmark, limit = 5u)
+            .map { it.toContractEvent() }
+
+        val expected = listOf(
+            ContractEvent(
+                contractId,
+                mapOf(Pair("fieldA", "valueA")),
+            ),
+            ContractEvent(
+                contractId,
+                mapOf(Pair("fieldB", "valueB")),
+            ),
+        )
+
+        assertEquals(expected, actual)
     }
 
     private fun EnclosedContractEvent<PostgresDataIngestBookmark>.toContractEvent(): ContractEvent {
