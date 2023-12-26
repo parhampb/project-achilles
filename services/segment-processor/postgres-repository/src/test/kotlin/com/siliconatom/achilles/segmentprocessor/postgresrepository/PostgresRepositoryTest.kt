@@ -4,6 +4,7 @@ import com.siliconatom.achilles.common.FakeTimeService
 import com.siliconatom.achilles.contract.domain.ContractField
 import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.segment.domain.*
+import com.siliconatom.achilles.segmentprocessor.domain.SegmentGroup
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -52,6 +53,7 @@ class PostgresRepositoryTest {
         )
     )
     private val groupingKeysUser1 = listOf(10L)
+    private val groupingKeysUser2 = listOf(20L, "test_user", 30L)
 
     private lateinit var dataSource: DataSource
 
@@ -260,6 +262,74 @@ class PostgresRepositoryTest {
 
             assertFalse(rs.next())
         }
+    }
+
+    @Test
+    fun `given no segment data, when batch loading for grouping keys, then return empty map`() {
+        val segmentGroups = listOf(
+            SegmentGroup(segment, groupingKeysUser1),
+            SegmentGroup(segment, groupingKeysUser2),
+        )
+        val data = repository.batchLoad(segmentGroups)
+
+        assertEquals(emptyMap(), data)
+    }
+
+    @Test
+    fun `given semi segment data, when batch loading for grouping keys, then return filled in values only`() {
+        TestDataSource.executeUpdate("""
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb),
+                ('${segment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT", "fieldS": 5}'::jsonb)
+        """.trimIndent())
+
+        val segmentGroups = listOf(
+            SegmentGroup(segment, groupingKeysUser1),
+            SegmentGroup(segment, groupingKeysUser2),
+        )
+
+        val actualData = repository.batchLoad(segmentGroups)
+        val expectedData = mapOf(
+            SegmentGroup(segment, groupingKeysUser1) to mapOf(
+                Pair("fieldA", "valueA"),
+                Pair("fieldB", 5L),
+            ),
+            SegmentGroup(segment, groupingKeysUser2) to mapOf(
+                Pair("fieldT", "valueT"),
+                Pair("fieldS", 5L),
+            ),
+        )
+        assertEquals(expectedData, actualData)
+    }
+
+    @Test
+    fun `given different segment data, when batch loading for grouping key, then return both values`() {
+        val anotherSegmentId = UUID.randomUUID()
+        val anotherSegment = segment.copy(id = anotherSegmentId) // the other fields are not used so does not really matter
+
+        TestDataSource.executeUpdate("""
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb),
+                ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT", "fieldS": 5}'::jsonb)
+        """.trimIndent())
+
+        val segmentGroups = listOf(
+            SegmentGroup(segment, groupingKeysUser1),
+            SegmentGroup(anotherSegment, groupingKeysUser2),
+        )
+
+        val actualData = repository.batchLoad(segmentGroups)
+        val expectedData = mapOf(
+            SegmentGroup(segment, groupingKeysUser1) to mapOf(
+                Pair("fieldA", "valueA"),
+                Pair("fieldB", 5L),
+            ),
+            SegmentGroup(anotherSegment, groupingKeysUser2) to mapOf(
+                Pair("fieldT", "valueT"),
+                Pair("fieldS", 5L),
+            ),
+        )
+        assertEquals(expectedData, actualData)
     }
 
 }

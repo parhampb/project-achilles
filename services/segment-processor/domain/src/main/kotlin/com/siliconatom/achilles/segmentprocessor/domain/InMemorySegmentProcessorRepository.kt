@@ -1,8 +1,6 @@
 package com.siliconatom.achilles.segmentprocessor.domain
 
 import com.siliconatom.achilles.segment.domain.Segment
-import com.siliconatom.achilles.segment.domain.SegmentConfiguration
-import com.siliconatom.achilles.segment.domain.SegmentGroupingKey
 import java.util.UUID
 
 class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
@@ -30,6 +28,15 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
 
         val groupingKeysSet = groupingKeyCompleted.computeIfAbsent(segment.id) { mutableSetOf() }
         groupingKeysSet.add(groupingKeys)
+    }
+
+    override fun batchLoad(segmentGroups: List<SegmentGroup>): Map<SegmentGroup, SegmentEventPayload> {
+        val segmentGroupsResult = mutableMapOf<SegmentGroup, SegmentEventPayload>()
+        segmentGroups.forEach { segmentGroup ->
+            val existingFields = groupingKeyMaps[segmentGroup.segment.id]?.get(segmentGroup.groupingKey) ?: emptyMap()
+            segmentGroupsResult[segmentGroup] = existingFields
+        }
+        return segmentGroupsResult
     }
 
     internal fun getGroupingKeyMap(segmentId: UUID, groupingKeys: List<Any>): Map<String, Any?>? {
