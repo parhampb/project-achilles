@@ -8,34 +8,42 @@ class CommandHandler(
 ) {
 
     fun handle(command: ProcessEventCommand) {
+        val segmentToGroupingMapping = mutableMapOf<Segment, List<Any>>()
         val segmentGroups = mutableListOf<SegmentGroup>()
 
         val segmentsAssignedToContract = segments.filter { it.isContractIdPartOfSegment(command.contractId.toString()) && it.isEventPartOfGroupingKeys(command.event) }
         segmentsAssignedToContract.forEach { segment ->
             val groupingKeys = segment.extractGroupingValuesFromEvent(command.event)
             segmentGroups.add(SegmentGroup(segment, groupingKeys))
+            segmentToGroupingMapping[segment] = groupingKeys
         }
 
         val existingFieldsMap = segmentDataProcessorRepository.batchLoad(segmentGroups)
 
-        segmentsAssignedToContract.forEach {  segment ->
-            existingFieldsMap.entries.forEach {
-                val groupingKeys = it.key.groupingKey
-                val existingFields = it.value
-                if (!segment.areConstraintsComplete(existingFields)) {
-                    val matchedFields = segment.extractConstraintValuesFromEvent(command.contractId.toString(), command.event).toMutableMap()
-                    existingFields.keys.forEach { eventKey -> matchedFields.remove(eventKey) }
+        val segmentGroupsToProgress = mutableMapOf<SegmentGroup, SegmentEventPayload>()
 
-                    if (matchedFields.isNotEmpty()) {
-                        if (segment.areConstraintsComplete(existingFields)) {
-                            segmentDataProcessorRepository.save(segment, groupingKeys, matchedFields + existingFields)
-                        } else {
-                            segmentDataProcessorRepository.progress(segment, groupingKeys, matchedFields)
-                        }
+        segmentsAssignedToContract.forEach {  segment ->
+            val groupingKeys = segmentToGroupingMapping[segment]!!
+            val segmentGroup = SegmentGroup(segment, groupingKeys)
+
+            val existingFields = existingFieldsMap[segmentGroup]!!
+
+            if (!segment.areConstraintsComplete(existingFields)) {
+                val matchedFields = segment.extractConstraintValuesFromEvent(command.contractId.toString(), command.event).toMutableMap()
+                existingFields.keys.forEach { eventKey -> matchedFields.remove(eventKey) }
+
+                if (matchedFields.isNotEmpty()) {
+                    if (segment.areConstraintsComplete(existingFields)) {
+                        segmentDataProcessorRepository.save(segment, groupingKeys, matchedFields + existingFields)
+                    } else {
+                        segmentGroupsToProgress[segmentGroup] = matchedFields
                     }
                 }
             }
+
         }
+
+        segmentDataProcessorRepository.progress(segmentGroupsToProgress)
     }
 
 }
