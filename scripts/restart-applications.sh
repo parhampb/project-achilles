@@ -9,6 +9,7 @@ docker compose \
   contract-webapi \
   data-ingest-webapi \
   segment-webapi \
+  fallow-groups-webapi \
   segment-processor-rmp \
   contract-rmp-list \
   segment-rmp-list
@@ -21,6 +22,7 @@ docker compose \
   contract-webapi \
   data-ingest-webapi \
   segment-webapi \
+  fallow-groups-webapi \
   segment-processor-rmp \
   contract-rmp-list \
   segment-rmp-list
