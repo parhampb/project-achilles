@@ -97,6 +97,8 @@ class PostgresRepository(
     }
 
     override fun progress(newFields: Map<SegmentGroup, SegmentEventPayload>) {
+        if (newFields.isEmpty()) return
+
         dataSource.connection.use { conn ->
             conn.autoCommit = false
 
@@ -146,6 +148,8 @@ class PostgresRepository(
     }
 
     override fun save(fields: Map<SegmentGroup, SegmentEventPayload>) {
+        if (fields.isEmpty()) return
+
         dataSource.connection.use { conn ->
             conn.autoCommit = false
 
