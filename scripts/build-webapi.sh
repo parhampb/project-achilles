@@ -16,6 +16,10 @@ docker build -f ./docker/application.dockerfile \
   ./services/segment/app/build/distributions
 
 docker build -f ./docker/application.dockerfile \
+  -t fallow-groups-webapi:latest \
+  ./services/fallow-groups/app/build/distributions
+
+docker build -f ./docker/application.dockerfile \
   -t segment-processor-rmp:latest \
   ./services/segment-processor/app/build/distributions
 
