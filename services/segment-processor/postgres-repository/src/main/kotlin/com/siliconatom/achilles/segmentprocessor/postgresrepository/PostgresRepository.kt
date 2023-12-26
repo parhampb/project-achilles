@@ -96,6 +96,36 @@ class PostgresRepository(
         }
     }
 
+    override fun progress(newFields: Map<SegmentGroup, SegmentEventPayload>) {
+        dataSource.connection.use { conn ->
+            conn.autoCommit = false
+
+            conn.prepareStatement(PROGRESS_SQL).use { stmt ->
+                newFields.entries.forEach {
+                    val segment = it.key.segment
+                    val groupingKeys = it.key.groupingKey
+
+                    val addedFields = it.value
+
+                    val payloadJsonString = PayloadSerialiser.encode(addedFields)
+
+                    val payload = PGobject()
+                    payload.type = "jsonb"
+                    payload.value = payloadJsonString
+
+                    stmt.setObject(1, segment.id)
+                    stmt.setString(2, GroupingKeysSerialiser.encode(groupingKeys))
+                    stmt.setObject(3, payload)
+
+                    stmt.addBatch()
+                }
+
+                stmt.executeBatch()
+                conn.commit()
+            }
+        }
+    }
+
     override fun save(segment: Segment, groupingKeys: List<Any>, fields: Map<String, Any?>) {
         dataSource.connection.use { conn ->
             conn.prepareStatement(SAVE_SQL).use { stmt ->
