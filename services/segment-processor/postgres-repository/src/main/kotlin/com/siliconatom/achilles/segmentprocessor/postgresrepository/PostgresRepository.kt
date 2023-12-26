@@ -29,7 +29,7 @@ class PostgresRepository(
         INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
         VALUES (?, ?, '{}'::jsonb, ?)
         ON CONFLICT ON CONSTRAINT grouping_key_segments_pkey DO UPDATE SET payload = excluded.payload || $tableName.payload
-    """.trimIndent() // in the values section, the ending comma gets added in through code before the false value
+    """.trimIndent()
 
     private val SAVE_SQL = """
         INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload)
@@ -38,7 +38,7 @@ class PostgresRepository(
             entered_at = excluded.entered_at,
             entered_at_tx_id = excluded.entered_at_tx_id,
             payload = excluded.payload || $tableName.payload
-    """.trimIndent() // in the values section, the ending comma gets added in through code before the false value
+    """.trimIndent()
 
     override fun load(segment: Segment, groupingKeys: List<Any>): Map<String, Any> {
         dataSource.connection.use { conn ->
