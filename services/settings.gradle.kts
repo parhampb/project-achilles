@@ -52,4 +52,6 @@ project(":segment-processor-postgres-repository").projectDir = File("segment-pro
 project(":segment-processor-app").projectDir = File("segment-processor/app")
 
 include("fallow-groups-domain")
+include("fallow-groups-ktor-http")
 project(":fallow-groups-domain").projectDir = File("fallow-groups/domain")
+project(":fallow-groups-ktor-http").projectDir = File("fallow-groups/ktor-http")
