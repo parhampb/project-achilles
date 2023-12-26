@@ -21,6 +21,7 @@ class CommandHandler(
         val existingFieldsMap = segmentDataProcessorRepository.batchLoad(segmentGroups)
 
         val segmentGroupsToProgress = mutableMapOf<SegmentGroup, SegmentEventPayload>()
+        val segmentGroupsToSave = mutableMapOf<SegmentGroup, SegmentEventPayload>()
 
         segmentsAssignedToContract.forEach {  segment ->
             val groupingKeys = segmentToGroupingMapping[segment]!!
@@ -34,7 +35,7 @@ class CommandHandler(
 
                 if (matchedFields.isNotEmpty()) {
                     if (segment.areConstraintsComplete(existingFields)) {
-                        segmentDataProcessorRepository.save(segment, groupingKeys, matchedFields + existingFields)
+                        segmentGroupsToProgress[segmentGroup] = matchedFields + existingFields
                     } else {
                         segmentGroupsToProgress[segmentGroup] = matchedFields
                     }
@@ -43,6 +44,7 @@ class CommandHandler(
 
         }
 
+        segmentDataProcessorRepository.save(segmentGroupsToSave)
         segmentDataProcessorRepository.progress(segmentGroupsToProgress)
     }
 
