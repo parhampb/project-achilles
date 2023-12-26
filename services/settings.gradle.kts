@@ -53,5 +53,7 @@ project(":segment-processor-app").projectDir = File("segment-processor/app")
 
 include("fallow-groups-domain")
 include("fallow-groups-ktor-http")
+include("fallow-groups-serialiser")
 project(":fallow-groups-domain").projectDir = File("fallow-groups/domain")
 project(":fallow-groups-ktor-http").projectDir = File("fallow-groups/ktor-http")
+project(":fallow-groups-serialiser").projectDir = File("fallow-groups/serialiser")
