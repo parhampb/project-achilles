@@ -27,3 +27,16 @@ data class SetInclusionPercentageCommand(
     }
 
 }
+
+data class AddToFallowGroupCommand(
+    val fallowGroupId: UUID,
+    val segmentId: UUID,
+    val groupingKeys: List<Any>
+): MetadataCommand {
+    override val metadata: MutableMap<String, Any> = mutableMapOf()
+
+    init {
+        require(groupingKeys.isNotEmpty()) { "groupingKeys must be a non empty list" }
+    }
+
+}
