@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.segmentprocessor.postgresrepository
+package com.siliconatom.achilles.common.serialiser
 
 import kotlinx.serialization.json.*
 

@@ -1,6 +1,7 @@
 package com.siliconatom.achilles.segmentprocessor.postgresrepository
 
 import com.siliconatom.achilles.common.TimeService
+import com.siliconatom.achilles.common.serialiser.GroupingKeysSerialiser
 import com.siliconatom.achilles.segment.domain.Segment
 import com.siliconatom.achilles.segmentprocessor.domain.SegmentDataProcessorRepository
 import com.siliconatom.achilles.segmentprocessor.domain.SegmentEventPayload
