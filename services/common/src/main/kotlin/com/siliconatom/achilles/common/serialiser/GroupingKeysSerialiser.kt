@@ -1,8 +1,27 @@
 package com.siliconatom.achilles.common.serialiser
 
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.*
 
-object GroupingKeysSerialiser {
+object GroupingKeysSerialiser: KSerializer<List<Any>> {
+
+    override fun serialize(encoder: Encoder, value: List<Any>) {
+        encoder.encodeString(encode(value))
+    }
+
+    override fun deserialize(decoder: Decoder): List<Any> {
+        val jsonDecoder = decoder as JsonDecoder
+        val element = jsonDecoder.decodeJsonElement()
+
+        return decode(element)
+    }
+
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("Instant", PrimitiveKind.STRING)
 
     fun encode(value: List<Any>): String {
         return value.joinToString(separator = ",", prefix = "[", postfix = "]") {
