@@ -2,6 +2,7 @@ package com.siliconatom.achilles.fallowgroups.domain
 
 import com.siliconatom.achilles.common.FakeIdGeneratorService
 import com.siliconatom.achilles.common.FakeTimeService
+import com.siliconatom.achilles.common.serialiser.GroupingKeysSerialiser
 import com.siliconatom.achilles.eventstore.api.GenericEventEnvelope
 import com.siliconatom.achilles.eventstore.api.InMemoryEventStore
 import org.junit.jupiter.api.BeforeEach
@@ -15,6 +16,7 @@ class FallowGroupCommandHandlerTest {
 
     private lateinit var commandHandler: FallowGroupCommandHandler<Int>
     private lateinit var eventStore: InMemoryEventStore
+    private lateinit var randomInclusionDecider: FakeRandomInclusionDecider
 
     private val fallowGroupId = UUID.randomUUID()
     private val idGeneratorService = FakeIdGeneratorService(fallowGroupId)
@@ -25,7 +27,8 @@ class FallowGroupCommandHandlerTest {
     @BeforeEach
     fun setup() {
         eventStore = InMemoryEventStore()
-        val repository = FallowGroupRepository(eventStore, timeService)
+        randomInclusionDecider = FakeRandomInclusionDecider()
+        val repository = FallowGroupRepository(eventStore, timeService, randomInclusionDecider)
         commandHandler = FallowGroupCommandHandler(repository, idGeneratorService)
     }
 
@@ -116,7 +119,7 @@ class FallowGroupCommandHandlerTest {
         val expected = listOf(
             FallowGroupInitialisedEvent("name", "description"),
             SegmentLinkedEvent(segmentId),
-            RandomisedInclusionSetEvent(percentage = 10u, seed = 10L),
+            RandomisedInclusionSetEvent(percentage = 10u),
         )
 
         assertEquals(expected, actual)
@@ -139,7 +142,7 @@ class FallowGroupCommandHandlerTest {
             GenericEventEnvelope(
                 FallowGroupEvents.RANDOMISED_INCLUSION_SET_EVENT.name,
                 version = 3u,
-                RandomisedInclusionSetEvent(percentage = 10u, seed = 10L),
+                RandomisedInclusionSetEvent(percentage = 10u),
             ),
         ))
 
@@ -156,8 +159,135 @@ class FallowGroupCommandHandlerTest {
         val expected = listOf(
             FallowGroupInitialisedEvent("name", "description"),
             SegmentLinkedEvent(segmentId),
-            RandomisedInclusionSetEvent(percentage = 10u, seed = 10L),
-            RandomisedInclusionSetEvent(percentage = 20u, seed = 300L),
+            RandomisedInclusionSetEvent(percentage = 10u),
+            RandomisedInclusionSetEvent(percentage = 20u),
+        )
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `given no events, when AddToFallowGroup command is provided, then throw IllegalArgumentException`() {
+        val segmentId = UUID.randomUUID()
+        val groupingKeys = listOf(10L)
+
+        val command = AddToFallowGroupCommand(fallowGroupId, segmentId, groupingKeys)
+
+        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+    }
+
+    @Test
+    fun `given fallow group without set inclusion event, when AddToFallowGroup command is provided, then throw IllegalArgumentException`() {
+        val segmentId = UUID.randomUUID()
+        val groupingKeys = listOf(10L)
+
+        eventStore.append(FALLOW_GROUP_STREAM, fallowGroupId.toString(), listOf(
+            GenericEventEnvelope(
+                FallowGroupEvents.FALLOW_GROUP_INITIALISED_EVENT.name,
+                version = 1u,
+                FallowGroupInitialisedEvent("name", "description"),
+            ),
+            GenericEventEnvelope(
+                FallowGroupEvents.SEGMENT_LINKED_EVENT.name,
+                version = 2u,
+                SegmentLinkedEvent(segmentId),
+            ),
+        ))
+
+        val command = AddToFallowGroupCommand(fallowGroupId, segmentId, groupingKeys)
+
+        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+    }
+
+    @Test
+    fun `given fallow group, when AddToFallowGroup command is provided with seeded inclusion decide model, then raise SEGMENT_GROUPING_KEY_ENTERED_FALLOW_GROUP_EVENT event`() {
+        val segmentId = UUID.randomUUID()
+        val groupingKeys = listOf(10L)
+
+        eventStore.append(FALLOW_GROUP_STREAM, fallowGroupId.toString(), listOf(
+            GenericEventEnvelope(
+                FallowGroupEvents.FALLOW_GROUP_INITIALISED_EVENT.name,
+                version = 1u,
+                FallowGroupInitialisedEvent("name", "description"),
+            ),
+            GenericEventEnvelope(
+                FallowGroupEvents.SEGMENT_LINKED_EVENT.name,
+                version = 2u,
+                SegmentLinkedEvent(segmentId),
+            ),
+            GenericEventEnvelope(
+                FallowGroupEvents.RANDOMISED_INCLUSION_SET_EVENT.name,
+                version = 3u,
+                RandomisedInclusionSetEvent(percentage = 10u),
+            ),
+        ))
+
+        randomInclusionDecider.addSeededDecideModels(listOf(
+            DecideModel(DecideModelOutcome.INCLUDED, percentage = 50u)
+        ))
+        val command = AddToFallowGroupCommand(fallowGroupId, segmentId, groupingKeys)
+
+        commandHandler.handle(command)
+
+        val actual = eventStore.getAllPayloads()
+
+        val groupingKeysSerialised = GroupingKeysSerialiser.encode(groupingKeys)
+        val expected = listOf(
+            FallowGroupInitialisedEvent("name", "description"),
+            SegmentLinkedEvent(segmentId),
+            RandomisedInclusionSetEvent(percentage = 10u),
+            SegmentGroupingKeyEnteredFallowGroupEvent(
+                segmentId,
+                groupingKeysSerialised,
+                DecideModel(DecideModelOutcome.INCLUDED, percentage = 50u),
+            ),
+        )
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `given fallow group, when AddToFallowGroup command is provided with seeded exclusion decide model, then raise SEGMENT_GROUPING_KEY_EXCLUDED_FROM_FALLOW_GROUP_EVENT event`() {
+        val segmentId = UUID.randomUUID()
+        val groupingKeys = listOf(10L)
+
+        eventStore.append(FALLOW_GROUP_STREAM, fallowGroupId.toString(), listOf(
+            GenericEventEnvelope(
+                FallowGroupEvents.FALLOW_GROUP_INITIALISED_EVENT.name,
+                version = 1u,
+                FallowGroupInitialisedEvent("name", "description"),
+            ),
+            GenericEventEnvelope(
+                FallowGroupEvents.SEGMENT_LINKED_EVENT.name,
+                version = 2u,
+                SegmentLinkedEvent(segmentId),
+            ),
+            GenericEventEnvelope(
+                FallowGroupEvents.RANDOMISED_INCLUSION_SET_EVENT.name,
+                version = 3u,
+                RandomisedInclusionSetEvent(percentage = 10u),
+            ),
+        ))
+
+        randomInclusionDecider.addSeededDecideModels(listOf(
+            DecideModel(DecideModelOutcome.EXCLUDED, percentage = 5u)
+        ))
+        val command = AddToFallowGroupCommand(fallowGroupId, segmentId, groupingKeys)
+
+        commandHandler.handle(command)
+
+        val actual = eventStore.getAllPayloads()
+
+        val groupingKeysSerialised = GroupingKeysSerialiser.encode(groupingKeys)
+        val expected = listOf(
+            FallowGroupInitialisedEvent("name", "description"),
+            SegmentLinkedEvent(segmentId),
+            RandomisedInclusionSetEvent(percentage = 10u),
+            SegmentGroupingKeyExcludedFromFallowGroupEvent(
+                segmentId,
+                groupingKeysSerialised,
+                DecideModel(DecideModelOutcome.EXCLUDED, percentage = 5u),
+            ),
         )
 
         assertEquals(expected, actual)

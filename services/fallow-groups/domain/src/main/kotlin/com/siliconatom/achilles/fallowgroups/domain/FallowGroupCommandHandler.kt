@@ -1,6 +1,7 @@
 package com.siliconatom.achilles.fallowgroups.domain
 
 import com.siliconatom.achilles.common.IdGeneratorService
+import com.siliconatom.achilles.common.serialiser.GroupingKeysSerialiser
 import java.util.UUID
 
 class FallowGroupCommandHandler<T>(
@@ -25,6 +26,15 @@ class FallowGroupCommandHandler<T>(
         aggregate.setRandomisedInclusionPercentage(command)
 
         repository.save(aggregate, command.metadata)
+    }
+
+    fun handle(command: AddToFallowGroupCommand) {
+        val groupingKeysEncoded = GroupingKeysSerialiser.encode(command.groupingKeys)
+        val aggregate = repository.loadFallowGroupAccount(command.fallowGroupId.toString(), command.segmentId.toString(), groupingKeysEncoded)
+
+        aggregate.addToFallowGroup(command)
+
+        repository.saveFallowGroupAccount(aggregate, command.metadata)
     }
 
 }
