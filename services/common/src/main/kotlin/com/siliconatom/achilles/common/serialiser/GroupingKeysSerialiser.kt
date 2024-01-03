@@ -8,31 +8,25 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.*
 
-object GroupingKeysSerialiser: KSerializer<List<Any>> {
+object GroupingKeysSerialiser: KSerializer<Any> {
 
-    override fun serialize(encoder: Encoder, value: List<Any>) {
-        encoder.encodeString(encode(value))
+    override fun serialize(encoder: Encoder, value: Any) {
+        encoder.encodeString(encodeValue(value))
     }
 
-    override fun deserialize(decoder: Decoder): List<Any> {
+    override fun deserialize(decoder: Decoder): Any {
         val jsonDecoder = decoder as JsonDecoder
         val element = jsonDecoder.decodeJsonElement()
 
-        return decode(element)
+        if (element !is JsonPrimitive) throw IllegalArgumentException()
+
+        return decodeValue(element)
     }
 
-    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("Instant", PrimitiveKind.STRING)
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("GroupingKeys", PrimitiveKind.STRING)
 
     fun encode(value: List<Any>): String {
-        return value.joinToString(separator = ",", prefix = "[", postfix = "]") {
-            when(it) {
-                is String -> "\"$it\""
-                is Boolean -> it.toString()
-                is Long -> it.toString()
-                is Double -> it.toString()
-                else -> throw IllegalArgumentException()
-            }
-        }
+        return value.joinToString(separator = ",", prefix = "[", postfix = "]") { encodeValue(it) }
     }
 
     fun decode(element: JsonElement): MutableList<Any> {
@@ -46,14 +40,28 @@ object GroupingKeysSerialiser: KSerializer<List<Any>> {
                 is JsonArray -> throw IllegalArgumentException()
                 is JsonPrimitive -> {
                     val elementValue = it
-                    if (!elementValue.isString) {
-                        elementValue.booleanOrNull ?: elementValue.longOrNull ?: elementValue.doubleOrNull ?: elementValue.content
-                    } else {
-                        elementValue.content
-                    }
+                    decodeValue(elementValue)
                 }
             }
         }.toMutableList()
+    }
+
+    private fun encodeValue(value: Any): String {
+        return when(value) {
+            is String -> "\"$value\""
+            is Boolean -> value.toString()
+            is Long -> value.toString()
+            is Double -> value.toString()
+            else -> throw IllegalArgumentException()
+        }
+    }
+
+    private fun decodeValue(value: JsonPrimitive): Any {
+        return if (!value.isString) {
+            value.booleanOrNull ?: value.longOrNull ?: value.doubleOrNull ?: value.content
+        } else {
+            value.content
+        }
     }
 
 }
