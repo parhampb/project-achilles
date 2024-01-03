@@ -47,6 +47,20 @@ class FallowGroupController<T>(
 
                         call.respond(HttpStatusCode.Accepted)
                     }
+
+                    post("/add") {
+                        authHandler.authenticate(call.request.authorization() ?: "")
+
+                        val fallowGroupIdString = call.parameters["fallowGroupId"] ?: throw IllegalArgumentException()
+                        val fallowGroupId = UUID.fromString(fallowGroupIdString)
+
+                        val request = call.receive<AddToFallowGroupRequest>()
+                        val command = request.toCommand(fallowGroupId)
+
+                        commandHandler.handle(command)
+
+                        call.respond(HttpStatusCode.Accepted)
+                    }
                 }
             }
         }
