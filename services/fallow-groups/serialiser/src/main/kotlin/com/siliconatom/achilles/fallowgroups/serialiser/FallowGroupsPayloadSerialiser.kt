@@ -1,10 +1,7 @@
 package com.siliconatom.achilles.fallowgroups.serialiser
 
 import com.siliconatom.achilles.eventstore.api.SerialiserPayload
-import com.siliconatom.achilles.fallowgroups.domain.FallowGroupEvents
-import com.siliconatom.achilles.fallowgroups.domain.FallowGroupInitialisedEvent
-import com.siliconatom.achilles.fallowgroups.domain.RandomisedInclusionSetEvent
-import com.siliconatom.achilles.fallowgroups.domain.SegmentLinkedEvent
+import com.siliconatom.achilles.fallowgroups.domain.*
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 
@@ -22,6 +19,8 @@ class FallowGroupsPayloadSerialiser: SerialiserPayload {
             FallowGroupEvents.SEGMENT_LINKED_EVENT -> json.encodeToString(SegmentLinkedEvent.serializer(), payload as SegmentLinkedEvent)
             FallowGroupEvents.RANDOMISED_INCLUSION_SET_EVENT -> json.encodeToString(RandomisedInclusionSetEvent.serializer(), payload as RandomisedInclusionSetEvent)
             FallowGroupEvents.ROLLING_EXIT_SET_EVENT -> TODO("not done yet")
+            FallowGroupEvents.SEGMENT_GROUPING_KEY_ENTERED_FALLOW_GROUP_EVENT -> json.encodeToString(SegmentGroupingKeyEnteredFallowGroupEvent.serializer(), payload as SegmentGroupingKeyEnteredFallowGroupEvent)
+            FallowGroupEvents.SEGMENT_GROUPING_KEY_EXCLUDED_FROM_FALLOW_GROUP_EVENT -> json.encodeToString(SegmentGroupingKeyExcludedFromFallowGroupEvent.serializer(), payload as SegmentGroupingKeyExcludedFromFallowGroupEvent)
         }
     }
 
@@ -31,6 +30,8 @@ class FallowGroupsPayloadSerialiser: SerialiserPayload {
             FallowGroupEvents.SEGMENT_LINKED_EVENT.name -> json.decodeFromString(SegmentLinkedEvent.serializer(), payload)
             FallowGroupEvents.RANDOMISED_INCLUSION_SET_EVENT.name -> json.decodeFromString(RandomisedInclusionSetEvent.serializer(), payload)
             FallowGroupEvents.ROLLING_EXIT_SET_EVENT.name -> TODO("not done yet")
+            FallowGroupEvents.SEGMENT_GROUPING_KEY_ENTERED_FALLOW_GROUP_EVENT.name -> json.decodeFromString(SegmentGroupingKeyEnteredFallowGroupEvent.serializer(), payload)
+            FallowGroupEvents.SEGMENT_GROUPING_KEY_EXCLUDED_FROM_FALLOW_GROUP_EVENT.name -> json.decodeFromString(SegmentGroupingKeyExcludedFromFallowGroupEvent.serializer(), payload)
             else -> throw IllegalArgumentException()
         }
     }
