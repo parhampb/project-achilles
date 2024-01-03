@@ -11,6 +11,8 @@ enum class FallowGroupEvents {
     SEGMENT_LINKED_EVENT,
     RANDOMISED_INCLUSION_SET_EVENT,
     ROLLING_EXIT_SET_EVENT,
+    SEGMENT_GROUPING_KEY_ENTERED_FALLOW_GROUP_EVENT,
+    SEGMENT_GROUPING_KEY_EXCLUDED_FROM_FALLOW_GROUP_EVENT,
 }
 
 @Serializable
@@ -28,5 +30,20 @@ data class SegmentLinkedEvent(
 @Serializable
 data class RandomisedInclusionSetEvent(
     val percentage: UInt,
-    val seed: Long,
+)
+
+@Serializable
+data class SegmentGroupingKeyEnteredFallowGroupEvent(
+    @Serializable(with = UUIDSerialiser::class)
+    val segmentId: UUID,
+    val groupingKeys: String,
+    val outcome: DecideModel,
+)
+
+@Serializable
+data class SegmentGroupingKeyExcludedFromFallowGroupEvent(
+    @Serializable(with = UUIDSerialiser::class)
+    val segmentId: UUID,
+    val groupingKeys: String,
+    val outcome: DecideModel,
 )
