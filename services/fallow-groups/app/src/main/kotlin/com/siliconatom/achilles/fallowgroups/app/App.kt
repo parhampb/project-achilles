@@ -6,6 +6,7 @@ import com.siliconatom.achilles.common.http.auth.FakeAuthHandler
 import com.siliconatom.achilles.eventstore.postgres.PostgresEventStore
 import com.siliconatom.achilles.fallowgroups.domain.FallowGroupCommandHandler
 import com.siliconatom.achilles.fallowgroups.domain.FallowGroupRepository
+import com.siliconatom.achilles.fallowgroups.domain.RandomInclusionDeciderImpl
 import com.siliconatom.achilles.fallowgroups.ktorhttp.FallowGroupController
 import com.siliconatom.achilles.fallowgroups.ktorhttp.Server
 import com.siliconatom.achilles.fallowgroups.serialiser.FallowGroupsMetadataSerialiser
@@ -29,7 +30,9 @@ fun main() {
         tableName = "event_store.events",
     )
 
-    val fallowGroupRepository = FallowGroupRepository(eventStore, timeService)
+    val randomInclusionDecider = RandomInclusionDeciderImpl()
+
+    val fallowGroupRepository = FallowGroupRepository(eventStore, timeService, randomInclusionDecider)
     val commandHandler = FallowGroupCommandHandler(fallowGroupRepository, idGeneratorService)
 
     val contractController = FallowGroupController(
