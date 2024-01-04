@@ -9,3 +9,5 @@ CREATE TABLE grouping_key_segments
 
     CONSTRAINT grouping_key_segments_pkey PRIMARY KEY (segment_id, grouping_keys)
 );
+
+CREATE INDEX ON grouping_key_segments (entered_at, entered_at_tx_id);
