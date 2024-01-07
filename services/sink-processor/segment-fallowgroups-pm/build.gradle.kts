@@ -1,4 +1,5 @@
 plugins {
+    application
     standardKotlinModule()
 }
 
@@ -16,4 +17,15 @@ dependencies {
     testImplementation(libs.testContainers)
     testImplementation(libs.flyway)
     testImplementation(libs.ktor.client.mock)
+}
+
+tasks {
+    distZip {
+        enabled = false
+    }
+}
+
+application {
+    applicationName = "app"
+    mainClass.set("com.siliconatom.achilles.sinkprocessor.segmentfallowgroupspm.AppKt")
 }
