@@ -23,9 +23,10 @@ object TestDataSource {
             flyways.add(getFlyway(SEGMENT_PROCESSOR_SCHEMA, "/database-segment-processor-postgres-repository"))
         }
 
-        recreateSchema()
-
-        flyways.forEach { it.migrate() }
+        flyways.forEach {
+            it.clean()
+            it.migrate()
+        }
 
         return dataSource!!
     }
@@ -84,13 +85,6 @@ object TestDataSource {
         dataSource.user = testContainer.username
         dataSource.password = testContainer.password
         return dataSource
-    }
-
-    private fun recreateSchema() {
-        executeUpdate("""
-            DROP SCHEMA IF EXISTS $SEGMENT_PROCESSOR_SCHEMA CASCADE;
-            CREATE SCHEMA $SEGMENT_PROCESSOR_SCHEMA;
-        """.trimIndent())
     }
 
 }
