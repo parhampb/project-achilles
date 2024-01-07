@@ -59,3 +59,6 @@ project(":fallow-groups-domain").projectDir = File("fallow-groups/domain")
 project(":fallow-groups-ktor-http").projectDir = File("fallow-groups/ktor-http")
 project(":fallow-groups-serialiser").projectDir = File("fallow-groups/serialiser")
 project(":fallow-groups-app").projectDir = File("fallow-groups/app")
+
+include("sink-processor-segment-fallowgroups-pm")
+project(":sink-processor-segment-fallowgroups-pm").projectDir = File("sink-processor/segment-fallowgroups-pm")
