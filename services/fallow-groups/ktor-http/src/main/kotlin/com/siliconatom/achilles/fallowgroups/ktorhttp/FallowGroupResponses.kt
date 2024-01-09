@@ -4,5 +4,5 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class CreateFallowGroupResponse(
-    val segmentId: String,
+    val fallowGroupId: String,
 )
