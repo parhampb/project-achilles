@@ -30,12 +30,16 @@ class CommandHandler(
             val existingFields = existingFieldsMap[segmentGroup]!!
 
             if (!segment.areConstraintsComplete(existingFields)) {
-                val matchedFields = segment.extractConstraintValuesFromEvent(command.contractId.toString(), command.event).toMutableMap()
+                // TODO - this needs some additional unit tests since they are not caught on when they were being saved / progressed - probably an issue with what was being tested etc (things being finished or in progress state instead of just payload testing)
+                val matchedFields = segment.extractConstraintValuesFromEvent(command.contractId.toString(), command.event)
+                    .mapKeys { "${command.contractId}.${it.key}" }
+                    .toMutableMap()
                 existingFields.keys.forEach { eventKey -> matchedFields.remove(eventKey) }
 
                 if (matchedFields.isNotEmpty()) {
-                    if (segment.areConstraintsComplete(existingFields)) {
-                        segmentGroupsToProgress[segmentGroup] = matchedFields + existingFields
+                    val allFields = existingFields + matchedFields
+                    if (segment.areConstraintsComplete(allFields)) {
+                        segmentGroupsToSave[segmentGroup] = allFields
                     } else {
                         segmentGroupsToProgress[segmentGroup] = matchedFields
                     }
