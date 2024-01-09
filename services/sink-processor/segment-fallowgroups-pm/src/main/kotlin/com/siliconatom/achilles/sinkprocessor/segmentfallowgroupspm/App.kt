@@ -28,12 +28,13 @@ fun main() {
 
     val bookmarkRepository = PostgresBookmarkRepository(segmentProcessorDataSource)
 
-    val currentBookmark = bookmarkRepository.load(PROCESS_NAME)
+    var currentBookmark = bookmarkRepository.load(PROCESS_NAME)
 
     try {
         while (true) {
             worker.process(fallowGroupsId, currentBookmark)?.let { newBookmark ->
                 bookmarkRepository.save(PROCESS_NAME, newBookmark)
+                currentBookmark = newBookmark
             }
             Thread.sleep(1000)
         }
