@@ -9,7 +9,6 @@ import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import com.siliconatom.achilles.segmentprocessor.domain.CommandHandler as SegmentProcessorCommandHandler
 import com.siliconatom.achilles.segmentprocessor.postgresrepository.PostgresRepository as SegmentProcessorPostgresRepository
-import org.postgresql.ds.PGSimpleDataSource
 import org.slf4j.LoggerFactory
 import javax.sql.DataSource
 
@@ -31,8 +30,6 @@ fun main() {
     val segments = segmentReadModel.getAll().filter {
         it.groupingKeys.isNotEmpty() && it.constraintFields.isNotEmpty()
     }
-
-    if (segments.isEmpty()) throw IllegalArgumentException("no segments found")
 
     LOGGER.info("starting Segment Processor")
 
