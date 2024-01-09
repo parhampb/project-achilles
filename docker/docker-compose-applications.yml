@@ -170,3 +170,23 @@ services:
     depends_on:
       segment-rmp-migrator:
         condition: service_completed_successfully
+
+  sink-processor-segment-fallow-groups-pm:
+    image: sink-processor-segment-fallow-groups-pm:latest
+    container_name: sink_processor_segment_fallow_groups_pm
+    labels:
+      logging: "promtail"
+    restart: on-failure
+    environment:
+      DB_SEGMENT_PROCESSOR_HOST: db
+      DB_SEGMENT_PROCESSOR_NAME: app
+      DB_SEGMENT_PROCESSOR_PASSWORD: app
+      DB_SEGMENT_PROCESSOR_PORT: 5432
+      DB_SEGMENT_PROCESSOR_SSL_MODE: disable
+      DB_SEGMENT_PROCESSOR_USER: app
+      FALLOW_GROUPS_SERVICE_URL: http://fallow_groups_webapi:8080/fallow-groups
+      FALLOW_GROUPS_API_KEY: sink-processor-segment-fallow-groups-super-secret-key
+      FALLOW_GROUP_ID: a3df11b4-8273-4238-82e1-4fb2e906ad29
+    depends_on:
+      segment-processor-migrator:
+        condition: service_completed_successfully

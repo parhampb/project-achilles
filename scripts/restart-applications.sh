@@ -12,7 +12,8 @@ docker compose \
   fallow-groups-webapi \
   segment-processor-rmp \
   contract-rmp-list \
-  segment-rmp-list
+  segment-rmp-list \
+  sink-processor-segment-fallow-groups-pm
 
 docker compose \
   -f ./docker/docker-compose-applications.yml \
@@ -25,6 +26,7 @@ docker compose \
   fallow-groups-webapi \
   segment-processor-rmp \
   contract-rmp-list \
-  segment-rmp-list
+  segment-rmp-list \
+  sink-processor-segment-fallow-groups-pm
 
 

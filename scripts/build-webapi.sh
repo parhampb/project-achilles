@@ -31,6 +31,10 @@ docker build -f ./docker/application.dockerfile \
   -t segment-rmp-list:latest \
   ./services/segment-rmp/list/build/distributions
 
+docker build -f ./docker/application.dockerfile \
+  -t sink-processor-segment-fallow-groups-pm:latest \
+  ./services/sink-processor/segment-fallowgroups-pm/build/distributions
+
 docker build -f ./docker/flyway.dockerfile \
   -t eventstore-migrator:latest \
   ./services/eventstore/postgres/src/main/resources/database-eventstore-postgres
