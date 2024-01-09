@@ -84,7 +84,7 @@ class Worker(
                 client.post("$fallowGroupsBaseUrl/$fallowGroupId/add") {
                     contentType(ContentType.Application.Json)
                     setBody("""{"segmentId":"${segmentGroupingKey.segmentId}","groupingKeys":${segmentGroupingKey.groupingKeys}}""")
-                    header("Authorization", fallowGroupsServiceApiKey)
+                    header("Authorization", "Bearer $fallowGroupsServiceApiKey")
                 }
             }
         }
