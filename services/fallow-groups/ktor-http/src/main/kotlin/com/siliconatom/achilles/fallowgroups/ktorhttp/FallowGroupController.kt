@@ -10,7 +10,8 @@ import io.ktor.server.routing.*
 import java.util.*
 
 class FallowGroupController<T>(
-    private val authHandler: Auth,
+    private val jwtAuthHandler: Auth,
+    private val apiAuthHandler: Auth,
     private val commandHandler: FallowGroupCommandHandler<T>,
 ): Controller {
 
@@ -22,7 +23,7 @@ class FallowGroupController<T>(
         routing {
             route("/fallow-groups") {
                 post {
-                    authHandler.authenticate(call.request.authorization() ?: "")
+                    jwtAuthHandler.authenticate(call.request.authorization() ?: "")
 
                     val request = call.receive<CreateFallowGroupRequest>()
                     val command = request.toCommand()
@@ -36,7 +37,7 @@ class FallowGroupController<T>(
                 route("/{fallowGroupId}") {
 
                     put("/inclusion-percentage") {
-                        authHandler.authenticate(call.request.authorization() ?: "")
+                        jwtAuthHandler.authenticate(call.request.authorization() ?: "")
 
                         val fallowGroupIdString = call.parameters["fallowGroupId"] ?: throw IllegalArgumentException()
                         val fallowGroupId = UUID.fromString(fallowGroupIdString)
@@ -49,7 +50,7 @@ class FallowGroupController<T>(
                     }
 
                     post("/add") {
-                        authHandler.authenticate(call.request.authorization() ?: "")
+                        apiAuthHandler.authenticate(call.request.authorization() ?: "")
 
                         val fallowGroupIdString = call.parameters["fallowGroupId"] ?: throw IllegalArgumentException()
                         val fallowGroupId = UUID.fromString(fallowGroupIdString)

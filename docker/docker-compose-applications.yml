@@ -100,6 +100,7 @@ services:
       DB_EVENT_STORE_SSL_MODE: disable
       DB_EVENT_STORE_USER: app
       SERVICE_PORT: 8080
+      SINK_PROCESSOR_SEGMENT_FALLOW_GROUPS_API_KEY: sink-processor-segment-fallow-groups-super-secret-key
     depends_on:
       eventstore-migrator:
         condition: service_completed_successfully

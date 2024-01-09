@@ -11,6 +11,8 @@ object Environment {
         getStringEnv("DB_EVENT_STORE_PASSWORD"),
         getOptionalStringEnv("DB_EVENT_STORE_SSL_MODE"),
     )
+
+    val sinkProcessorSegmentFallowGroupsApiKey = getStringEnv("SINK_PROCESSOR_SEGMENT_FALLOW_GROUPS_API_KEY")
 }
 
 private fun getStringEnv(key: String): String {
