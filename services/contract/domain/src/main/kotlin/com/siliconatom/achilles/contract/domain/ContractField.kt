@@ -6,6 +6,7 @@ enum class ContractFieldType {
     STRING,
     INTEGER,
     DECIMAL,
+    BOOLEAN,
 }
 
 @Serializable
@@ -27,6 +28,11 @@ data class ContractField(
             }
             ContractFieldType.DECIMAL -> {
                 if (value !is Double) {
+                    throw IllegalArgumentException()
+                }
+            }
+            ContractFieldType.BOOLEAN -> {
+                if (value !is Boolean) {
                     throw IllegalArgumentException()
                 }
             }

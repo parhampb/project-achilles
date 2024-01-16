@@ -16,6 +16,7 @@ class ContractFieldTest {
         val eventValue = when(fieldType) {
             ContractFieldType.INTEGER -> 2L
             ContractFieldType.DECIMAL -> 3.5
+            ContractFieldType.BOOLEAN -> true
             else -> throw IllegalArgumentException()
         }
 
@@ -30,6 +31,7 @@ class ContractFieldTest {
         val eventValue = when(fieldType) {
             ContractFieldType.STRING -> "Something"
             ContractFieldType.DECIMAL -> 3.5
+            ContractFieldType.BOOLEAN -> true
             else -> throw IllegalArgumentException()
         }
 
@@ -44,6 +46,22 @@ class ContractFieldTest {
         val eventValue = when(fieldType) {
             ContractFieldType.STRING -> "Something"
             ContractFieldType.INTEGER -> 3L
+            ContractFieldType.BOOLEAN -> true
+            else -> throw IllegalArgumentException()
+        }
+
+        assertThrows<IllegalArgumentException> { field.validate(eventValue) }
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ContractFieldType::class, names = ["BOOLEAN"], mode = EnumSource.Mode.EXCLUDE)
+    fun `given field type boolean, when event with field type not matching boolean provided, then throw IllegalArgumentException`(fieldType: ContractFieldType) {
+        val field = ContractField("fieldA", ContractFieldType.BOOLEAN)
+
+        val eventValue = when(fieldType) {
+            ContractFieldType.STRING -> "Something"
+            ContractFieldType.INTEGER -> 3L
+            ContractFieldType.DECIMAL -> 3.14
             else -> throw IllegalArgumentException()
         }
 
@@ -66,6 +84,7 @@ class ContractFieldTest {
             ContractFieldType.STRING -> "Something"
             ContractFieldType.INTEGER -> 2L
             ContractFieldType.DECIMAL -> 3.5
+            ContractFieldType.BOOLEAN -> true
         }
 
         assertDoesNotThrow { field.validate(eventValue) }
