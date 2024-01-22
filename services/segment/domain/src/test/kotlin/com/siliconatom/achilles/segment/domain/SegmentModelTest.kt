@@ -370,6 +370,59 @@ class SegmentTest {
             assertEquals(emptyMap(), mappedFields)
         }
     }
+
+    @Nested
+    inner class BooleanTests {
+
+        @ParameterizedTest
+        @EnumSource(SegmentConstraintOperator::class, mode = EnumSource.Mode.EXCLUDE, names = ["EQUAL", "NOT_EQUAL"])
+        fun `given unsupported operator, when operator provided, then throw IllegalArgumentException`(operator: SegmentConstraintOperator) {
+            val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.BOOLEAN), operator, "true")
+            addSegmentConstraint(constraint)
+
+            val e = assertThrows<IllegalArgumentException> { segment.extractConstraintValuesFromEvent(contractId, mapOf(Pair("fieldA", true))) }
+        }
+
+        @Test
+        fun `given segment contains constraint boolean field with equals operator, when field does not equal, then return empty map`() {
+            val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.BOOLEAN), SegmentConstraintOperator.EQUAL, "true")
+            addSegmentConstraint(constraint)
+
+            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, mapOf(Pair("fieldA", false)))
+
+            assertEquals(emptyMap(), mappedFields)
+        }
+
+        @Test
+        fun `given segment contains constraint boolean field with equals operator, when field does equal, then return field in map`() {
+            val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.BOOLEAN), SegmentConstraintOperator.EQUAL, "true")
+            addSegmentConstraint(constraint)
+
+            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, mapOf(Pair("fieldA", true)))
+
+            assertEquals(mapOf(Pair("fieldA", true)), mappedFields)
+        }
+
+        @Test
+        fun `given segment contains constraint string field with not equals operator, when field does not equal, then return field in map`() {
+            val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.BOOLEAN), SegmentConstraintOperator.NOT_EQUAL, "true")
+            addSegmentConstraint(constraint)
+
+            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, mapOf(Pair("fieldA", false)))
+
+            assertEquals(mapOf(Pair("fieldA", false)), mappedFields)
+        }
+
+        @Test
+        fun `given segment contains constraint string field with not equals operator, when field does equal, then return empty map`() {
+            val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.BOOLEAN), SegmentConstraintOperator.NOT_EQUAL, "true")
+            addSegmentConstraint(constraint)
+
+            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, mapOf(Pair("fieldA", true)))
+
+            assertEquals(emptyMap(), mappedFields)
+        }
+    }
     
     private fun addSegmentConstraint(constraint: SegmentConstraint) {
         segment = segment.copy(

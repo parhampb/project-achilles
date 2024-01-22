@@ -30,6 +30,7 @@ data class SegmentConstraint(
             ContractFieldType.STRING -> doesFieldPassConstraintString(eventValue)
             ContractFieldType.INTEGER -> doesFieldPassConstraintInteger(eventValue)
             ContractFieldType.DECIMAL -> doesFieldPassConstraintDecimal(eventValue)
+            ContractFieldType.BOOLEAN -> doesFieldPassConstraintBoolean(eventValue)
         }
     }
 
@@ -68,6 +69,16 @@ data class SegmentConstraint(
             SegmentConstraintOperator.LESS_THAN -> floatingFieldValue < constraintValue
             SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> floatingFieldValue >= constraintValue
             SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> floatingFieldValue <= constraintValue
+        }
+    }
+
+    private fun doesFieldPassConstraintBoolean(fieldValue: Any): Boolean {
+        val booleanFieldValue = fieldValue as Boolean
+
+        return when (operator) {
+            SegmentConstraintOperator.EQUAL -> booleanFieldValue == value.toBoolean()
+            SegmentConstraintOperator.NOT_EQUAL -> booleanFieldValue != value.toBoolean()
+            else -> throw IllegalArgumentException()
         }
     }
 
