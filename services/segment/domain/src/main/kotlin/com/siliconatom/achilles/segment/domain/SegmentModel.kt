@@ -23,7 +23,7 @@ data class SegmentConstraint(
     val value: String,
 ) {
 
-    fun doesFieldPassConstraint(eventValue: Any?): Boolean {
+    fun doesFieldPassConstraint(eventValue: Any?, currentValue: Any?): Boolean {
         if (eventValue == null) return false
 
         return when (contractField.type) {
@@ -129,7 +129,7 @@ data class Segment(
         return groupingKeyValues
     }
 
-    fun extractConstraintValuesFromEvent(contractId: String, event: Map<String, Any?>): Map<String, Any?> {
+    fun extractConstraintValuesFromEvent(contractId: String, event: Map<String, Any?>, currentState: Map<String, Any?>): Map<String, Any?> {
         val segmentApprovedFields = mutableMapOf<String, Any?>()
         val constraintContractIds = constraintFields.filter { it.contractId == contractId }.toSet()
 
@@ -139,7 +139,8 @@ data class Segment(
 
         constraintContractIds.forEach { constraint ->
             val fieldValue = event[constraint.contractField.name]
-            if (constraint.doesFieldPassConstraint(fieldValue)) {
+            val currentFieldValue = currentState[constraint.contractField.name]
+            if (constraint.doesFieldPassConstraint(fieldValue, currentFieldValue)) {
                 segmentApprovedFields[constraint.contractField.name] = fieldValue
             }
         }
