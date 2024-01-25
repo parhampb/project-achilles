@@ -234,6 +234,50 @@ class SegmentTest {
 
             assertEquals(emptyMap(), mappedFields)
         }
+
+        @ParameterizedTest
+        @ValueSource(longs = [6, 7, 8, 9])
+        fun `given segment contains constraint int field with sum greater than operator, when field + current state is greater than value, then return field in map`(valueA: Long) {
+            val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_GREATER_THAN, "10")
+            addSegmentConstraint(constraint)
+
+            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+
+            assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
+        }
+
+        @ParameterizedTest
+        @ValueSource(longs = [2, 3, 4, 5])
+        fun `given segment contains constraint int field with sum greater than operator, when field + current state is less than or equal to value, then return empty map`(valueA: Long) {
+            val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_GREATER_THAN, "10")
+            addSegmentConstraint(constraint)
+
+            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+
+            assertEquals(emptyMap(), mappedFields)
+        }
+
+        @ParameterizedTest
+        @ValueSource(longs = [5, 6, 7, 8, 9])
+        fun `given segment contains constraint int field with sum greater than or equal operator, when field + current state is greater than or equal to value, then return field in map`(valueA: Long) {
+            val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL, "10")
+            addSegmentConstraint(constraint)
+
+            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+
+            assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
+        }
+
+        @ParameterizedTest
+        @ValueSource(longs = [-10, 0, 4])
+        fun `given segment contains constraint int field with sum greater than or equal operator, when field + current state is less than value, then return empty map`(valueA: Long) {
+            val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.GREATER_THAN_OR_EQUAL, "10")
+            addSegmentConstraint(constraint)
+
+            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+
+            assertEquals(emptyMap(), mappedFields)
+        }
     }
 
     @Nested

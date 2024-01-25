@@ -13,6 +13,9 @@ enum class SegmentConstraintOperator {
     LESS_THAN,
     GREATER_THAN_OR_EQUAL,
     LESS_THAN_OR_EQUAL,
+
+    SUM_GREATER_THAN,
+    SUM_GREATER_THAN_OR_EQUAL,
 }
 
 @Serializable
@@ -28,7 +31,7 @@ data class SegmentConstraint(
 
         return when (contractField.type) {
             ContractFieldType.STRING -> doesFieldPassConstraintString(eventValue)
-            ContractFieldType.INTEGER -> doesFieldPassConstraintInteger(eventValue)
+            ContractFieldType.INTEGER -> doesFieldPassConstraintInteger(eventValue, currentValue ?: 0L)
             ContractFieldType.DECIMAL -> doesFieldPassConstraintDecimal(eventValue)
             ContractFieldType.BOOLEAN -> doesFieldPassConstraintBoolean(eventValue)
         }
@@ -44,8 +47,9 @@ data class SegmentConstraint(
         }
     }
 
-    private fun doesFieldPassConstraintInteger(fieldValue: Any): Boolean {
+    private fun doesFieldPassConstraintInteger(fieldValue: Any, currentValue: Any): Boolean {
         val intFieldValue = fieldValue as Long
+        val currentIntValue = currentValue as Long
         val constraintValue = value.toLong()
 
         return when (operator) {
@@ -55,6 +59,9 @@ data class SegmentConstraint(
             SegmentConstraintOperator.LESS_THAN -> intFieldValue < constraintValue
             SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> intFieldValue >= constraintValue
             SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> intFieldValue <= constraintValue
+
+            SegmentConstraintOperator.SUM_GREATER_THAN -> intFieldValue + currentIntValue > constraintValue
+            SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL -> intFieldValue + currentIntValue >= constraintValue
         }
     }
 
@@ -69,6 +76,7 @@ data class SegmentConstraint(
             SegmentConstraintOperator.LESS_THAN -> floatingFieldValue < constraintValue
             SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> floatingFieldValue >= constraintValue
             SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> floatingFieldValue <= constraintValue
+            else -> throw IllegalArgumentException()
         }
     }
 
