@@ -55,48 +55,6 @@ class PostgresRepository(
         """
     }
 
-    override fun load(segment: Segment, groupingKeys: List<Any>): Map<String, Any> {
-        dataSource.connection.use { conn ->
-            conn.prepareStatement(LOAD_SQL).use { stmt ->
-
-                stmt.setObject(1, segment.id)
-                stmt.setString(2, GroupingKeysSerialiser.encode(groupingKeys))
-
-                stmt.executeQuery().use { rs ->
-                    if (!rs.next()) {
-                        return emptyMap()
-                    }
-
-                    val payloadJsonString = rs.getString("payload")
-                    val payloadJsonElement = Json.parseToJsonElement(payloadJsonString)
-
-                    val payload = PayloadSerialiser.decode(payloadJsonElement)
-
-                    return payload
-                }
-            }
-        }
-    }
-
-    override fun progress(segment: Segment, groupingKeys: List<Any>, newFields: Map<String, Any?>) {
-        dataSource.connection.use { conn ->
-            conn.prepareStatement(PROGRESS_SQL).use { stmt ->
-
-                val payloadJsonString = PayloadSerialiser.encode(newFields)
-
-                val payload = PGobject()
-                payload.type = "jsonb"
-                payload.value = payloadJsonString
-
-                stmt.setObject(1, segment.id)
-                stmt.setString(2, GroupingKeysSerialiser.encode(groupingKeys))
-                stmt.setObject(3, payload)
-
-                stmt.executeUpdate()
-            }
-        }
-    }
-
     override fun progress(newFields: Map<SegmentGroup, SegmentEventPayload>) {
         if (newFields.isEmpty()) return
 
@@ -125,25 +83,6 @@ class PostgresRepository(
 
                 stmt.executeBatch()
                 conn.commit()
-            }
-        }
-    }
-
-    override fun save(segment: Segment, groupingKeys: List<Any>, fields: Map<String, Any?>) {
-        dataSource.connection.use { conn ->
-            conn.prepareStatement(SAVE_SQL).use { stmt ->
-                val payloadJsonString = PayloadSerialiser.encode(fields)
-
-                val payload = PGobject()
-                payload.type = "jsonb"
-                payload.value = payloadJsonString
-
-                stmt.setObject(1, segment.id)
-                stmt.setString(2, GroupingKeysSerialiser.encode(groupingKeys))
-                stmt.setTimestamp(3, Timestamp.from(timeService.now()), utc)
-                stmt.setObject(4, payload)
-
-                stmt.executeUpdate()
             }
         }
     }

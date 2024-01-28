@@ -9,17 +9,6 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
     private val groupingKeyMaps = mutableMapOf<UUID, MutableMap<List<Any>, MutableMap<String, Any?>>>()
     private val groupingKeyCompleted = mutableMapOf<UUID, MutableSet<List<Any>>>()
 
-    override fun load(segment: Segment, groupingKeys: List<Any>): Map<String, Any?> {
-        return groupingKeyMaps[segment.id]?.get(groupingKeys) ?: emptyMap()
-    }
-
-    override fun progress(segment: Segment, groupingKeys: List<Any>, newFields: Map<String, Any?>) {
-        val segmentData = groupingKeyMaps.computeIfAbsent(segment.id) { mutableMapOf() }
-        val segmentFieldValues = segmentData.computeIfAbsent(groupingKeys) { mutableMapOf() }
-
-        segmentFieldValues.putAll(newFields)
-    }
-
     override fun progress(newFields: Map<SegmentGroup, SegmentEventPayload>) {
         newFields.entries.forEach {
             val segment = it.key.segment
@@ -30,16 +19,6 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
 
             segmentFieldValues.putAll(it.value)
         }
-    }
-
-    override fun save(segment: Segment, groupingKeys: List<Any>, fields: Map<String, Any?>) {
-        val segmentData = groupingKeyMaps.computeIfAbsent(segment.id) { mutableMapOf() }
-        val segmentFieldValues = segmentData.computeIfAbsent(groupingKeys) { mutableMapOf() }
-
-        segmentFieldValues.putAll(fields)
-
-        val groupingKeysSet = groupingKeyCompleted.computeIfAbsent(segment.id) { mutableSetOf() }
-        groupingKeysSet.add(groupingKeys)
     }
 
     override fun save(fields: Map<SegmentGroup, SegmentEventPayload>) {
