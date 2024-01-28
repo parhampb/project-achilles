@@ -35,7 +35,9 @@ class SegmentTest {
         val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.STRING), SegmentConstraintOperator.EQUAL, "valueA")
         addSegmentConstraint(constraint)
 
-        val mappedFields = segment.extractConstraintValuesFromEvent("anotherContract", event = mapOf(Pair("fieldB", "something")), currentState = emptyMap())
+        val constraintValuesResult = segment.extractConstraintValuesFromEvent("anotherContract", event = mapOf(Pair("fieldB", "something")), currentState = emptyMap())
+
+        val mappedFields = constraintValuesResult.approvedFields
 
         assertTrue(mappedFields.isEmpty())
     }
@@ -45,7 +47,9 @@ class SegmentTest {
         val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.STRING), SegmentConstraintOperator.EQUAL, "valueA")
         addSegmentConstraint(constraint)
 
-        val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldC", "something")), currentState = emptyMap())
+        val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldC", "something")), currentState = emptyMap())
+
+        val mappedFields = constraintValuesResult.approvedFields
 
         assertTrue(mappedFields.isEmpty())
     }
@@ -67,7 +71,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.STRING), SegmentConstraintOperator.EQUAL, "valueA")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", "valueB")), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", "valueB")), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -77,7 +83,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.STRING), SegmentConstraintOperator.EQUAL, "valueA")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", "valueA")), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", "valueA")), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", "valueA")), mappedFields)
         }
@@ -87,7 +95,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.STRING), SegmentConstraintOperator.NOT_EQUAL, "valueA")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", "valueB")), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", "valueB")), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", "valueB")), mappedFields)
         }
@@ -97,7 +107,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.STRING), SegmentConstraintOperator.NOT_EQUAL, "valueA")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", "valueA")), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", "valueA")), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -111,7 +123,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.EQUAL, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -121,7 +135,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.EQUAL, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", 10L)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", 10L)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", 10L)), mappedFields)
         }
@@ -132,7 +148,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.NOT_EQUAL, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
         }
@@ -142,7 +160,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.NOT_EQUAL, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", 10L)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", 10L)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -153,7 +173,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.GREATER_THAN, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
         }
@@ -164,7 +186,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.GREATER_THAN, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -175,7 +199,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.LESS_THAN, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
         }
@@ -186,7 +212,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.LESS_THAN, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -197,7 +225,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.GREATER_THAN_OR_EQUAL, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
         }
@@ -208,7 +238,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.GREATER_THAN_OR_EQUAL, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -219,7 +251,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.LESS_THAN_OR_EQUAL, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
         }
@@ -230,7 +264,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.LESS_THAN_OR_EQUAL, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -241,7 +277,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_GREATER_THAN, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
         }
@@ -252,7 +290,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_GREATER_THAN, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -263,7 +303,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
         }
@@ -274,7 +316,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.GREATER_THAN_OR_EQUAL, "10")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -288,7 +332,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.EQUAL, "10.2")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -299,7 +345,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.EQUAL, "10.2")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
         }
@@ -310,7 +358,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.NOT_EQUAL, "10.2")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
         }
@@ -321,7 +371,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.NOT_EQUAL, "10.2")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -332,7 +384,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.GREATER_THAN, "10.2")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
         }
@@ -343,7 +397,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.GREATER_THAN, "10.2")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -354,7 +410,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.LESS_THAN, "10.2")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
         }
@@ -365,7 +423,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.LESS_THAN, "10.2")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -376,7 +436,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.GREATER_THAN_OR_EQUAL, "10.2")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
         }
@@ -387,7 +449,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.GREATER_THAN_OR_EQUAL, "10.2")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -398,7 +462,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.LESS_THAN_OR_EQUAL, "10.2")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
         }
@@ -409,7 +475,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.LESS_THAN_OR_EQUAL, "10.2")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -432,7 +500,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.BOOLEAN), SegmentConstraintOperator.EQUAL, "true")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", false)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", false)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }
@@ -442,7 +512,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.BOOLEAN), SegmentConstraintOperator.EQUAL, "true")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", true)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", true)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", true)), mappedFields)
         }
@@ -452,7 +524,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.BOOLEAN), SegmentConstraintOperator.NOT_EQUAL, "true")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", false)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", false)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(mapOf(Pair("fieldA", false)), mappedFields)
         }
@@ -462,7 +536,9 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.BOOLEAN), SegmentConstraintOperator.NOT_EQUAL, "true")
             addSegmentConstraint(constraint)
 
-            val mappedFields = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", true)), currentState = emptyMap())
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", true)), currentState = emptyMap())
+
+            val mappedFields = constraintValuesResult.approvedFields
 
             assertEquals(emptyMap(), mappedFields)
         }

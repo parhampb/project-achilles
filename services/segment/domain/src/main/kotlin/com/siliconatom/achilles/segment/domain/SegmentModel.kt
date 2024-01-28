@@ -137,12 +137,15 @@ data class Segment(
         return groupingKeyValues
     }
 
-    fun extractConstraintValuesFromEvent(contractId: String, event: Map<String, Any?>, currentState: Map<String, Any?>): Map<String, Any?> {
+    fun extractConstraintValuesFromEvent(contractId: String, event: Map<String, Any?>, currentState: Map<String, Any?>): SegmentConstraintFieldsResult {
         val segmentApprovedFields = mutableMapOf<String, Any?>()
         val constraintContractIds = constraintFields.filter { it.contractId == contractId }.toSet()
 
         if (constraintContractIds.isEmpty()) {
-            return emptyMap()
+            return SegmentConstraintFieldsResult(
+                approvedFields = emptyMap(),
+                stateProgressedFields = emptyMap(),
+            )
         }
 
         constraintContractIds.forEach { constraint ->
@@ -153,7 +156,15 @@ data class Segment(
             }
         }
 
-        return segmentApprovedFields
+        return SegmentConstraintFieldsResult(
+            segmentApprovedFields,
+            emptyMap(),
+        )
     }
 
 }
+
+data class SegmentConstraintFieldsResult(
+    val approvedFields: Map<String, Any?>,
+    val stateProgressedFields: Map<String, Any>,
+)
