@@ -18,6 +18,11 @@ enum class SegmentConstraintOperator {
     SUM_GREATER_THAN_OR_EQUAL,
 }
 
+internal data class PassConstraintResult(
+    val fieldPassed: Boolean,
+    val stateUpdate: Any?,
+)
+
 @Serializable
 data class SegmentConstraint(
     val contractId: String,
@@ -26,8 +31,9 @@ data class SegmentConstraint(
     val value: String,
 ) {
 
-    fun doesFieldPassConstraint(eventValue: Any?, currentValue: Any?): Boolean {
-        if (eventValue == null) return false
+    // TODO probably should move this to the segment class instead?
+    internal fun doesFieldPassConstraint(eventValue: Any?, currentValue: Any?): PassConstraintResult {
+        if (eventValue == null) return PassConstraintResult(fieldPassed = false, stateUpdate = null)
 
         return when (contractField.type) {
             ContractFieldType.STRING -> doesFieldPassConstraintString(eventValue)
@@ -37,55 +43,55 @@ data class SegmentConstraint(
         }
     }
 
-    private fun doesFieldPassConstraintString(fieldValue: Any): Boolean {
+    private fun doesFieldPassConstraintString(fieldValue: Any): PassConstraintResult {
         val stringFieldValue = fieldValue as String
 
         return when (operator) {
-            SegmentConstraintOperator.EQUAL -> stringFieldValue == value
-            SegmentConstraintOperator.NOT_EQUAL -> stringFieldValue != value
+            SegmentConstraintOperator.EQUAL -> PassConstraintResult(stringFieldValue == value, stateUpdate = null)
+            SegmentConstraintOperator.NOT_EQUAL -> PassConstraintResult(stringFieldValue != value, stateUpdate = null)
             else -> throw IllegalArgumentException()
         }
     }
 
-    private fun doesFieldPassConstraintInteger(fieldValue: Any, currentValue: Any): Boolean {
+    private fun doesFieldPassConstraintInteger(fieldValue: Any, currentValue: Any): PassConstraintResult {
         val intFieldValue = fieldValue as Long
         val currentIntValue = currentValue as Long
         val constraintValue = value.toLong()
 
         return when (operator) {
-            SegmentConstraintOperator.EQUAL -> intFieldValue == constraintValue
-            SegmentConstraintOperator.NOT_EQUAL -> intFieldValue != constraintValue
-            SegmentConstraintOperator.GREATER_THAN -> intFieldValue > constraintValue
-            SegmentConstraintOperator.LESS_THAN -> intFieldValue < constraintValue
-            SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> intFieldValue >= constraintValue
-            SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> intFieldValue <= constraintValue
+            SegmentConstraintOperator.EQUAL -> PassConstraintResult(intFieldValue == constraintValue, stateUpdate = null)
+            SegmentConstraintOperator.NOT_EQUAL -> PassConstraintResult(intFieldValue != constraintValue, stateUpdate = null)
+            SegmentConstraintOperator.GREATER_THAN -> PassConstraintResult(intFieldValue > constraintValue, stateUpdate = null)
+            SegmentConstraintOperator.LESS_THAN -> PassConstraintResult(intFieldValue < constraintValue, stateUpdate = null)
+            SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> PassConstraintResult(intFieldValue >= constraintValue, stateUpdate = null)
+            SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> PassConstraintResult(intFieldValue <= constraintValue, stateUpdate = null)
 
-            SegmentConstraintOperator.SUM_GREATER_THAN -> intFieldValue + currentIntValue > constraintValue
-            SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL -> intFieldValue + currentIntValue >= constraintValue
+            SegmentConstraintOperator.SUM_GREATER_THAN -> PassConstraintResult(intFieldValue + currentIntValue > constraintValue, stateUpdate = intFieldValue + currentIntValue)
+            SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL -> PassConstraintResult(intFieldValue + currentIntValue >= constraintValue, stateUpdate = intFieldValue + currentIntValue)
         }
     }
 
-    private fun doesFieldPassConstraintDecimal(fieldValue: Any): Boolean {
+    private fun doesFieldPassConstraintDecimal(fieldValue: Any): PassConstraintResult {
         val floatingFieldValue = fieldValue as Double
         val constraintValue = value.toDouble()
 
         return when (operator) {
-            SegmentConstraintOperator.EQUAL -> (floatingFieldValue - constraintValue).absoluteValue < 0.00001
-            SegmentConstraintOperator.NOT_EQUAL -> (floatingFieldValue - constraintValue).absoluteValue > 0.00001
-            SegmentConstraintOperator.GREATER_THAN -> floatingFieldValue > constraintValue
-            SegmentConstraintOperator.LESS_THAN -> floatingFieldValue < constraintValue
-            SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> floatingFieldValue >= constraintValue
-            SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> floatingFieldValue <= constraintValue
+            SegmentConstraintOperator.EQUAL -> PassConstraintResult((floatingFieldValue - constraintValue).absoluteValue < 0.00001, stateUpdate = null)
+            SegmentConstraintOperator.NOT_EQUAL -> PassConstraintResult((floatingFieldValue - constraintValue).absoluteValue > 0.00001, stateUpdate = null)
+            SegmentConstraintOperator.GREATER_THAN -> PassConstraintResult( floatingFieldValue > constraintValue, stateUpdate = null)
+            SegmentConstraintOperator.LESS_THAN -> PassConstraintResult( floatingFieldValue < constraintValue, stateUpdate = null)
+            SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> PassConstraintResult( floatingFieldValue >= constraintValue, stateUpdate = null)
+            SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> PassConstraintResult( floatingFieldValue <= constraintValue, stateUpdate = null)
             else -> throw IllegalArgumentException()
         }
     }
 
-    private fun doesFieldPassConstraintBoolean(fieldValue: Any): Boolean {
+    private fun doesFieldPassConstraintBoolean(fieldValue: Any): PassConstraintResult {
         val booleanFieldValue = fieldValue as Boolean
 
         return when (operator) {
-            SegmentConstraintOperator.EQUAL -> booleanFieldValue == value.toBoolean()
-            SegmentConstraintOperator.NOT_EQUAL -> booleanFieldValue != value.toBoolean()
+            SegmentConstraintOperator.EQUAL -> PassConstraintResult(booleanFieldValue == value.toBoolean(), stateUpdate = null)
+            SegmentConstraintOperator.NOT_EQUAL -> PassConstraintResult(booleanFieldValue != value.toBoolean(), stateUpdate = null)
             else -> throw IllegalArgumentException()
         }
     }
@@ -139,6 +145,7 @@ data class Segment(
 
     fun extractConstraintValuesFromEvent(contractId: String, event: Map<String, Any?>, currentState: Map<String, Any?>): SegmentConstraintFieldsResult {
         val segmentApprovedFields = mutableMapOf<String, Any?>()
+        val segmentStateUpdatedFields = mutableMapOf<String, Any>()
         val constraintContractIds = constraintFields.filter { it.contractId == contractId }.toSet()
 
         if (constraintContractIds.isEmpty()) {
@@ -151,14 +158,18 @@ data class Segment(
         constraintContractIds.forEach { constraint ->
             val fieldValue = event[constraint.contractField.name]
             val currentFieldValue = currentState[constraint.contractField.name]
-            if (constraint.doesFieldPassConstraint(fieldValue, currentFieldValue)) {
+
+            val passConstraintResult = constraint.doesFieldPassConstraint(fieldValue, currentFieldValue)
+            if (passConstraintResult.fieldPassed) {
                 segmentApprovedFields[constraint.contractField.name] = fieldValue
+            } else if (passConstraintResult.stateUpdate != null) {
+                segmentStateUpdatedFields[constraint.contractField.name] = passConstraintResult.stateUpdate
             }
         }
 
         return SegmentConstraintFieldsResult(
             segmentApprovedFields,
-            emptyMap(),
+            segmentStateUpdatedFields,
         )
     }
 
