@@ -41,6 +41,7 @@ class ContractValidationServiceTest {
         val eventValue = when(fieldType) {
             ContractFieldType.INTEGER -> 2L
             ContractFieldType.DECIMAL -> 3.5
+            ContractFieldType.BOOLEAN -> true
             else -> throw IllegalArgumentException()
         }
 
@@ -58,6 +59,7 @@ class ContractValidationServiceTest {
         val eventValue = when(fieldType) {
             ContractFieldType.STRING -> "Something"
             ContractFieldType.DECIMAL -> 3.5
+            ContractFieldType.BOOLEAN -> true
             else -> throw IllegalArgumentException()
         }
 
@@ -75,6 +77,7 @@ class ContractValidationServiceTest {
         val eventValue = when(fieldType) {
             ContractFieldType.STRING -> "Something"
             ContractFieldType.INTEGER -> 3L
+            ContractFieldType.BOOLEAN -> true
             else -> throw IllegalArgumentException()
         }
 
@@ -103,11 +106,30 @@ class ContractValidationServiceTest {
             ContractFieldType.STRING -> "Something"
             ContractFieldType.INTEGER -> 2L
             ContractFieldType.DECIMAL -> 3.5
+            ContractFieldType.BOOLEAN -> true
         }
 
         val event = mapOf(Pair("fieldA", eventValue))
 
         assertDoesNotThrow { contractValidationService.validate(contractId, event) }
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ContractFieldType::class, names = ["BOOLEAN"], mode = EnumSource.Mode.EXCLUDE)
+    fun `given contract with field type boolean, when event with field type not matching string provided, then throw IllegalArgumentException`(fieldType: ContractFieldType) {
+        val field = ContractField("fieldA", ContractFieldType.BOOLEAN)
+        generateContractWithField(field)
+
+        val eventValue = when(fieldType) {
+            ContractFieldType.STRING -> "Something"
+            ContractFieldType.INTEGER -> 2L
+            ContractFieldType.DECIMAL -> 3.5
+            else -> throw IllegalArgumentException()
+        }
+
+        val event = mapOf(Pair("fieldA", eventValue))
+
+        assertThrows<IllegalArgumentException> { contractValidationService.validate(contractId, event) }
     }
 
     private fun generateContractWithField(vararg field: ContractField) {
