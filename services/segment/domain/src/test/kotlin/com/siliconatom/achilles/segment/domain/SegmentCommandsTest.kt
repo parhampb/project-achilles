@@ -28,12 +28,12 @@ class SetSegmentGroupingKeysCommandTest {
 
 }
 
-class UpdateSegmentConstraintsCommandTest {
+class AddSegmentEntryConstraintsCommandTest {
 
     @Test
-    fun `given empty addedConstraints and removedConstraints, when creating command, then throw IllegalArgumentException`() {
-        val e = assertThrows<IllegalArgumentException> { UpdateSegmentConstraintsCommand(UUID.randomUUID(), addedConstraints = emptyList(), removedConstraints = emptyList()) }
-        assertEquals("addedConstraints or removedConstraints must be populated", e.message)
+    fun `given empty addedConstraints, when creating command, then throw IllegalArgumentException`() {
+        val e = assertThrows<IllegalArgumentException> { AddSegmentEntryConstraintsCommand(UUID.randomUUID(), addedConstraints = emptyList()) }
+        assertEquals("addedConstraints must be populated", e.message)
     }
 
 }
