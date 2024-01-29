@@ -1,9 +1,6 @@
 package com.siliconatom.achilles.segment.domain
 
-import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.eventstore.api.AggregateRoot
-import java.util.UUID
-import kotlin.math.absoluteValue
 
 class SegmentConfiguration(id: String): AggregateRoot(id) {
 
@@ -50,14 +47,6 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
         if (constraints.contains(constraint)) throw IllegalArgumentException()
 
         add(SegmentEvents.ADD_CONSTRAINT_EVENT.name, SegmentAddConstraintEvent(constraint))
-    }
-
-    fun getGroupingKeys(): List<SegmentGroupingKey> {
-        return groupingKeys
-    }
-
-    fun getConstraints(): Set<SegmentConstraint> {
-        return constraints
     }
 
 }
