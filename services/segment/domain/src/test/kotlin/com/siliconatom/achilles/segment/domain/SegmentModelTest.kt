@@ -277,7 +277,7 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_GREATER_THAN, "10")
             addSegmentConstraint(constraint)
 
-            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("$contractId.fieldA", 5L)))
 
             val mappedFields = constraintValuesResult.approvedFields
             val progressedStateFields = constraintValuesResult.stateProgressedFields
@@ -292,7 +292,7 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_GREATER_THAN, "10")
             addSegmentConstraint(constraint)
 
-            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("$contractId.fieldA", 5L)))
 
             val mappedFields = constraintValuesResult.approvedFields
             val progressedStateFields = constraintValuesResult.stateProgressedFields
@@ -307,7 +307,7 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL, "10")
             addSegmentConstraint(constraint)
 
-            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("$contractId.fieldA", 5L)))
 
             val mappedFields = constraintValuesResult.approvedFields
             val progressedStateFields = constraintValuesResult.stateProgressedFields
@@ -322,7 +322,7 @@ class SegmentTest {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL, "10")
             addSegmentConstraint(constraint)
 
-            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("fieldA", 5L)))
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("$contractId.fieldA", 5L)))
 
             val mappedFields = constraintValuesResult.approvedFields
             val progressedStateFields = constraintValuesResult.stateProgressedFields

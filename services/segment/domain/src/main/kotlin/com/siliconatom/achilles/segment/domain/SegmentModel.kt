@@ -157,7 +157,7 @@ data class Segment(
 
         constraintContractIds.forEach { constraint ->
             val fieldValue = event[constraint.contractField.name]
-            val currentFieldValue = currentState[constraint.contractField.name]
+            val currentFieldValue = currentState["$contractId.${constraint.contractField.name}"]
 
             val passConstraintResult = constraint.doesFieldPassConstraint(fieldValue, currentFieldValue)
             if (passConstraintResult.fieldPassed) {
