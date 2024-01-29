@@ -1,7 +1,7 @@
 package com.siliconatom.achilles.segment.serialiser
 
 import com.siliconatom.achilles.eventstore.api.SerialiserPayload
-import com.siliconatom.achilles.segment.domain.SegmentAddConstraintEvent
+import com.siliconatom.achilles.segment.domain.SegmentAddEntryConstraintEvent
 import com.siliconatom.achilles.segment.domain.SegmentCreatedEvent
 import com.siliconatom.achilles.segment.domain.SegmentEvents
 import com.siliconatom.achilles.segment.domain.SegmentGroupingKeyAddedEvent
@@ -20,7 +20,7 @@ class SegmentPayloadSerialiser: SerialiserPayload {
         return when (SegmentEvents.valueOf(eventType)) {
             SegmentEvents.CREATE_SEGMENT_EVENT -> json.encodeToString(SegmentCreatedEvent.serializer(), payload as SegmentCreatedEvent)
             SegmentEvents.GROUPING_KEY_ADDED_EVENT -> json.encodeToString(SegmentGroupingKeyAddedEvent.serializer(), payload as SegmentGroupingKeyAddedEvent)
-            SegmentEvents.ADD_CONSTRAINT_EVENT -> json.encodeToString(SegmentAddConstraintEvent.serializer(), payload as SegmentAddConstraintEvent)
+            SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT -> json.encodeToString(SegmentAddEntryConstraintEvent.serializer(), payload as SegmentAddEntryConstraintEvent)
         }
     }
 
@@ -28,7 +28,7 @@ class SegmentPayloadSerialiser: SerialiserPayload {
         return when (eventType) {
             SegmentEvents.CREATE_SEGMENT_EVENT.name -> json.decodeFromString(SegmentCreatedEvent.serializer(), payload)
             SegmentEvents.GROUPING_KEY_ADDED_EVENT.name -> json.decodeFromString(SegmentGroupingKeyAddedEvent.serializer(), payload)
-            SegmentEvents.ADD_CONSTRAINT_EVENT.name -> json.decodeFromString(SegmentAddConstraintEvent.serializer(), payload)
+            SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT.name -> json.decodeFromString(SegmentAddEntryConstraintEvent.serializer(), payload)
             else -> throw IllegalArgumentException()
         }
     }

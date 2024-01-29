@@ -42,7 +42,7 @@ class Worker<T>(
         when (SegmentEvents.valueOf(event.bookmarkedEventEnvelope.getType())) {
             SegmentEvents.CREATE_SEGMENT_EVENT -> createSegment(segmentId, event.bookmarkedEventEnvelope.getPayload())
             SegmentEvents.GROUPING_KEY_ADDED_EVENT -> addGroupingKeys(segmentId, event.bookmarkedEventEnvelope.getPayload())
-            SegmentEvents.ADD_CONSTRAINT_EVENT -> addFieldConstraint(segmentId, event.bookmarkedEventEnvelope.getPayload())
+            SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT -> addFieldConstraint(segmentId, event.bookmarkedEventEnvelope.getPayload())
         }
     }
 
@@ -76,7 +76,7 @@ class Worker<T>(
         }
     }
 
-    private fun addFieldConstraint(segmentId: UUID, payload: SegmentAddConstraintEvent) {
+    private fun addFieldConstraint(segmentId: UUID, payload: SegmentAddEntryConstraintEvent) {
         dataSource.connection.use { conn ->
             conn.prepareStatement(ADD_SEGMENT_FIELD_CONSTRAINTS_SQL).use { stmt ->
                 val addedFields = PGobject()

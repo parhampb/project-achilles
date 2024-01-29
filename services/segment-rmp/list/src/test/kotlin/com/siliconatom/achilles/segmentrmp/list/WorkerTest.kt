@@ -225,9 +225,9 @@ class WorkerTest {
             segmentId.toString(),
             PersistedEventEnvelope(
                 InMemoryBookmark(position = 1),
-                SegmentEvents.ADD_CONSTRAINT_EVENT.name,
+                SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT.name,
                 version = 2u,
-                SegmentAddConstraintEvent(
+                SegmentAddEntryConstraintEvent(
                     SegmentConstraint(
                         "contractId",
                         ContractField(name = "fieldA", ContractFieldType.STRING),
@@ -287,9 +287,9 @@ class WorkerTest {
             segmentId.toString(),
             PersistedEventEnvelope(
                 InMemoryBookmark(position = 1),
-                SegmentEvents.ADD_CONSTRAINT_EVENT.name,
+                SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT.name,
                 version = 2u,
-                SegmentAddConstraintEvent(
+                SegmentAddEntryConstraintEvent(
                     SegmentConstraint(
                         "contractId2",
                         ContractField(name = "fieldB", ContractFieldType.STRING),
