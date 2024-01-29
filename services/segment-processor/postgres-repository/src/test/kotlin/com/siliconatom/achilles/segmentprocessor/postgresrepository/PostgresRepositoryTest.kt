@@ -5,6 +5,7 @@ import com.siliconatom.achilles.contract.domain.ContractField
 import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.segment.domain.*
 import com.siliconatom.achilles.segmentprocessor.domain.SegmentGroup
+import com.siliconatom.achilles.segmentprocessor.domain.SegmentGroupPayloadResult
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -76,17 +77,17 @@ class PostgresRepositoryTest {
         val data = repository.batchLoad(segmentGroups)
 
         assertEquals(mapOf(
-            SegmentGroup(segment, groupingKeysUser1) to emptyMap(),
-            SegmentGroup(segment, groupingKeysUser2) to emptyMap(),
+            SegmentGroup(segment, groupingKeysUser1) to SegmentGroupPayloadResult(eventPayload = emptyMap(), statePayload = emptyMap()),
+            SegmentGroup(segment, groupingKeysUser2) to SegmentGroupPayloadResult(eventPayload = emptyMap(), statePayload = emptyMap()),
         ), data)
     }
 
     @Test
     fun `given semi segment data, when batch loading for grouping keys, then return filled in values only`() {
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
-            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb),
-                ('${segment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT", "fieldS": 5}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload, state)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb, '{}'::jsonb),
+                ('${segment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT", "fieldS": 5}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
         val segmentGroups = listOf(
@@ -96,13 +97,19 @@ class PostgresRepositoryTest {
 
         val actualData = repository.batchLoad(segmentGroups)
         val expectedData = mapOf(
-            SegmentGroup(segment, groupingKeysUser1) to mapOf(
-                Pair("fieldA", "valueA"),
-                Pair("fieldB", 5L),
+            SegmentGroup(segment, groupingKeysUser1) to SegmentGroupPayloadResult(
+                eventPayload = mapOf(
+                    Pair("fieldA", "valueA"),
+                    Pair("fieldB", 5L),
+                ),
+                statePayload = emptyMap(),
             ),
-            SegmentGroup(segment, groupingKeysUser2) to mapOf(
-                Pair("fieldT", "valueT"),
-                Pair("fieldS", 5L),
+            SegmentGroup(segment, groupingKeysUser2) to SegmentGroupPayloadResult(
+                eventPayload = mapOf(
+                    Pair("fieldT", "valueT"),
+                    Pair("fieldS", 5L),
+                ),
+                statePayload = emptyMap(),
             ),
         )
         assertEquals(expectedData, actualData)
@@ -114,9 +121,9 @@ class PostgresRepositoryTest {
         val anotherSegment = segment.copy(id = anotherSegmentId) // the other fields are not used so does not really matter
 
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
-            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb),
-                ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT", "fieldS": 5}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload, state)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb, '{}'::jsonb),
+                ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT", "fieldS": 5}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
         val segmentGroups = listOf(
@@ -126,13 +133,19 @@ class PostgresRepositoryTest {
 
         val actualData = repository.batchLoad(segmentGroups)
         val expectedData = mapOf(
-            SegmentGroup(segment, groupingKeysUser1) to mapOf(
-                Pair("fieldA", "valueA"),
-                Pair("fieldB", 5L),
+            SegmentGroup(segment, groupingKeysUser1) to SegmentGroupPayloadResult(
+                eventPayload = mapOf(
+                    Pair("fieldA", "valueA"),
+                    Pair("fieldB", 5L),
+                ),
+                statePayload = emptyMap(),
             ),
-            SegmentGroup(anotherSegment, groupingKeysUser2) to mapOf(
-                Pair("fieldT", "valueT"),
-                Pair("fieldS", 5L),
+            SegmentGroup(anotherSegment, groupingKeysUser2) to SegmentGroupPayloadResult(
+                eventPayload = mapOf(
+                    Pair("fieldT", "valueT"),
+                    Pair("fieldS", 5L),
+                ),
+                statePayload = emptyMap(),
             ),
         )
         assertEquals(expectedData, actualData)
@@ -145,7 +158,7 @@ class PostgresRepositoryTest {
             SegmentGroup(segment, groupingKeysUser2) to mapOf(Pair("fieldT", "valueT"))
         )
 
-        repository.progress(newFields)
+        repository.progress(newFields, stateUpdates = emptyMap())
 
         TestDataSource.executeQuery("""
             SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload
@@ -185,9 +198,9 @@ class PostgresRepositoryTest {
         val anotherSegment = segment.copy(id = anotherSegmentId) // the other fields are not used so does not really matter
 
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
-            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb),
-                ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT"}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload, state)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb, '{}'::jsonb),
+                ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT"}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
         val newFields = mapOf(
@@ -195,7 +208,7 @@ class PostgresRepositoryTest {
             SegmentGroup(anotherSegment, groupingKeysUser2) to mapOf(Pair("fieldS", 50L))
         )
 
-        repository.progress(newFields)
+        repository.progress(newFields, stateUpdates = emptyMap())
 
         TestDataSource.executeQuery("""
             SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload
@@ -242,9 +255,9 @@ class PostgresRepositoryTest {
         val anotherSegment = segment.copy(id = anotherSegmentId) // the other fields are not used so does not really matter
 
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
-            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb),
-                ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT"}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload, state)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb, '{}'::jsonb),
+                ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT"}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
         val newFields = mapOf(
@@ -258,7 +271,7 @@ class PostgresRepositoryTest {
             )
         )
 
-        repository.progress(newFields)
+        repository.progress(newFields, stateUpdates = emptyMap())
 
         TestDataSource.executeQuery("""
             SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload
@@ -364,9 +377,9 @@ class PostgresRepositoryTest {
         val anotherSegment = segment.copy(id = anotherSegmentId) // the other fields are not used so does not really matter
 
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
-            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb),
-                ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldD": "valueD"}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload, state)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb, '{}'::jsonb),
+                ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldD": "valueD"}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
         repository.save(mapOf(
@@ -413,6 +426,276 @@ class PostgresRepositoryTest {
                     Pair("fieldF", 6.14),
                 ),
                 PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
+
+            assertFalse(rs.next())
+        }
+    }
+
+    @Test
+    fun `given no segment data, when progressing with state data, then save both progressed field and state field`() {
+        val newFields = mapOf(
+            SegmentGroup(segment, groupingKeysUser1) to mapOf(Pair("fieldA", "valueA")),
+            SegmentGroup(segment, groupingKeysUser2) to mapOf(Pair("fieldT", "valueT"))
+        )
+
+        val stateUpdateFields = mapOf(
+            SegmentGroup(segment, groupingKeysUser1) to mapOf(Pair("fieldB", 50L)),
+        )
+
+        repository.progress(newFields, stateUpdateFields)
+
+        TestDataSource.executeQuery("""
+            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state
+            FROM $tableName
+        """.trimIndent()).use { rs ->
+            rs.next()
+
+            assertEquals(segment.id.toString(), rs.getString("segment_id"))
+            assertEquals("[10]", rs.getString("grouping_keys"))
+            assertNull(rs.getString("entered_at"))
+            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(
+                mapOf<String, Any>(Pair("fieldA", "valueA")),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
+            assertEquals(
+                mapOf<String, Any>(Pair("fieldB", 50L)),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
+            )
+
+            rs.next()
+
+            assertEquals(segment.id.toString(), rs.getString("segment_id"))
+            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
+            assertNull(rs.getString("entered_at"))
+            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(
+                mapOf<String, Any>(Pair("fieldT", "valueT")),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
+            assertEquals(
+                emptyMap(),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
+            )
+
+            assertFalse(rs.next())
+        }
+    }
+
+    @Test
+    fun `given segment data, when progressing with state data, then save both progressed field and updated state field`() {
+        val anotherSegmentId = UUID.randomUUID()
+        val anotherSegment = segment.copy(id = anotherSegmentId) // the other fields are not used so does not really matter
+
+        TestDataSource.executeUpdate("""
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload, state)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb, '{"fieldB": 25}'::jsonb),
+                ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT"}'::jsonb, '{"fieldC": 25}'::jsonb)
+        """.trimIndent())
+
+        val newFields = mapOf(
+            SegmentGroup(segment, groupingKeysUser1) to mapOf(
+                Pair("fieldA", "NEW_VALUE"),
+                Pair("fieldB", 10L),
+            ),
+            SegmentGroup(anotherSegment, groupingKeysUser2) to mapOf(
+                Pair("fieldT", "SHOULD_NOT_USE_THIS"),
+                Pair("fieldS", 50L),
+            )
+        )
+
+        val stateUpdateFields = mapOf(
+            SegmentGroup(segment, groupingKeysUser1) to mapOf(Pair("fieldB", 50L)),
+        )
+
+        repository.progress(newFields, stateUpdateFields)
+
+        TestDataSource.executeQuery("""
+            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state
+            FROM $tableName
+            ORDER BY grouping_keys
+        """.trimIndent()).use { rs ->
+            rs.next()
+
+            assertEquals(segment.id.toString(), rs.getString("segment_id"))
+            assertEquals("[10]", rs.getString("grouping_keys"))
+            assertNull(rs.getString("entered_at"))
+            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(
+                mapOf<String, Any>(
+                    Pair("fieldA", "valueA"),
+                    Pair("fieldB", 10L),
+                ),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
+            assertEquals(
+                mapOf<String, Any>(Pair("fieldB", 50L)),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
+            )
+
+            rs.next()
+
+            assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
+            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
+            assertNull(rs.getString("entered_at"))
+            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(
+                mapOf<String, Any>(
+                    Pair("fieldT", "valueT"),
+                    Pair("fieldS", 50L),
+                ),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
+            assertEquals(
+                mapOf<String, Any>(Pair("fieldC", 25L)),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
+            )
+
+            assertFalse(rs.next())
+        }
+    }
+
+    @Test
+    fun `given segment data, when progressing with partial state data, then save both progressed field and updated state field`() {
+        val anotherSegmentId = UUID.randomUUID()
+        val anotherSegment = segment.copy(id = anotherSegmentId) // the other fields are not used so does not really matter
+
+        TestDataSource.executeUpdate("""
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload, state)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb, '{"fieldD": 25}'::jsonb),
+                ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT"}'::jsonb, '{"fieldC": 25}'::jsonb)
+        """.trimIndent())
+
+        val newFields = mapOf(
+            SegmentGroup(segment, groupingKeysUser1) to mapOf(
+                Pair("fieldA", "NEW_VALUE"),
+                Pair("fieldB", 10L),
+            ),
+            SegmentGroup(anotherSegment, groupingKeysUser2) to mapOf(
+                Pair("fieldT", "SHOULD_NOT_USE_THIS"),
+                Pair("fieldS", 50L),
+            )
+        )
+
+        val stateUpdateFields = mapOf(
+            SegmentGroup(segment, groupingKeysUser1) to mapOf(Pair("fieldB", 50L)),
+        )
+
+        repository.progress(newFields, stateUpdateFields)
+
+        TestDataSource.executeQuery("""
+            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state
+            FROM $tableName
+            ORDER BY grouping_keys
+        """.trimIndent()).use { rs ->
+            rs.next()
+
+            assertEquals(segment.id.toString(), rs.getString("segment_id"))
+            assertEquals("[10]", rs.getString("grouping_keys"))
+            assertNull(rs.getString("entered_at"))
+            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(
+                mapOf<String, Any>(
+                    Pair("fieldA", "valueA"),
+                    Pair("fieldB", 10L),
+                ),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
+            assertEquals(
+                mapOf<String, Any>(
+                    Pair("fieldD", 25L),
+                    Pair("fieldB", 50L),
+                ),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
+            )
+
+            rs.next()
+
+            assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
+            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
+            assertNull(rs.getString("entered_at"))
+            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(
+                mapOf<String, Any>(
+                    Pair("fieldT", "valueT"),
+                    Pair("fieldS", 50L),
+                ),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
+            assertEquals(
+                mapOf<String, Any>(Pair("fieldC", 25L)),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
+            )
+
+            assertFalse(rs.next())
+        }
+    }
+
+    @Test
+    fun `given segment data, when progressing with state data only, then only update state field`() {
+        val anotherSegmentId = UUID.randomUUID()
+        val anotherSegment = segment.copy(id = anotherSegmentId) // the other fields are not used so does not really matter
+
+        TestDataSource.executeUpdate("""
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload, state)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb, '{"fieldD": 25}'::jsonb),
+                ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT"}'::jsonb, '{"fieldC": 25}'::jsonb)
+        """.trimIndent())
+
+        val stateUpdateFields = mapOf(
+            SegmentGroup(segment, groupingKeysUser1) to mapOf(Pair("fieldD", 50L)),
+        )
+
+        repository.progress(newFields = emptyMap(), stateUpdateFields)
+
+        TestDataSource.executeQuery("""
+            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state
+            FROM $tableName
+            ORDER BY grouping_keys
+        """.trimIndent()).use { rs ->
+            rs.next()
+
+            assertEquals(segment.id.toString(), rs.getString("segment_id"))
+            assertEquals("[10]", rs.getString("grouping_keys"))
+            assertNull(rs.getString("entered_at"))
+            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(
+                mapOf<String, Any>(
+                    Pair("fieldA", "valueA"),
+                ),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
+            assertEquals(
+                mapOf<String, Any>(
+                    Pair("fieldD", 50L),
+                ),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
+            )
+
+            rs.next()
+
+            assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
+            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
+            assertNull(rs.getString("entered_at"))
+            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(
+                mapOf<String, Any>(
+                    Pair("fieldT", "valueT"),
+                ),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
+            assertEquals(
+                mapOf<String, Any>(Pair("fieldC", 25L)),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
             )
 
             assertFalse(rs.next())

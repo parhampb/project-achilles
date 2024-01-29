@@ -2,10 +2,7 @@ package com.siliconatom.achilles.segmentprocessor.postgresrepository
 
 import com.siliconatom.achilles.common.TimeService
 import com.siliconatom.achilles.common.serialiser.GroupingKeysSerialiser
-import com.siliconatom.achilles.segment.domain.Segment
-import com.siliconatom.achilles.segmentprocessor.domain.SegmentDataProcessorRepository
-import com.siliconatom.achilles.segmentprocessor.domain.SegmentEventPayload
-import com.siliconatom.achilles.segmentprocessor.domain.SegmentGroup
+import com.siliconatom.achilles.segmentprocessor.domain.*
 import kotlinx.serialization.json.Json
 import org.postgresql.util.PGobject
 import java.sql.Timestamp
@@ -29,14 +26,16 @@ class PostgresRepository(
     """.trimIndent()
 
     private val PROGRESS_SQL = """
-        INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload)
-        VALUES (?, ?, '{}'::jsonb, ?)
-        ON CONFLICT ON CONSTRAINT grouping_key_segments_pkey DO UPDATE SET payload = excluded.payload || $tableName.payload
+        INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload, state)
+        VALUES (?, ?, '{}'::jsonb, ?, ?)
+        ON CONFLICT ON CONSTRAINT grouping_key_segments_pkey DO UPDATE SET 
+            payload = excluded.payload || $tableName.payload,
+            state = $tableName.state || excluded.state
     """.trimIndent()
 
     private val SAVE_SQL = """
-        INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload)
-        VALUES (?, ?, ?, txid_current(), '{}'::jsonb, ?)
+        INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state)
+        VALUES (?, ?, ?, txid_current(), '{}'::jsonb, ?, '{}'::jsonb)
         ON CONFLICT ON CONSTRAINT grouping_key_segments_pkey DO UPDATE SET 
             entered_at = excluded.entered_at,
             entered_at_tx_id = excluded.entered_at_tx_id,
@@ -49,24 +48,31 @@ class PostgresRepository(
         }
 
         return """
-            SELECT segment_id, grouping_keys, payload
+            SELECT segment_id, grouping_keys, payload, state
             FROM $tableName
             WHERE $whereClause
         """
     }
 
-    override fun progress(newFields: Map<SegmentGroup, SegmentEventPayload>) {
-        if (newFields.isEmpty()) return
+    override fun progress(newFields: Map<SegmentGroup, SegmentEventPayload>, stateUpdates: Map<SegmentGroup, SegmentStatePayload>) {
+        if (newFields.isEmpty() && stateUpdates.isEmpty()) return
 
         dataSource.connection.use { conn ->
             conn.autoCommit = false
 
+            val savingList = newFields.mapValues { PayloadStatePair(it.value, emptyMap()) }.toMutableMap()
+            stateUpdates.forEach {
+                val savingItem = savingList.computeIfAbsent(it.key) { PayloadStatePair(emptyMap(), emptyMap()) }
+                savingItem.state = it.value
+            }
+
             conn.prepareStatement(PROGRESS_SQL).use { stmt ->
-                newFields.entries.forEach {
+
+                savingList.entries.forEach {
                     val segment = it.key.segment
                     val groupingKeys = it.key.groupingKey
 
-                    val addedFields = it.value
+                    val addedFields = it.value.payload
 
                     val payloadJsonString = PayloadSerialiser.encode(addedFields)
 
@@ -74,9 +80,17 @@ class PostgresRepository(
                     payload.type = "jsonb"
                     payload.value = payloadJsonString
 
+                    val updatedStateFields = it.value.state
+                    val stateJsonString = PayloadSerialiser.encode(updatedStateFields)
+
+                    val state = PGobject()
+                    state.type = "jsonb"
+                    state.value = stateJsonString
+
                     stmt.setObject(1, segment.id)
                     stmt.setString(2, GroupingKeysSerialiser.encode(groupingKeys))
                     stmt.setObject(3, payload)
+                    stmt.setObject(4, state)
 
                     stmt.addBatch()
                 }
@@ -120,7 +134,7 @@ class PostgresRepository(
         }
     }
 
-    override fun batchLoad(segmentGroups: List<SegmentGroup>): Map<SegmentGroup, SegmentEventPayload> {
+    override fun batchLoad(segmentGroups: List<SegmentGroup>): Map<SegmentGroup, SegmentGroupPayloadResult> {
         val segmentGroupMapping = segmentGroups.associateBy { it.segment.id }
         // UUID key here is the segment id
         val segmentGroupsMap = mutableMapOf<UUID, MutableSet<List<Any>>>()
@@ -129,9 +143,9 @@ class PostgresRepository(
             groupingMap.add(it.groupingKey)
         }
 
-        val loadedSegmentGroups = mutableMapOf<SegmentGroup, SegmentEventPayload>()
+        val loadedSegmentGroups = mutableMapOf<SegmentGroup, SegmentGroupPayloadResult>()
         segmentGroups.forEach {
-            loadedSegmentGroups[it] = emptyMap()
+            loadedSegmentGroups[it] = SegmentGroupPayloadResult(eventPayload = emptyMap(), statePayload = emptyMap())
         }
 
         dataSource.connection.use { conn ->
@@ -153,6 +167,11 @@ class PostgresRepository(
 
                         val payload = PayloadSerialiser.decode(payloadJsonElement)
 
+                        val stateJsonString = rs.getString("state")
+                        val stateJsonElement = Json.parseToJsonElement(stateJsonString)
+
+                        val state = PayloadSerialiser.decode(stateJsonElement)
+
                         val segmentId = UUID.fromString(rs.getString("segment_id"))
                         val segment = segmentGroupMapping[segmentId]!!.segment
 
@@ -162,7 +181,7 @@ class PostgresRepository(
 
                         val segmentGroup = SegmentGroup(segment, groupingKey)
 
-                        loadedSegmentGroups[segmentGroup] = payload
+                        loadedSegmentGroups[segmentGroup] = SegmentGroupPayloadResult(payload, state)
                     }
                 }
             }
@@ -170,4 +189,9 @@ class PostgresRepository(
 
         return loadedSegmentGroups
     }
+
+    private data class PayloadStatePair(
+        var payload: SegmentEventPayload,
+        var state: SegmentStatePayload,
+    )
 }
