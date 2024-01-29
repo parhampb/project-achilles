@@ -48,3 +48,18 @@ data class AddSegmentEntryConstraintsCommand(
         metadata[StandardMetadata.subject] = sub
     }
 }
+
+data class AddSegmentExitConstraintsCommand(
+    val segmentId: UUID,
+    val addedConstraints: List<SegmentConstraint>,
+): MetadataCommand {
+    override val metadata: MutableMap<String, Any> = mutableMapOf()
+
+    init {
+        require(addedConstraints.isNotEmpty()) { "addedConstraints must be populated" }
+    }
+
+    fun setSubject(sub: String) {
+        metadata[StandardMetadata.subject] = sub
+    }
+}
