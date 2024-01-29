@@ -22,20 +22,30 @@ class CommandHandler(
 
         val segmentGroupsToProgress = mutableMapOf<SegmentGroup, SegmentEventPayload>()
         val segmentGroupsToSave = mutableMapOf<SegmentGroup, SegmentEventPayload>()
+        val segmentStateProgressedUpdates = mutableMapOf<SegmentGroup, SegmentStatePayload>()
 
         segmentsAssignedToContract.forEach {  segment ->
             val groupingKeys = segmentToGroupingMapping[segment]!!
             val segmentGroup = SegmentGroup(segment, groupingKeys)
 
-            val existingFields = existingFieldsMap[segmentGroup]!!
+            val existingFields = existingFieldsMap[segmentGroup]!!.eventPayload
+            val stateFields = existingFieldsMap[segmentGroup]!!.statePayload
 
             if (!segment.areConstraintsComplete(existingFields)) {
                 // TODO - this needs some additional unit tests since they are not caught on when they were being saved / progressed - probably an issue with what was being tested etc (things being finished or in progress state instead of just payload testing)
-                val constraintValuesResult = segment.extractConstraintValuesFromEvent(command.contractId.toString(), command.event, existingFields)
+                val constraintValuesResult = segment.extractConstraintValuesFromEvent(command.contractId.toString(), command.event, stateFields)
                 val matchedFields = constraintValuesResult.approvedFields
                     .mapKeys { "${command.contractId}.${it.key}" }
                     .toMutableMap()
-                existingFields.keys.forEach { eventKey -> matchedFields.remove(eventKey) }
+
+                val stateProgressedFields = constraintValuesResult.stateProgressedFields
+                    .mapKeys { "${command.contractId}.${it.key}" }
+                    .toMutableMap()
+
+                existingFields.keys.forEach { eventKey ->
+                    matchedFields.remove(eventKey)
+                    stateProgressedFields.remove(eventKey)
+                }
 
                 if (matchedFields.isNotEmpty()) {
                     val allFields = existingFields + matchedFields
@@ -45,12 +55,15 @@ class CommandHandler(
                         segmentGroupsToProgress[segmentGroup] = matchedFields
                     }
                 }
+                if (stateProgressedFields.isNotEmpty()) {
+                    segmentStateProgressedUpdates[segmentGroup] = stateProgressedFields
+                }
             }
 
         }
 
         segmentDataProcessorRepository.save(segmentGroupsToSave)
-        segmentDataProcessorRepository.progress(segmentGroupsToProgress)
+        segmentDataProcessorRepository.progress(segmentGroupsToProgress, segmentStateProgressedUpdates)
     }
 
 }

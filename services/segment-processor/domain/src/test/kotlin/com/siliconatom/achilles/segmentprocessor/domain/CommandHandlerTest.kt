@@ -62,7 +62,7 @@ class CommandHandlerTest {
         val expected = mapOf(Pair("$contractId.fieldA", "valueA"))
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
-        assertEquals(expected, actual)
+        assertEquals(expected, actual?.eventPayload)
     }
 
     @Test
@@ -109,7 +109,7 @@ class CommandHandlerTest {
         )
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
-        assertEquals(expected, actual)
+        assertEquals(expected, actual?.eventPayload)
     }
 
     @Test
@@ -143,7 +143,7 @@ class CommandHandlerTest {
         )
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
-        assertEquals(expected, actual)
+        assertEquals(expected, actual?.eventPayload)
     }
 
     @Test
@@ -162,7 +162,7 @@ class CommandHandlerTest {
         )
         val actualData = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
-        assertEquals(expectedData, actualData)
+        assertEquals(expectedData, actualData?.eventPayload)
         assertTrue(repository.isGroupingKeyCompleted(segmentId, groupingKeysUser1))
     }
 
@@ -184,7 +184,7 @@ class CommandHandlerTest {
         )
         val actualData = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
-        assertEquals(expectedData, actualData)
+        assertEquals(expectedData, actualData?.eventPayload)
         assertTrue(repository.isGroupingKeyCompleted(segmentId, groupingKeysUser1))
     }
 
@@ -221,14 +221,14 @@ class CommandHandlerTest {
             Pair("$contractId.fieldB", "valueB"),
         )
         val actualDataMain = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
-        assertEquals(expectedDataMain, actualDataMain)
+        assertEquals(expectedDataMain, actualDataMain?.eventPayload)
         assertTrue(repository.isGroupingKeyCompleted(segmentId, groupingKeysUser1))
 
         val expectedDataSecondary = mapOf(
             Pair("$contractId.fieldC", "valueC"),
         )
         val actualDataSecondary = repository.getGroupingKeyMap(segmentIdSecondary, groupingKeysUser1)
-        assertEquals(expectedDataSecondary, actualDataSecondary)
+        assertEquals(expectedDataSecondary, actualDataSecondary?.eventPayload)
         assertTrue(repository.isGroupingKeyCompleted(segmentIdSecondary, groupingKeysUser1))
     }
 
@@ -266,7 +266,7 @@ class CommandHandlerTest {
             Pair("$contractId.fieldB", "valueB"),
         )
         val actualDataMain = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
-        assertEquals(expectedDataMain, actualDataMain)
+        assertEquals(expectedDataMain, actualDataMain?.eventPayload)
         assertTrue(repository.isGroupingKeyCompleted(segmentId, groupingKeysUser1))
 
         val actualDataSecondary = repository.getGroupingKeyMap(segmentIdSecondary, groupingKeysUser1)
@@ -287,6 +287,121 @@ class CommandHandlerTest {
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
         assertNull(actual)
+    }
+
+    @Test
+    fun `given segment does not exist, when progressing event with a stateful field, then progress field and maintain state too`() {
+        segmentMain = segmentMain.copy(
+            constraintFields = setOf(
+                *segmentMain.constraintFields.toTypedArray(),
+                SegmentConstraint(
+                    contractId.toString(),
+                    ContractField("fieldTemp", ContractFieldType.INTEGER),
+                    SegmentConstraintOperator.SUM_GREATER_THAN,
+                    "100",
+                ),
+            )
+        )
+        repository = InMemorySegmentProcessorRepository()
+        commandHandler = CommandHandler(repository, segmentMain)
+
+        val command = ProcessEventCommand(contractId, mapOf(
+            Pair("fieldGK", "user1"),
+            Pair("fieldA", "valueA"),
+            Pair("fieldB", "valueB"),
+            Pair("fieldTemp", 50L),
+        ))
+
+        commandHandler.handle(command)
+
+        val expected = SegmentGroupPayloadResult(
+            eventPayload = mapOf(
+                Pair("$contractId.fieldA", "valueA"),
+                Pair("$contractId.fieldB", "valueB"),
+            ),
+            statePayload = mapOf(Pair("$contractId.fieldTemp", 50L))
+        )
+        val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `given segment does exist, when progressing event with a stateful field, then progress field and update state too`() {
+        segmentMain = segmentMain.copy(
+            constraintFields = setOf(
+                *segmentMain.constraintFields.toTypedArray(),
+                SegmentConstraint(
+                    contractId.toString(),
+                    ContractField("fieldTemp", ContractFieldType.INTEGER),
+                    SegmentConstraintOperator.SUM_GREATER_THAN,
+                    "100",
+                ),
+            )
+        )
+        repository = InMemorySegmentProcessorRepository()
+        commandHandler = CommandHandler(repository, segmentMain)
+
+        repository.setGroupingKeyMap(
+            segmentId,
+            groupingKeysUser1,
+            data = mapOf(Pair("$contractId.fieldA", "valueA")),
+            state = mapOf(Pair("$contractId.fieldTemp", 25L))
+        )
+
+        val command = ProcessEventCommand(contractId, mapOf(
+            Pair("fieldGK", "user1"),
+            Pair("fieldA", "valueA"),
+            Pair("fieldB", "valueB"),
+            Pair("fieldTemp", 50L),
+        ))
+
+        commandHandler.handle(command)
+
+        val expected = SegmentGroupPayloadResult(
+            eventPayload = mapOf(
+                Pair("$contractId.fieldA", "valueA"),
+                Pair("$contractId.fieldB", "valueB"),
+            ),
+            statePayload = mapOf(Pair("$contractId.fieldTemp", 75L))
+        )
+        val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `given segment does exist, when progressing with only a state update, then only the state field is updated`() {
+        segmentMain = segmentMain.copy(
+            constraintFields = setOf(
+                *segmentMain.constraintFields.toTypedArray(),
+                SegmentConstraint(
+                    contractId.toString(),
+                    ContractField("fieldTemp", ContractFieldType.INTEGER),
+                    SegmentConstraintOperator.SUM_GREATER_THAN,
+                    "100",
+                ),
+            )
+        )
+        repository = InMemorySegmentProcessorRepository()
+        commandHandler = CommandHandler(repository, segmentMain)
+
+        val command = ProcessEventCommand(contractId, mapOf(
+            Pair("fieldGK", "user1"),
+            Pair("fieldA", "valueFalse"),
+            Pair("fieldB", "valueFalse"),
+            Pair("fieldTemp", 50L),
+        ))
+
+        commandHandler.handle(command)
+
+        val expected = SegmentGroupPayloadResult(
+            eventPayload = emptyMap(),
+            statePayload = mapOf(Pair("$contractId.fieldTemp", 50L))
+        )
+        val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
+
+        assertEquals(expected, actual)
     }
 
 }
