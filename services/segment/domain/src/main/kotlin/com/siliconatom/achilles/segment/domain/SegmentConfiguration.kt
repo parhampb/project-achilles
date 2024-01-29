@@ -41,7 +41,7 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
         ))
     }
 
-    fun addConstraint(constraint: SegmentConstraint) {
+    fun addEntryConstraint(constraint: SegmentConstraint) {
         if (groupingKeys.isEmpty()) throw IllegalArgumentException()
 
         if (entryConstraints.contains(constraint)) throw IllegalArgumentException()
