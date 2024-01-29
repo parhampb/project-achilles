@@ -6,6 +6,7 @@ CREATE TABLE grouping_key_segments
     entered_at_tx_id    BIGINT,
     metadata            JSONB            NOT NULL,
     payload             JSONB            NOT NULL,
+    state               JSONB            NOT NULL,
 
     CONSTRAINT grouping_key_segments_pkey PRIMARY KEY (segment_id, grouping_keys)
 );
