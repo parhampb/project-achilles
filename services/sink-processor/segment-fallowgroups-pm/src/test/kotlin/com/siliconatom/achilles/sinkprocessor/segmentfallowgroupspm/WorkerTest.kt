@@ -52,9 +52,9 @@ class WorkerTest {
         val worker = setup(engine)
 
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload)
-            VALUES ('$segmentId', '[10]', '$now', 1, '{}'::jsonb, '{}'::jsonb),
-                ('$segmentId', '[20,"test_user",30]', '$fiveSeconds', 2, '{}'::jsonb, '{}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state)
+            VALUES ('$segmentId', '[10]', '$now', 1, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb),
+                ('$segmentId', '[20,"test_user",30]', '$fiveSeconds', 2, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
         val newBookmark = worker.process(fallowGroupId, emptyBookmark)
@@ -79,9 +79,9 @@ class WorkerTest {
         val worker = setup(engine)
 
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload)
-            VALUES ('$segmentId', '[10]', '$now', 1, '{}'::jsonb, '{}'::jsonb),
-                ('$segmentId', '[20,"test_user",30]', '$fiveSeconds', 2, '{}'::jsonb, '{}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state)
+            VALUES ('$segmentId', '[10]', '$now', 1, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb),
+                ('$segmentId', '[20,"test_user",30]', '$fiveSeconds', 2, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
         val bookmark = PostgresSegmentProcessorBookmark(enteredAt = now, enteredAtTxId = 1L)
@@ -104,8 +104,8 @@ class WorkerTest {
         val worker = setup(engine)
 
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload)
-            VALUES ('$segmentId', '[10]', NULL, NULL, '{}'::jsonb, '{}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state)
+            VALUES ('$segmentId', '[10]', NULL, NULL, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
         val newBookmark = worker.process(fallowGroupId, emptyBookmark)
@@ -120,9 +120,9 @@ class WorkerTest {
         val worker = setup(engine)
 
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload)
-            VALUES ('$segmentId', '[10]', '$now', 1, '{}'::jsonb, '{}'::jsonb),
-                ('$segmentId', '[20,"test_user",30]', NULL, NULL, '{}'::jsonb, '{}'::jsonb)
+            INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state)
+            VALUES ('$segmentId', '[10]', '$now', 1, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb),
+                ('$segmentId', '[20,"test_user",30]', NULL, NULL, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
         val newBookmark = worker.process(fallowGroupId, emptyBookmark)
