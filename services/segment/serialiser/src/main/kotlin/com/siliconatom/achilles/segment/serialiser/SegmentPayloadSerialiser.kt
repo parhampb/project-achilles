@@ -1,10 +1,7 @@
 package com.siliconatom.achilles.segment.serialiser
 
 import com.siliconatom.achilles.eventstore.api.SerialiserPayload
-import com.siliconatom.achilles.segment.domain.SegmentAddEntryConstraintEvent
-import com.siliconatom.achilles.segment.domain.SegmentCreatedEvent
-import com.siliconatom.achilles.segment.domain.SegmentEvents
-import com.siliconatom.achilles.segment.domain.SegmentGroupingKeyAddedEvent
+import com.siliconatom.achilles.segment.domain.*
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 
@@ -21,6 +18,7 @@ class SegmentPayloadSerialiser: SerialiserPayload {
             SegmentEvents.CREATE_SEGMENT_EVENT -> json.encodeToString(SegmentCreatedEvent.serializer(), payload as SegmentCreatedEvent)
             SegmentEvents.GROUPING_KEY_ADDED_EVENT -> json.encodeToString(SegmentGroupingKeyAddedEvent.serializer(), payload as SegmentGroupingKeyAddedEvent)
             SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT -> json.encodeToString(SegmentAddEntryConstraintEvent.serializer(), payload as SegmentAddEntryConstraintEvent)
+            SegmentEvents.ADD_EXIT_CONSTRAINT_EVENT -> json.encodeToString(SegmentAddExitConstraintEvent.serializer(), payload as SegmentAddExitConstraintEvent)
         }
     }
 
@@ -29,6 +27,7 @@ class SegmentPayloadSerialiser: SerialiserPayload {
             SegmentEvents.CREATE_SEGMENT_EVENT.name -> json.decodeFromString(SegmentCreatedEvent.serializer(), payload)
             SegmentEvents.GROUPING_KEY_ADDED_EVENT.name -> json.decodeFromString(SegmentGroupingKeyAddedEvent.serializer(), payload)
             SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT.name -> json.decodeFromString(SegmentAddEntryConstraintEvent.serializer(), payload)
+            SegmentEvents.ADD_EXIT_CONSTRAINT_EVENT.name -> json.decodeFromString(SegmentAddExitConstraintEvent.serializer(), payload)
             else -> throw IllegalArgumentException()
         }
     }
