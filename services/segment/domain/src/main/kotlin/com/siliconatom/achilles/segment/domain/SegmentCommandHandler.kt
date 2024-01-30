@@ -38,4 +38,14 @@ class SegmentCommandHandler<T>(
         repository.save(configuration)
     }
 
+    fun handle(command: AddSegmentExitConstraintsCommand) {
+        val configuration = repository.load(command.segmentId.toString())
+
+        command.addedConstraints.forEach {
+            configuration.addExitConstraint(it)
+        }
+
+        repository.save(configuration)
+    }
+
 }
