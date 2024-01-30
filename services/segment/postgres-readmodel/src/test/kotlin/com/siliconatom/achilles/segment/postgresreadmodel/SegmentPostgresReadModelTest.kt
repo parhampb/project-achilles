@@ -1,6 +1,5 @@
 package com.siliconatom.achilles.segment.postgresreadmodel
 
-import com.siliconatom.achilles.contract.domain.Contract
 import com.siliconatom.achilles.contract.domain.ContractField
 import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.segment.domain.Segment
@@ -68,7 +67,7 @@ class SegmentPostgresReadModelTest {
                 SegmentGroupingKey(ContractField("fieldD", ContractFieldType.STRING)),
                 SegmentGroupingKey(ContractField("fieldE", ContractFieldType.INTEGER)),
             ),
-            constraintFields = setOf(
+            entryConstraintFields = setOf(
                 SegmentConstraint(
                     contractId.toString(),
                     ContractField("fieldA", ContractFieldType.STRING),
@@ -135,7 +134,7 @@ class SegmentPostgresReadModelTest {
                 groupingKeys = listOf(
                     SegmentGroupingKey(ContractField("fieldD", ContractFieldType.STRING)),
                 ),
-                constraintFields = setOf(
+                entryConstraintFields = setOf(
                     SegmentConstraint(
                         contractId.toString(),
                         ContractField("fieldA", ContractFieldType.STRING),
@@ -151,7 +150,7 @@ class SegmentPostgresReadModelTest {
                 groupingKeys = listOf(
                     SegmentGroupingKey(ContractField("fieldD", ContractFieldType.STRING)),
                 ),
-                constraintFields = setOf(
+                entryConstraintFields = setOf(
                     SegmentConstraint(
                         contractId.toString(),
                         ContractField("fieldA", ContractFieldType.STRING),

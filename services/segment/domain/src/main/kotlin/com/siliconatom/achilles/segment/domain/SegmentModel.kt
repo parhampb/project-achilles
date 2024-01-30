@@ -108,15 +108,15 @@ data class Segment(
     val name: String,
     val description: String,
     val groupingKeys: List<SegmentGroupingKey>,
-    val constraintFields: Set<SegmentConstraint>,
+    val entryConstraintFields: Set<SegmentConstraint>,
 ) {
 
-    private val constraintFullyQualifiedNames = constraintFields.map {
+    private val constraintFullyQualifiedNames = entryConstraintFields.map {
         "${it.contractId}.${it.contractField.name}"
     }.toSet()
 
     fun isContractIdPartOfSegment(contractId: String): Boolean {
-        return constraintFields.find { it.contractId == contractId } != null
+        return entryConstraintFields.find { it.contractId == contractId } != null
     }
 
     fun isEventPartOfGroupingKeys(event: Map<String, Any?>): Boolean {
@@ -146,7 +146,7 @@ data class Segment(
     fun extractConstraintValuesFromEvent(contractId: String, event: Map<String, Any?>, currentState: Map<String, Any?>): SegmentConstraintFieldsResult {
         val segmentApprovedFields = mutableMapOf<String, Any?>()
         val segmentStateUpdatedFields = mutableMapOf<String, Any>()
-        val constraintContractIds = constraintFields.filter { it.contractId == contractId }.toSet()
+        val constraintContractIds = entryConstraintFields.filter { it.contractId == contractId }.toSet()
 
         if (constraintContractIds.isEmpty()) {
             return SegmentConstraintFieldsResult(

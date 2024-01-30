@@ -554,8 +554,8 @@ class SegmentTest {
     
     private fun addSegmentConstraint(constraint: SegmentConstraint) {
         segment = segment.copy(
-            constraintFields = setOf(
-                *segment.constraintFields.toTypedArray(),
+            entryConstraintFields = setOf(
+                *segment.entryConstraintFields.toTypedArray(),
                 constraint,
             )
         )

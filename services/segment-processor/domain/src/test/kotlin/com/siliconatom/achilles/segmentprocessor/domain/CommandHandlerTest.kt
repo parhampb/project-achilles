@@ -84,8 +84,8 @@ class CommandHandlerTest {
         repository.setGroupingKeyMap(segmentId, groupingKeysUser1, mapOf(Pair("$contractId.fieldA", "valueA")))
 
         segmentMain = segmentMain.copy(
-            constraintFields = setOf(
-                *segmentMain.constraintFields.toTypedArray(),
+            entryConstraintFields = setOf(
+                *segmentMain.entryConstraintFields.toTypedArray(),
                 SegmentConstraint(
                     contractId.toString(),
                     ContractField("fieldTemp", ContractFieldType.STRING),
@@ -117,8 +117,8 @@ class CommandHandlerTest {
         repository.setGroupingKeyMap(segmentId, groupingKeysUser1, mapOf(Pair("$contractId.fieldA", "valueA")))
 
         segmentMain = segmentMain.copy(
-            constraintFields = setOf(
-                *segmentMain.constraintFields.toTypedArray(),
+            entryConstraintFields = setOf(
+                *segmentMain.entryConstraintFields.toTypedArray(),
                 SegmentConstraint(
                     contractId.toString(),
                     ContractField("fieldTemp", ContractFieldType.STRING),
@@ -292,8 +292,8 @@ class CommandHandlerTest {
     @Test
     fun `given segment does not exist, when progressing event with a stateful field, then progress field and maintain state too`() {
         segmentMain = segmentMain.copy(
-            constraintFields = setOf(
-                *segmentMain.constraintFields.toTypedArray(),
+            entryConstraintFields = setOf(
+                *segmentMain.entryConstraintFields.toTypedArray(),
                 SegmentConstraint(
                     contractId.toString(),
                     ContractField("fieldTemp", ContractFieldType.INTEGER),
@@ -329,8 +329,8 @@ class CommandHandlerTest {
     @Test
     fun `given segment does exist, when progressing event with a stateful field, then progress field and update state too`() {
         segmentMain = segmentMain.copy(
-            constraintFields = setOf(
-                *segmentMain.constraintFields.toTypedArray(),
+            entryConstraintFields = setOf(
+                *segmentMain.entryConstraintFields.toTypedArray(),
                 SegmentConstraint(
                     contractId.toString(),
                     ContractField("fieldTemp", ContractFieldType.INTEGER),
@@ -373,8 +373,8 @@ class CommandHandlerTest {
     @Test
     fun `given segment does exist, when progressing with only a state update, then only the state field is updated`() {
         segmentMain = segmentMain.copy(
-            constraintFields = setOf(
-                *segmentMain.constraintFields.toTypedArray(),
+            entryConstraintFields = setOf(
+                *segmentMain.entryConstraintFields.toTypedArray(),
                 SegmentConstraint(
                     contractId.toString(),
                     ContractField("fieldTemp", ContractFieldType.INTEGER),

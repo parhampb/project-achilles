@@ -25,7 +25,7 @@ data class SegmentModelResponse(
                 segment.name,
                 segment.description,
                 segment.groupingKeys,
-                segment.constraintFields,
+                segment.entryConstraintFields,
             )
         }
     }
