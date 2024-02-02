@@ -489,6 +489,66 @@ class SegmentTest {
 
             assertEquals(emptyMap(), mappedFields)
         }
+
+        @ParameterizedTest
+        @ValueSource(doubles = [4.7, 6.25, 7.3, 9.0])
+        fun `given segment contains constraint decimal field with sum greater than operator, when field + current state is greater than value, then return field in map and empty progressed state field`(valueA: Double) {
+            val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.SUM_GREATER_THAN, "10.2")
+            addSegmentConstraint(constraint)
+
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("$contractId.fieldA", 5.6)))
+
+            val mappedFields = constraintValuesResult.approvedFields
+            val progressedStateFields = constraintValuesResult.stateProgressedFields
+
+            assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
+            assertEquals(emptyMap(), progressedStateFields)
+        }
+
+        @ParameterizedTest
+        @ValueSource(doubles = [-10.0, 0.0, 3.0, 4.0, 4.1, 4.2])
+        fun `given segment contains constraint decimal field with sum greater than operator, when field + current state is less than or equal to value, then return empty map`(valueA: Double) {
+            val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.SUM_GREATER_THAN, "10.2")
+            addSegmentConstraint(constraint)
+
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("$contractId.fieldA", 6.0)))
+
+            val mappedFields = constraintValuesResult.approvedFields
+            val progressedStateFields = constraintValuesResult.stateProgressedFields
+
+            assertEquals(emptyMap(), mappedFields)
+            assertEquals(mapOf(Pair("fieldA", 6.0 + valueA)), progressedStateFields)
+        }
+
+        @ParameterizedTest
+        @ValueSource(doubles = [4.6, 4.7, 6.25, 7.3, 9.0])
+        fun `given segment contains constraint decimal field with sum greater than or equal operator, when field + current state is greater than or equal value, then return field in map and empty progressed state field`(valueA: Double) {
+            val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL, "10.2")
+            addSegmentConstraint(constraint)
+
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("$contractId.fieldA", 5.6)))
+
+            val mappedFields = constraintValuesResult.approvedFields
+            val progressedStateFields = constraintValuesResult.stateProgressedFields
+
+            assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
+            assertEquals(emptyMap(), progressedStateFields)
+        }
+
+        @ParameterizedTest
+        @ValueSource(doubles = [-10.0, 0.0, 3.0, 4.0, 4.1])
+        fun `given segment contains constraint decimal field with sum greater than or equal operator, when field + current state is less than to value, then return empty map`(valueA: Double) {
+            val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL, "10.2")
+            addSegmentConstraint(constraint)
+
+            val constraintValuesResult = segment.extractConstraintValuesFromEvent(contractId, event = mapOf(Pair("fieldA", valueA)), currentState = mapOf(Pair("$contractId.fieldA", 6.0)))
+
+            val mappedFields = constraintValuesResult.approvedFields
+            val progressedStateFields = constraintValuesResult.stateProgressedFields
+
+            assertEquals(emptyMap(), mappedFields)
+            assertEquals(mapOf(Pair("fieldA", 6.0 + valueA)), progressedStateFields)
+        }
     }
 
     @Nested

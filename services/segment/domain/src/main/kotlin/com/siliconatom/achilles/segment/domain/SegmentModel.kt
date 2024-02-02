@@ -38,7 +38,7 @@ data class SegmentConstraint(
         return when (contractField.type) {
             ContractFieldType.STRING -> doesFieldPassConstraintString(eventValue)
             ContractFieldType.INTEGER -> doesFieldPassConstraintInteger(eventValue, currentValue ?: 0L)
-            ContractFieldType.DECIMAL -> doesFieldPassConstraintDecimal(eventValue)
+            ContractFieldType.DECIMAL -> doesFieldPassConstraintDecimal(eventValue, currentValue ?: 0.0)
             ContractFieldType.BOOLEAN -> doesFieldPassConstraintBoolean(eventValue)
         }
     }
@@ -71,8 +71,9 @@ data class SegmentConstraint(
         }
     }
 
-    private fun doesFieldPassConstraintDecimal(fieldValue: Any): PassConstraintResult {
+    private fun doesFieldPassConstraintDecimal(fieldValue: Any, currentValue: Any): PassConstraintResult {
         val floatingFieldValue = fieldValue as Double
+        val currentFloatingValue = currentValue as Double
         val constraintValue = value.toDouble()
 
         return when (operator) {
@@ -82,7 +83,9 @@ data class SegmentConstraint(
             SegmentConstraintOperator.LESS_THAN -> PassConstraintResult( floatingFieldValue < constraintValue, stateUpdate = null)
             SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> PassConstraintResult( floatingFieldValue >= constraintValue, stateUpdate = null)
             SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> PassConstraintResult( floatingFieldValue <= constraintValue, stateUpdate = null)
-            else -> throw IllegalArgumentException()
+
+            SegmentConstraintOperator.SUM_GREATER_THAN -> PassConstraintResult( floatingFieldValue + currentFloatingValue > constraintValue, stateUpdate = floatingFieldValue + currentFloatingValue)
+            SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL -> PassConstraintResult( floatingFieldValue + currentFloatingValue >= constraintValue, stateUpdate = floatingFieldValue + currentFloatingValue)
         }
     }
 
