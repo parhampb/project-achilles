@@ -30,7 +30,7 @@ class CommandHandlerTest {
             "segment name 1",
             "segment description 1",
             groupingKeysConstraints,
-            setOf(
+            entryConstraintFields = setOf(
                 SegmentConstraint(
                     contractId.toString(),
                     ContractField("fieldA", ContractFieldType.STRING),
@@ -43,7 +43,8 @@ class CommandHandlerTest {
                     SegmentConstraintOperator.EQUAL,
                     "valueB",
                 ),
-            )
+            ),
+            exitConstraintFields = emptySet(),
         )
 
         repository = InMemorySegmentProcessorRepository()
@@ -196,14 +197,15 @@ class CommandHandlerTest {
             "segment name 2",
             "segment description 2",
             groupingKeysConstraints,
-            setOf(
+            entryConstraintFields = setOf(
                 SegmentConstraint(
                     contractId.toString(),
                     ContractField("fieldC", ContractFieldType.STRING),
                     SegmentConstraintOperator.EQUAL,
                     "valueC",
                 ),
-            )
+            ),
+            exitConstraintFields = emptySet(),
         )
         commandHandler = CommandHandler(repository, segmentMain, segmentSecondary)
 
@@ -241,14 +243,15 @@ class CommandHandlerTest {
             "segment name 2",
             "segment description 2",
             groupingKeysConstraintsSecondary,
-            setOf(
+            entryConstraintFields = setOf(
                 SegmentConstraint(
                     contractId.toString(),
                     ContractField("fieldC", ContractFieldType.STRING),
                     SegmentConstraintOperator.EQUAL,
                     "valueC",
                 ),
-            )
+            ),
+            exitConstraintFields = emptySet(),
         )
         commandHandler = CommandHandler(repository, segmentMain, segmentSecondary)
 
