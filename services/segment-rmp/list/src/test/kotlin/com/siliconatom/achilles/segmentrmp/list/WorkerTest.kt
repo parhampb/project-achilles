@@ -67,7 +67,8 @@ class WorkerTest {
             assertEquals("segment name", rs.getString("name"))
             assertEquals("segment description", rs.getString("description"))
             assertEquals("[]", rs.getString("grouping_keys"))
-            assertEquals("{}", rs.getString("constraint_fields"))
+            assertEquals("{}", rs.getString("entry_constraint_fields"))
+            assertEquals("{}", rs.getString("exit_constraint_fields"))
 
             assertFalse(rs.next())
         }
@@ -99,7 +100,8 @@ class WorkerTest {
             assertEquals("segment name", rs.getString("name"))
             assertEquals("segment description", rs.getString("description"))
             assertEquals("[]", rs.getString("grouping_keys"))
-            assertEquals("{}", rs.getString("constraint_fields"))
+            assertEquals("{}", rs.getString("entry_constraint_fields"))
+            assertEquals("{}", rs.getString("exit_constraint_fields"))
 
             assertFalse(rs.next())
         }
@@ -134,7 +136,8 @@ class WorkerTest {
                 ListSerializer(ContractField.serializer()),
                 rs.getString("grouping_keys")),
             )
-            assertEquals("{}", rs.getString("constraint_fields"))
+            assertEquals("{}", rs.getString("entry_constraint_fields"))
+            assertEquals("{}", rs.getString("exit_constraint_fields"))
 
             assertFalse(rs.next())
         }
@@ -171,7 +174,8 @@ class WorkerTest {
                 ListSerializer(ContractField.serializer()),
                 rs.getString("grouping_keys")),
             )
-            assertEquals("{}", rs.getString("constraint_fields"))
+            assertEquals("{}", rs.getString("entry_constraint_fields"))
+            assertEquals("{}", rs.getString("exit_constraint_fields"))
 
             assertFalse(rs.next())
         }
@@ -210,14 +214,15 @@ class WorkerTest {
                 ),
                 Json.decodeFromString(ListSerializer(ContractField.serializer()), rs.getString("grouping_keys")),
             )
-            assertEquals("{}", rs.getString("constraint_fields"))
+            assertEquals("{}", rs.getString("entry_constraint_fields"))
+            assertEquals("{}", rs.getString("exit_constraint_fields"))
 
             assertFalse(rs.next())
         }
     }
 
     @Test
-    fun `given segment, when ADD_CONSTRAINT_EVENT provided, then add to field constraints column`() {
+    fun `given segment, when ADD_ENTRY_CONSTRAINT_EVENT provided, then add to field entry constraints column`() {
         givenSegment()
 
         val event = StreamEnclosedEnvelope(
@@ -258,18 +263,19 @@ class WorkerTest {
                 ),
                 Json.decodeFromString(
                     MapSerializer(String.serializer(), SegmentConstraint.serializer()),
-                    rs.getString("constraint_fields")
+                    rs.getString("entry_constraint_fields")
                 ),
             )
+            assertEquals("{}", rs.getString("exit_constraint_fields"))
 
             assertFalse(rs.next())
         }
     }
 
     @Test
-    fun `given segment with constraints, when ADD_CONSTRAINT_EVENT provided, then add to field constraints column`() {
+    fun `given segment with entry constraints, when ADD_ENTRY_CONSTRAINT_EVENT provided, then add to field entry constraints column`() {
         givenSegment(
-            constraintFields = Json.encodeToString(
+            entryConstraintFields = Json.encodeToString(
                 MapSerializer(String.serializer(), SegmentConstraint.serializer()),
                 mapOf(
                     Pair("contractId.fieldA", SegmentConstraint(
@@ -326,7 +332,128 @@ class WorkerTest {
                 ),
                 Json.decodeFromString(
                     MapSerializer(String.serializer(), SegmentConstraint.serializer()),
-                    rs.getString("constraint_fields")
+                    rs.getString("entry_constraint_fields")
+                ),
+            )
+            assertEquals("{}", rs.getString("exit_constraint_fields"))
+
+            assertFalse(rs.next())
+        }
+    }
+
+    @Test
+    fun `given segment, when ADD_EXIT_CONSTRAINT_EVENT provided, then add to field exit constraints column`() {
+        givenSegment()
+
+        val event = StreamEnclosedEnvelope(
+            SEGMENT_STREAM,
+            segmentId.toString(),
+            PersistedEventEnvelope(
+                InMemoryBookmark(position = 1),
+                SegmentEvents.ADD_EXIT_CONSTRAINT_EVENT.name,
+                version = 2u,
+                SegmentAddExitConstraintEvent(
+                    SegmentConstraint(
+                        "contractId",
+                        ContractField(name = "fieldA", ContractFieldType.STRING),
+                        SegmentConstraintOperator.EQUAL,
+                        value = "test"
+                    )
+                ),
+            ),
+        )
+
+        worker.process(event)
+
+        getAllSegmentsFromTable().use { rs ->
+            rs.next()
+
+            assertEquals(segmentId.toString(), rs.getString("segment_id"))
+            assertEquals("segment name", rs.getString("name"))
+            assertEquals("segment description", rs.getString("description"))
+            assertEquals("[]", rs.getString("grouping_keys"))
+            assertEquals("{}", rs.getString("entry_constraint_fields"))
+            assertEquals(
+                mapOf(
+                    Pair("contractId.fieldA", SegmentConstraint(
+                        "contractId",
+                        ContractField(name = "fieldA", ContractFieldType.STRING),
+                        SegmentConstraintOperator.EQUAL,
+                        value = "test"
+                    )),
+                ),
+                Json.decodeFromString(
+                    MapSerializer(String.serializer(), SegmentConstraint.serializer()),
+                    rs.getString("exit_constraint_fields")
+                ),
+            )
+
+            assertFalse(rs.next())
+        }
+    }
+
+    @Test
+    fun `given segment with exit constraints, when ADD_EXIT_CONSTRAINT_EVENT provided, then add to field exit constraints column`() {
+        givenSegment(
+            exitConstraintFields = Json.encodeToString(
+                MapSerializer(String.serializer(), SegmentConstraint.serializer()),
+                mapOf(
+                    Pair("contractId.fieldA", SegmentConstraint(
+                        "contractId",
+                        ContractField(name = "fieldA", ContractFieldType.STRING),
+                        SegmentConstraintOperator.EQUAL,
+                        value = "test"
+                    )),
+                )
+            )
+        )
+
+        val event = StreamEnclosedEnvelope(
+            SEGMENT_STREAM,
+            segmentId.toString(),
+            PersistedEventEnvelope(
+                InMemoryBookmark(position = 1),
+                SegmentEvents.ADD_EXIT_CONSTRAINT_EVENT.name,
+                version = 2u,
+                SegmentAddExitConstraintEvent(
+                    SegmentConstraint(
+                        "contractId2",
+                        ContractField(name = "fieldB", ContractFieldType.STRING),
+                        SegmentConstraintOperator.EQUAL,
+                        value = "test2"
+                    )
+                ),
+            ),
+        )
+
+        worker.process(event)
+
+        getAllSegmentsFromTable().use { rs ->
+            rs.next()
+
+            assertEquals(segmentId.toString(), rs.getString("segment_id"))
+            assertEquals("segment name", rs.getString("name"))
+            assertEquals("segment description", rs.getString("description"))
+            assertEquals("[]", rs.getString("grouping_keys"))
+            assertEquals("{}", rs.getString("entry_constraint_fields"))
+            assertEquals(
+                mapOf(
+                    Pair("contractId.fieldA", SegmentConstraint(
+                        "contractId",
+                        ContractField(name = "fieldA", ContractFieldType.STRING),
+                        SegmentConstraintOperator.EQUAL,
+                        value = "test"
+                    )),
+                    Pair("contractId2.fieldB", SegmentConstraint(
+                        "contractId2",
+                        ContractField(name = "fieldB", ContractFieldType.STRING),
+                        SegmentConstraintOperator.EQUAL,
+                        value = "test2"
+                    )),
+                ),
+                Json.decodeFromString(
+                    MapSerializer(String.serializer(), SegmentConstraint.serializer()),
+                    rs.getString("exit_constraint_fields")
                 ),
             )
 
@@ -336,7 +463,7 @@ class WorkerTest {
 
     private fun getAllSegmentsFromTable(): ResultSet {
         return TestDataSource.executeQuery("""
-            SELECT segment_id, name, description, grouping_keys, constraint_fields
+            SELECT segment_id, name, description, grouping_keys, entry_constraint_fields, exit_constraint_fields
             FROM segments.segments_list_rm
         """.trimIndent())
     }
@@ -345,11 +472,12 @@ class WorkerTest {
         name: String = "segment name",
         description: String = "segment description",
         groupingKeys: String = "[]",
-        constraintFields: String = "{}",
+        entryConstraintFields: String = "{}",
+        exitConstraintFields: String = "{}",
     ) {
         TestDataSource.executeUpdate("""
-            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, constraint_fields)
-            VALUES ('$segmentId', '$name', '$description', '$groupingKeys'::jsonb, '$constraintFields'::jsonb)
+            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, entry_constraint_fields, exit_constraint_fields)
+            VALUES ('$segmentId', '$name', '$description', '$groupingKeys'::jsonb, '$entryConstraintFields'::jsonb, '$exitConstraintFields'::jsonb)
         """.trimIndent())
     }
 

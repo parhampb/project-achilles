@@ -19,8 +19,8 @@ class Worker<T>(
     private val json = Json.Default
 
     private val CREATE_SEGMENT_SQL = """
-        INSERT INTO $tableName (segment_id, name, description, grouping_keys, constraint_fields)
-        VALUES (?, ?, ?, '[]', '{}')
+        INSERT INTO $tableName (segment_id, name, description, grouping_keys, entry_constraint_fields, exit_constraint_fields)
+        VALUES (?, ?, ?, '[]'::jsonb, '{}'::jsonb, '{}'::jsonb)
     """.trimIndent()
 
     private val SET_SEGMENT_GROUPING_KEYS_SQL = """
@@ -29,9 +29,15 @@ class Worker<T>(
         WHERE segment_id = ?
     """.trimIndent()
 
-    private val ADD_SEGMENT_FIELD_CONSTRAINTS_SQL = """
+    private val ADD_SEGMENT_ENTRY_FIELD_CONSTRAINTS_SQL = """
         UPDATE $tableName
-        SET constraint_fields = constraint_fields || ?
+        SET entry_constraint_fields = entry_constraint_fields || ?
+        WHERE segment_id = ?
+    """.trimIndent()
+
+    private val ADD_SEGMENT_EXIT_FIELD_CONSTRAINTS_SQL = """
+        UPDATE $tableName
+        SET exit_constraint_fields = exit_constraint_fields || ?
         WHERE segment_id = ?
     """.trimIndent()
 
@@ -42,7 +48,8 @@ class Worker<T>(
         when (SegmentEvents.valueOf(event.bookmarkedEventEnvelope.getType())) {
             SegmentEvents.CREATE_SEGMENT_EVENT -> createSegment(segmentId, event.bookmarkedEventEnvelope.getPayload())
             SegmentEvents.GROUPING_KEY_ADDED_EVENT -> addGroupingKeys(segmentId, event.bookmarkedEventEnvelope.getPayload())
-            SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT -> addFieldConstraint(segmentId, event.bookmarkedEventEnvelope.getPayload())
+            SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT -> addFieldEntryConstraint(segmentId, event.bookmarkedEventEnvelope.getPayload())
+            SegmentEvents.ADD_EXIT_CONSTRAINT_EVENT -> addFieldExitConstraint(segmentId, event.bookmarkedEventEnvelope.getPayload())
         }
     }
 
@@ -76,9 +83,30 @@ class Worker<T>(
         }
     }
 
-    private fun addFieldConstraint(segmentId: UUID, payload: SegmentAddEntryConstraintEvent) {
+    private fun addFieldEntryConstraint(segmentId: UUID, payload: SegmentAddEntryConstraintEvent) {
         dataSource.connection.use { conn ->
-            conn.prepareStatement(ADD_SEGMENT_FIELD_CONSTRAINTS_SQL).use { stmt ->
+            conn.prepareStatement(ADD_SEGMENT_ENTRY_FIELD_CONSTRAINTS_SQL).use { stmt ->
+                val addedFields = PGobject()
+                addedFields.type = "jsonb"
+                addedFields.value = json.encodeToString(
+                    MapSerializer(String.serializer(), SegmentConstraint.serializer()),
+                    mapOf(Pair(
+                        "${payload.constraint.contractId}.${payload.constraint.contractField.name}",
+                        payload.constraint,
+                    ))
+                )
+
+                stmt.setObject(1, addedFields)
+                stmt.setObject(2, segmentId)
+
+                stmt.executeUpdate()
+            }
+        }
+    }
+
+    private fun addFieldExitConstraint(segmentId: UUID, payload: SegmentAddExitConstraintEvent) {
+        dataSource.connection.use { conn ->
+            conn.prepareStatement(ADD_SEGMENT_EXIT_FIELD_CONSTRAINTS_SQL).use { stmt ->
                 val addedFields = PGobject()
                 addedFields.type = "jsonb"
                 addedFields.value = json.encodeToString(
