@@ -32,7 +32,7 @@ class PostgresRepositoryTest {
         "segment name",
         "segment description",
         groupingKeysConstraints,
-        setOf(
+        entryConstraintFields = setOf(
             SegmentConstraint(
                 contractId,
                 ContractField("fieldA", ContractFieldType.STRING),
@@ -51,7 +51,8 @@ class PostgresRepositoryTest {
                 SegmentConstraintOperator.EQUAL,
                 "3.14",
             )
-        )
+        ),
+        exitConstraintFields = emptySet(),
     )
     private val groupingKeysUser1 = listOf(10L)
     private val groupingKeysUser2 = listOf(20L, "test_user", 30L)
