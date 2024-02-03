@@ -112,6 +112,7 @@ data class Segment(
     val description: String,
     val groupingKeys: List<SegmentGroupingKey>,
     val entryConstraintFields: Set<SegmentConstraint>,
+    val exitConstraintFields: Set<SegmentConstraint> = emptySet(),
 ) {
 
     private val constraintFullyQualifiedNames = entryConstraintFields.map {
