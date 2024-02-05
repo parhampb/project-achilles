@@ -18,9 +18,16 @@ enum class SegmentConstraintOperator {
     SUM_GREATER_THAN_OR_EQUAL,
 }
 
+internal enum class PassConstraintResultStateDelta {
+    UNCHANGED,
+    ENTERED,
+    EXITED,
+}
+
 internal data class PassConstraintResult(
     val fieldPassed: Boolean,
     val stateUpdate: Any?,
+    val stateDelta: PassConstraintResultStateDelta,
 )
 
 @Serializable
@@ -33,7 +40,7 @@ data class SegmentConstraint(
 
     // TODO probably should move this to the segment class instead?
     internal fun doesFieldPassConstraint(eventValue: Any?, currentValue: Any?): PassConstraintResult {
-        if (eventValue == null) return PassConstraintResult(fieldPassed = false, stateUpdate = null)
+        if (eventValue == null) return PassConstraintResult(fieldPassed = false, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
 
         return when (contractField.type) {
             ContractFieldType.STRING -> doesFieldPassConstraintString(eventValue)
@@ -47,8 +54,8 @@ data class SegmentConstraint(
         val stringFieldValue = fieldValue as String
 
         return when (operator) {
-            SegmentConstraintOperator.EQUAL -> PassConstraintResult(stringFieldValue == value, stateUpdate = null)
-            SegmentConstraintOperator.NOT_EQUAL -> PassConstraintResult(stringFieldValue != value, stateUpdate = null)
+            SegmentConstraintOperator.EQUAL -> PassConstraintResult(stringFieldValue == value, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
+            SegmentConstraintOperator.NOT_EQUAL -> PassConstraintResult(stringFieldValue != value, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
             else -> throw IllegalArgumentException()
         }
     }
@@ -59,15 +66,15 @@ data class SegmentConstraint(
         val constraintValue = value.toLong()
 
         return when (operator) {
-            SegmentConstraintOperator.EQUAL -> PassConstraintResult(intFieldValue == constraintValue, stateUpdate = null)
-            SegmentConstraintOperator.NOT_EQUAL -> PassConstraintResult(intFieldValue != constraintValue, stateUpdate = null)
-            SegmentConstraintOperator.GREATER_THAN -> PassConstraintResult(intFieldValue > constraintValue, stateUpdate = null)
-            SegmentConstraintOperator.LESS_THAN -> PassConstraintResult(intFieldValue < constraintValue, stateUpdate = null)
-            SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> PassConstraintResult(intFieldValue >= constraintValue, stateUpdate = null)
-            SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> PassConstraintResult(intFieldValue <= constraintValue, stateUpdate = null)
+            SegmentConstraintOperator.EQUAL -> PassConstraintResult(intFieldValue == constraintValue, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
+            SegmentConstraintOperator.NOT_EQUAL -> PassConstraintResult(intFieldValue != constraintValue, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
+            SegmentConstraintOperator.GREATER_THAN -> PassConstraintResult(intFieldValue > constraintValue, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
+            SegmentConstraintOperator.LESS_THAN -> PassConstraintResult(intFieldValue < constraintValue, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
+            SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> PassConstraintResult(intFieldValue >= constraintValue, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
+            SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> PassConstraintResult(intFieldValue <= constraintValue, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
 
-            SegmentConstraintOperator.SUM_GREATER_THAN -> PassConstraintResult(intFieldValue + currentIntValue > constraintValue, stateUpdate = intFieldValue + currentIntValue)
-            SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL -> PassConstraintResult(intFieldValue + currentIntValue >= constraintValue, stateUpdate = intFieldValue + currentIntValue)
+            SegmentConstraintOperator.SUM_GREATER_THAN -> PassConstraintResult(intFieldValue + currentIntValue > constraintValue, stateUpdate = intFieldValue + currentIntValue, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
+            SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL -> PassConstraintResult(intFieldValue + currentIntValue >= constraintValue, stateUpdate = intFieldValue + currentIntValue, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
         }
     }
 
@@ -77,15 +84,15 @@ data class SegmentConstraint(
         val constraintValue = value.toDouble()
 
         return when (operator) {
-            SegmentConstraintOperator.EQUAL -> PassConstraintResult((floatingFieldValue - constraintValue).absoluteValue < 0.00001, stateUpdate = null)
-            SegmentConstraintOperator.NOT_EQUAL -> PassConstraintResult((floatingFieldValue - constraintValue).absoluteValue > 0.00001, stateUpdate = null)
-            SegmentConstraintOperator.GREATER_THAN -> PassConstraintResult( floatingFieldValue > constraintValue, stateUpdate = null)
-            SegmentConstraintOperator.LESS_THAN -> PassConstraintResult( floatingFieldValue < constraintValue, stateUpdate = null)
-            SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> PassConstraintResult( floatingFieldValue >= constraintValue, stateUpdate = null)
-            SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> PassConstraintResult( floatingFieldValue <= constraintValue, stateUpdate = null)
+            SegmentConstraintOperator.EQUAL -> PassConstraintResult((floatingFieldValue - constraintValue).absoluteValue < 0.00001, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
+            SegmentConstraintOperator.NOT_EQUAL -> PassConstraintResult((floatingFieldValue - constraintValue).absoluteValue > 0.00001, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
+            SegmentConstraintOperator.GREATER_THAN -> PassConstraintResult( floatingFieldValue > constraintValue, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
+            SegmentConstraintOperator.LESS_THAN -> PassConstraintResult( floatingFieldValue < constraintValue, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
+            SegmentConstraintOperator.GREATER_THAN_OR_EQUAL -> PassConstraintResult( floatingFieldValue >= constraintValue, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
+            SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> PassConstraintResult( floatingFieldValue <= constraintValue, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
 
-            SegmentConstraintOperator.SUM_GREATER_THAN -> PassConstraintResult( floatingFieldValue + currentFloatingValue > constraintValue, stateUpdate = floatingFieldValue + currentFloatingValue)
-            SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL -> PassConstraintResult( floatingFieldValue + currentFloatingValue >= constraintValue, stateUpdate = floatingFieldValue + currentFloatingValue)
+            SegmentConstraintOperator.SUM_GREATER_THAN -> PassConstraintResult( floatingFieldValue + currentFloatingValue > constraintValue, stateUpdate = floatingFieldValue + currentFloatingValue, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
+            SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL -> PassConstraintResult( floatingFieldValue + currentFloatingValue >= constraintValue, stateUpdate = floatingFieldValue + currentFloatingValue, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
         }
     }
 
@@ -93,8 +100,8 @@ data class SegmentConstraint(
         val booleanFieldValue = fieldValue as Boolean
 
         return when (operator) {
-            SegmentConstraintOperator.EQUAL -> PassConstraintResult(booleanFieldValue == value.toBoolean(), stateUpdate = null)
-            SegmentConstraintOperator.NOT_EQUAL -> PassConstraintResult(booleanFieldValue != value.toBoolean(), stateUpdate = null)
+            SegmentConstraintOperator.EQUAL -> PassConstraintResult(booleanFieldValue == value.toBoolean(), stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
+            SegmentConstraintOperator.NOT_EQUAL -> PassConstraintResult(booleanFieldValue != value.toBoolean(), stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
             else -> throw IllegalArgumentException()
         }
     }
