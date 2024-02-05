@@ -285,6 +285,7 @@ class SegmentTest {
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
             assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.ENTERED)), constraintValuesResult.stateDeltaFields)
         }
 
         @ParameterizedTest
@@ -300,6 +301,7 @@ class SegmentTest {
 
             assertEquals(emptyMap(), mappedFields)
             assertEquals(mapOf(Pair("fieldA", 5L + valueA)), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.UNCHANGED)), constraintValuesResult.stateDeltaFields)
         }
 
         @ParameterizedTest
@@ -315,6 +317,7 @@ class SegmentTest {
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
             assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.ENTERED)), constraintValuesResult.stateDeltaFields)
         }
 
         @ParameterizedTest
@@ -330,6 +333,7 @@ class SegmentTest {
 
             assertEquals(emptyMap(), mappedFields)
             assertEquals(mapOf(Pair("fieldA", 5L + valueA)), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.UNCHANGED)), constraintValuesResult.stateDeltaFields)
         }
     }
 
@@ -504,6 +508,7 @@ class SegmentTest {
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
             assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.ENTERED)), constraintValuesResult.stateDeltaFields)
         }
 
         @ParameterizedTest
@@ -519,6 +524,7 @@ class SegmentTest {
 
             assertEquals(emptyMap(), mappedFields)
             assertEquals(mapOf(Pair("fieldA", 6.0 + valueA)), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.UNCHANGED)), constraintValuesResult.stateDeltaFields)
         }
 
         @ParameterizedTest
@@ -534,6 +540,7 @@ class SegmentTest {
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
             assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.ENTERED)), constraintValuesResult.stateDeltaFields)
         }
 
         @ParameterizedTest
@@ -549,6 +556,7 @@ class SegmentTest {
 
             assertEquals(emptyMap(), mappedFields)
             assertEquals(mapOf(Pair("fieldA", 6.0 + valueA)), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.UNCHANGED)), constraintValuesResult.stateDeltaFields)
         }
     }
 
