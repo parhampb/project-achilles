@@ -85,7 +85,7 @@ data class SegmentConstraint(
                 )
             }
             SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL -> {
-                val previouslyPassed = currentIntValue > constraintValue
+                val previouslyPassed = currentIntValue >= constraintValue
                 val currentlyPassed = intFieldValue + currentIntValue >= constraintValue
                 PassConstraintResult(
                     fieldPassed = currentlyPassed,
@@ -123,7 +123,7 @@ data class SegmentConstraint(
                 )
             }
             SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL -> {
-                val previouslyPassed = currentFloatingValue > constraintValue
+                val previouslyPassed = currentFloatingValue >= constraintValue
                 val currentlyPassed = floatingFieldValue + currentFloatingValue >= constraintValue
                 PassConstraintResult(
                     fieldPassed = floatingFieldValue + currentFloatingValue >= constraintValue,
