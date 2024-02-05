@@ -18,13 +18,6 @@ class PostgresRepository(
 
     private val utc = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC")))
 
-    private val LOAD_SQL = """
-        SELECT payload
-        FROM $tableName
-        WHERE segment_id = ? AND grouping_keys = ?
-        LIMIT 1
-    """.trimIndent()
-
     private val PROGRESS_SQL = """
         INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload, state)
         VALUES (?, ?, '{}'::jsonb, ?, ?)
