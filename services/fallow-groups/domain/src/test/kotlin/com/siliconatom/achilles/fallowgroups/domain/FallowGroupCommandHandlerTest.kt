@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.*
 import kotlin.test.assertEquals
 
@@ -21,7 +22,7 @@ class FallowGroupCommandHandlerTest {
     private val fallowGroupId = UUID.randomUUID()
     private val idGeneratorService = FakeIdGeneratorService(fallowGroupId)
 
-    private val now = Instant.now()
+    private val now = Instant.now().truncatedTo(ChronoUnit.MICROS)
     private val timeService = FakeTimeService(now)
 
     @BeforeEach

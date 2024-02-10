@@ -9,6 +9,7 @@ import org.junit.jupiter.api.assertThrows
 import java.security.MessageDigest
 import java.time.Instant
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.*
 import kotlin.concurrent.thread
 import kotlin.test.assertEquals
@@ -20,7 +21,7 @@ class PostgresDataIngestRepositoryTest {
     private lateinit var repository: PostgresDataIngestRepository
 
     private val contractId = UUID.randomUUID()
-    private val now = Instant.now()
+    private val now = Instant.now().truncatedTo(ChronoUnit.MICROS)
     private val timeService = FakeTimeService(now)
     private val utc = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC")))
     private val tableName = "${TestDataSource.DATA_INGEST_SCHEMA}.data_ingest_events"
@@ -57,6 +58,10 @@ class PostgresDataIngestRepositoryTest {
 
         TestDataSource.executeQuery(GET_ALL_ROWS_SQL).use { rs ->
             rs.next()
+
+            println(now)
+            println(rs.getTimestamp("inserted_at").toInstant())
+            println(rs.getTimestamp("inserted_at", utc).toInstant())
 
             assertEquals(1, rs.getShort("event_position"))
             assertEquals(now, rs.getTimestamp("inserted_at", utc).toInstant())

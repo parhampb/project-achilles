@@ -1,0 +1,49 @@
+name: Source Code PR checks
+on:
+  pull_request:
+
+jobs:
+  build-and-run-tests:
+    name: Build and run tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15.0-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+          TZ: GMT
+          PGTZ: GMT
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    env:
+      DB_PROVIDED: true
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_INSTANCE: app
+      DB_USER: app
+      DB_PASSWORD: app
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v3
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 19
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.1
+
+      - name: Build code
+        run: ./gradlew build -i
+        working-directory: services

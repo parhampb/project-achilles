@@ -5,6 +5,7 @@ import io.ktor.client.engine.mock.*
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.*
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -21,7 +22,7 @@ class WorkerTest {
     private val fallowGroupId = UUID.randomUUID()
     private val emptyBookmark = PostgresSegmentProcessorBookmark(enteredAt = Instant.EPOCH, enteredAtTxId = 0L)
 
-    private val now = Instant.now()
+    private val now = Instant.now().truncatedTo(ChronoUnit.MICROS)
 
     private fun setup(engine: MockEngine): Worker {
         val dataSource = TestDataSource.prepare()

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.Instant
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.*
 import javax.sql.DataSource
 import kotlin.test.assertEquals
@@ -59,7 +60,7 @@ class PostgresRepositoryTest {
 
     private lateinit var dataSource: DataSource
 
-    private val now = Instant.now()
+    private val now = Instant.now().truncatedTo(ChronoUnit.MICROS)
     private val timeService = FakeTimeService(now)
     private val utc = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC")))
 

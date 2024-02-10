@@ -6,11 +6,13 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.Instant
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.*
 
 class PostgresBookmarkRepositoryTest {
 
     private val utc = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC")))
+    private val now = Instant.now().truncatedTo(ChronoUnit.MICROS)
 
     private lateinit var repository: PostgresBookmarkRepository
 
@@ -30,7 +32,7 @@ class PostgresBookmarkRepositoryTest {
 
     @Test
     fun `given no bookmark, when saving bookmark, then save bookmark`() {
-        val enteredAt = Instant.now()
+        val enteredAt = now
         val enteredAtTxId = 15L
         val bookmark = PostgresSegmentProcessorBookmark(enteredAt, enteredAtTxId)
         repository.save(processName, bookmark)
@@ -49,7 +51,7 @@ class PostgresBookmarkRepositoryTest {
 
     @Test
     fun `given bookmark, when loading bookmark, then return correct bookmark value`() {
-        val enteredAt = Instant.now()
+        val enteredAt = now
         val enteredAtTxId = 15L
 
         TestDataSource.executeUpdate("""
@@ -63,7 +65,7 @@ class PostgresBookmarkRepositoryTest {
 
     @Test
     fun `given bookmark, when saving bookmark, then update bookmark to new value`() {
-        val enteredAt = Instant.now()
+        val enteredAt = now
         val enteredAtTxId = 15L
 
         val initialEnteredAt = enteredAt.minusSeconds(500)

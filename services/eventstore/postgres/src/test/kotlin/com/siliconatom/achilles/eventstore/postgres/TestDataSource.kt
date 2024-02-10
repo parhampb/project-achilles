@@ -80,7 +80,7 @@ object TestDataSource {
     }
 
     private fun getDataSource(): DataSource {
-        return if (System.getenv("DB_PROVIDED").toBooleanStrictOrNull() != null)
+        return if (System.getenv("DB_PROVIDED")?.toBooleanStrictOrNull() != null)
             getDatabaseDataSource()
         else getTestContainerDataSource()
     }
