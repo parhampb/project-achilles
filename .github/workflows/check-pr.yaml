@@ -20,13 +20,6 @@ jobs:
           --health-retries 5
         ports:
           - 5432:5432
-    env:
-      DB_PROVIDED: true
-      DB_HOST: localhost
-      DB_PORT: 5432
-      DB_INSTANCE: app
-      DB_USER: app
-      DB_PASSWORD: app
     steps:
       - name: Check out code
         uses: actions/checkout@v3
@@ -44,5 +37,12 @@ jobs:
           cache-read-only: false
 
       - name: Build code
-        run: ./gradlew build -i
+        run: ./gradlew build
         working-directory: services
+        env:
+          DB_PROVIDED: true
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_INSTANCE: app
+          DB_USER: app
+          DB_PASSWORD: app
