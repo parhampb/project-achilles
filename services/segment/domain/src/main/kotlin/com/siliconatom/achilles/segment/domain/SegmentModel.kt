@@ -16,6 +16,8 @@ enum class SegmentConstraintOperator {
 
     SUM_GREATER_THAN,
     SUM_GREATER_THAN_OR_EQUAL,
+    SUM_LESS_THAN,
+    SUM_LESS_THAN_OR_EQUAL,
 }
 
 enum class PassConstraintResultStateDelta {
@@ -44,8 +46,8 @@ data class SegmentConstraint(
 
         return when (contractField.type) {
             ContractFieldType.STRING -> doesFieldPassConstraintString(eventValue)
-            ContractFieldType.INTEGER -> doesFieldPassConstraintInteger(eventValue, currentValue ?: 0L)
-            ContractFieldType.DECIMAL -> doesFieldPassConstraintDecimal(eventValue, currentValue ?: 0.0)
+            ContractFieldType.INTEGER -> doesFieldPassConstraintInteger(eventValue, currentValue)
+            ContractFieldType.DECIMAL -> doesFieldPassConstraintDecimal(eventValue, currentValue)
             ContractFieldType.BOOLEAN -> doesFieldPassConstraintBoolean(eventValue)
         }
     }
@@ -60,9 +62,9 @@ data class SegmentConstraint(
         }
     }
 
-    private fun doesFieldPassConstraintInteger(fieldValue: Any, currentValue: Any): PassConstraintResult {
+    private fun doesFieldPassConstraintInteger(fieldValue: Any, currentValue: Any?): PassConstraintResult {
         val intFieldValue = fieldValue as Long
-        val currentIntValue = currentValue as Long
+        val currentIntValue = (currentValue as Long?) ?: 0L
         val constraintValue = value.toLong()
 
         return when (operator) {
@@ -74,7 +76,7 @@ data class SegmentConstraint(
             SegmentConstraintOperator.LESS_THAN_OR_EQUAL -> PassConstraintResult(fieldPassed = intFieldValue <= constraintValue, stateUpdate = null, stateDelta = PassConstraintResultStateDelta.UNCHANGED)
 
             SegmentConstraintOperator.SUM_GREATER_THAN -> {
-                val previouslyPassed = currentIntValue > constraintValue
+                val previouslyPassed = if (currentValue == null) false else currentIntValue > constraintValue
                 val currentlyPassed = intFieldValue + currentIntValue > constraintValue
                 PassConstraintResult(
                     fieldPassed = currentlyPassed,
@@ -85,8 +87,30 @@ data class SegmentConstraint(
                 )
             }
             SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL -> {
-                val previouslyPassed = currentIntValue >= constraintValue
+                val previouslyPassed = if (currentValue == null) false else currentIntValue >= constraintValue
                 val currentlyPassed = intFieldValue + currentIntValue >= constraintValue
+                PassConstraintResult(
+                    fieldPassed = currentlyPassed,
+                    stateUpdate = intFieldValue + currentIntValue,
+                    stateDelta = if (!previouslyPassed && currentlyPassed) PassConstraintResultStateDelta.ENTERED
+                        else if (previouslyPassed && !currentlyPassed) PassConstraintResultStateDelta.EXITED
+                        else PassConstraintResultStateDelta.UNCHANGED,
+                )
+            }
+            SegmentConstraintOperator.SUM_LESS_THAN -> {
+                val previouslyPassed = if (currentValue == null) false else currentIntValue < constraintValue
+                val currentlyPassed = intFieldValue + currentIntValue < constraintValue
+                PassConstraintResult(
+                    fieldPassed = currentlyPassed,
+                    stateUpdate = intFieldValue + currentIntValue,
+                    stateDelta = if (!previouslyPassed && currentlyPassed) PassConstraintResultStateDelta.ENTERED
+                        else if (previouslyPassed && !currentlyPassed) PassConstraintResultStateDelta.EXITED
+                        else PassConstraintResultStateDelta.UNCHANGED,
+                )
+            }
+            SegmentConstraintOperator.SUM_LESS_THAN_OR_EQUAL -> {
+                val previouslyPassed = if (currentValue == null) false else currentIntValue < constraintValue
+                val currentlyPassed = intFieldValue + currentIntValue <= constraintValue
                 PassConstraintResult(
                     fieldPassed = currentlyPassed,
                     stateUpdate = intFieldValue + currentIntValue,
@@ -98,9 +122,9 @@ data class SegmentConstraint(
         }
     }
 
-    private fun doesFieldPassConstraintDecimal(fieldValue: Any, currentValue: Any): PassConstraintResult {
+    private fun doesFieldPassConstraintDecimal(fieldValue: Any, currentValue: Any?): PassConstraintResult {
         val floatingFieldValue = fieldValue as Double
-        val currentFloatingValue = currentValue as Double
+        val currentFloatingValue = (currentValue as Double?) ?: 0.0
         val constraintValue = value.toDouble()
 
         return when (operator) {
@@ -123,10 +147,32 @@ data class SegmentConstraint(
                 )
             }
             SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL -> {
-                val previouslyPassed = currentFloatingValue >= constraintValue
+                val previouslyPassed = if (currentValue == null) false else currentFloatingValue >= constraintValue
                 val currentlyPassed = floatingFieldValue + currentFloatingValue >= constraintValue
                 PassConstraintResult(
-                    fieldPassed = floatingFieldValue + currentFloatingValue >= constraintValue,
+                    fieldPassed = currentlyPassed,
+                    stateUpdate = floatingFieldValue + currentFloatingValue,
+                    stateDelta = if (!previouslyPassed && currentlyPassed) PassConstraintResultStateDelta.ENTERED
+                        else if (previouslyPassed && !currentlyPassed) PassConstraintResultStateDelta.EXITED
+                        else PassConstraintResultStateDelta.UNCHANGED,
+                )
+            }
+            SegmentConstraintOperator.SUM_LESS_THAN -> {
+                val previouslyPassed = if (currentValue == null) false else currentFloatingValue < constraintValue
+                val currentlyPassed = floatingFieldValue + currentFloatingValue < constraintValue
+                PassConstraintResult(
+                    fieldPassed = currentlyPassed,
+                    stateUpdate = floatingFieldValue + currentFloatingValue,
+                    stateDelta = if (!previouslyPassed && currentlyPassed) PassConstraintResultStateDelta.ENTERED
+                        else if (previouslyPassed && !currentlyPassed) PassConstraintResultStateDelta.EXITED
+                        else PassConstraintResultStateDelta.UNCHANGED,
+                )
+            }
+            SegmentConstraintOperator.SUM_LESS_THAN_OR_EQUAL -> {
+                val previouslyPassed = if (currentValue == null) false else currentFloatingValue <= constraintValue
+                val currentlyPassed = floatingFieldValue + currentFloatingValue <= constraintValue
+                PassConstraintResult(
+                    fieldPassed = currentlyPassed,
                     stateUpdate = floatingFieldValue + currentFloatingValue,
                     stateDelta = if (!previouslyPassed && currentlyPassed) PassConstraintResultStateDelta.ENTERED
                         else if (previouslyPassed && !currentlyPassed) PassConstraintResultStateDelta.EXITED
@@ -216,7 +262,7 @@ data class Segment(
 
             segmentStateDeltaFields[constraint.contractField.name] = passConstraintResult.stateDelta
             if (passConstraintResult.fieldPassed) {
-                segmentApprovedFields[constraint.contractField.name] = fieldValue
+                segmentApprovedFields[constraint.contractField.name] = passConstraintResult.stateUpdate ?: fieldValue
             } else if (passConstraintResult.stateUpdate != null) {
                 segmentStateUpdatedFields[constraint.contractField.name] = passConstraintResult.stateUpdate
             }
