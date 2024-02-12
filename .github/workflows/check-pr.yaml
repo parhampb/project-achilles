@@ -13,8 +13,6 @@ jobs:
           POSTGRES_USER: app
           POSTGRES_PASSWORD: app
           POSTGRES_DB: app
-          TZ: GMT
-          PGTZ: GMT
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -43,6 +41,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: 8.1
+          cache-read-only: false
 
       - name: Build code
         run: ./gradlew build -i
