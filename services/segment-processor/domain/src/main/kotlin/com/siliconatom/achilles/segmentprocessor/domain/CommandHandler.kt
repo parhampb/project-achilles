@@ -62,7 +62,7 @@ class CommandHandler(
 
         }
 
-        segmentDataProcessorRepository.save(segmentGroupsToSave)
+        segmentDataProcessorRepository.saveEntry(segmentGroupsToSave)
         segmentDataProcessorRepository.progress(segmentGroupsToProgress, segmentStateProgressedUpdates)
     }
 

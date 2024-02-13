@@ -94,7 +94,7 @@ class PostgresRepository(
         }
     }
 
-    override fun save(fields: Map<SegmentGroup, SegmentEventPayload>) {
+    override fun saveEntry(fields: Map<SegmentGroup, SegmentEventPayload>) {
         if (fields.isEmpty()) return
 
         dataSource.connection.use { conn ->
@@ -125,6 +125,10 @@ class PostgresRepository(
                 conn.commit()
             }
         }
+    }
+
+    override fun saveExit(fields: Map<SegmentGroup, SegmentEventPayload>) {
+        // TODO add logic here
     }
 
     override fun batchLoad(segmentGroups: List<SegmentGroup>): Map<SegmentGroup, SegmentGroupPayloadResult> {

@@ -321,7 +321,7 @@ class PostgresRepositoryTest {
         val anotherSegmentId = UUID.randomUUID()
         val anotherSegment = segment.copy(id = anotherSegmentId) // the other fields are not used so does not really matter
 
-        repository.save(mapOf(
+        repository.saveEntry(mapOf(
             SegmentGroup(segment, groupingKeysUser1) to mapOf(
                 Pair("fieldA", "valueA"),
                 Pair("fieldB", 10L),
@@ -384,7 +384,7 @@ class PostgresRepositoryTest {
                 ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldD": "valueD"}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
-        repository.save(mapOf(
+        repository.saveEntry(mapOf(
             SegmentGroup(segment, groupingKeysUser1) to mapOf(
                 Pair("fieldA", "value_SHOULD_NOT_USE"),
                 Pair("fieldB", 10L),

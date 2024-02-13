@@ -30,7 +30,7 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
         }
     }
 
-    override fun save(fields: Map<SegmentGroup, SegmentEventPayload>) {
+    override fun saveEntry(fields: Map<SegmentGroup, SegmentEventPayload>) {
         fields.entries.forEach {
             val segment = it.key.segment
             val groupingKeys = it.key.groupingKey
@@ -45,6 +45,10 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
             val groupingKeysSet = groupingKeyCompleted.computeIfAbsent(segment.id) { mutableSetOf() }
             groupingKeysSet.add(groupingKeys)
         }
+    }
+
+    override fun saveExit(fields: Map<SegmentGroup, SegmentEventPayload>) {
+        // TODO add logic for this
     }
 
     override fun batchLoad(segmentGroups: List<SegmentGroup>): Map<SegmentGroup, SegmentGroupPayloadResult> {
