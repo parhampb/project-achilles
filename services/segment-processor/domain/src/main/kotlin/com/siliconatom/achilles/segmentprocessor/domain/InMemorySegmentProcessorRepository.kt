@@ -3,78 +3,121 @@ package com.siliconatom.achilles.segmentprocessor.domain
 import java.util.UUID
 
 class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
+    private val currentFields = mutableMapOf<InternalSegmentGroup, SegmentEventPayload>()
+    private val currentStateFields = mutableMapOf<InternalSegmentGroup, SegmentStatePayload>()
 
-    /// Segment collection -> Grouping Keys constraints -> Field Entries event payload + Field Entries event state
-    private val groupingKeyMaps = mutableMapOf<UUID, MutableMap<List<Any>, Pair<MutableMap<String, Any?>, MutableMap<String, Any>>>>()
-    private val groupingKeyCompleted = mutableMapOf<UUID, MutableSet<List<Any>>>()
+    private val segmentGroupsCurrentStatus = mutableMapOf<InternalSegmentGroup, SegmentGroupCurrentStatus>()
 
     override fun progress(newFields: Map<SegmentGroup, SegmentEventPayload>, stateUpdates: Map<SegmentGroup, SegmentStatePayload>) {
         newFields.entries.forEach {
-            val segment = it.key.segment
-            val groupingKeys = it.key.groupingKey
+            val internalSegmentGroup = InternalSegmentGroup.from(it.key)
 
-            val segmentData = groupingKeyMaps.computeIfAbsent(segment.id) { mutableMapOf() }
-            val segmentFieldValues = segmentData.computeIfAbsent(groupingKeys) { Pair(mutableMapOf(), mutableMapOf()) }
+            val groupingCurrentFields = currentFields[internalSegmentGroup] ?: emptyMap()
+            val groupingAllFields = groupingCurrentFields + it.value
+            currentFields[internalSegmentGroup] = groupingAllFields
 
-            segmentFieldValues.first.putAll(it.value)
+            segmentGroupsCurrentStatus.putIfAbsent(internalSegmentGroup, SegmentGroupCurrentStatus.PENDING)
         }
 
         stateUpdates.entries.forEach {
-            val segment = it.key.segment
-            val groupingKeys = it.key.groupingKey
+            val internalSegmentGroup = InternalSegmentGroup.from(it.key)
 
-            val segmentData = groupingKeyMaps.computeIfAbsent(segment.id) { mutableMapOf() }
-            val segmentFieldValues = segmentData.computeIfAbsent(groupingKeys) { Pair(mutableMapOf(), mutableMapOf()) }
+            val groupingCurrentStateFields = currentStateFields[internalSegmentGroup] ?: emptyMap()
+            val groupingAllStateFields = groupingCurrentStateFields + it.value
+            currentStateFields[internalSegmentGroup] = groupingAllStateFields
 
-            segmentFieldValues.second.putAll(it.value)
+            segmentGroupsCurrentStatus.putIfAbsent(internalSegmentGroup, SegmentGroupCurrentStatus.PENDING)
         }
     }
 
     override fun saveEntry(fields: Map<SegmentGroup, SegmentEventPayload>) {
         fields.entries.forEach {
-            val segment = it.key.segment
-            val groupingKeys = it.key.groupingKey
+            val internalSegmentGroup = InternalSegmentGroup.from(it.key)
 
-            val fieldsData = it.value
+            val groupingCurrentFields = currentFields[internalSegmentGroup] ?: emptyMap()
+            val groupingAllFields = groupingCurrentFields + it.value
+            currentFields[internalSegmentGroup] = groupingAllFields
 
-            val segmentData = groupingKeyMaps.computeIfAbsent(segment.id) { mutableMapOf() }
-            val segmentFieldValues = segmentData.computeIfAbsent(groupingKeys) { Pair(mutableMapOf(), mutableMapOf()) }
-
-            segmentFieldValues.first.putAll(fieldsData)
-
-            val groupingKeysSet = groupingKeyCompleted.computeIfAbsent(segment.id) { mutableSetOf() }
-            groupingKeysSet.add(groupingKeys)
+            segmentGroupsCurrentStatus[internalSegmentGroup] = SegmentGroupCurrentStatus.ENTERED
         }
     }
 
     override fun saveExit(fields: Map<SegmentGroup, SegmentEventPayload>) {
-        // TODO add logic for this
+        fields.entries.forEach {
+            val internalSegmentGroup = InternalSegmentGroup.from(it.key)
+
+            val groupingCurrentFields = currentFields[internalSegmentGroup] ?: emptyMap()
+            val groupingAllFields = groupingCurrentFields + it.value
+            currentFields[internalSegmentGroup] = groupingAllFields
+
+            segmentGroupsCurrentStatus[internalSegmentGroup] = SegmentGroupCurrentStatus.EXITED
+        }
     }
 
     override fun batchLoad(segmentGroups: List<SegmentGroup>): Map<SegmentGroup, SegmentGroupPayloadResult> {
         val segmentGroupsResult = mutableMapOf<SegmentGroup, SegmentGroupPayloadResult>()
         segmentGroups.forEach { segmentGroup ->
-            val existingFields = groupingKeyMaps[segmentGroup.segment.id]?.get(segmentGroup.groupingKey)?.first ?: emptyMap()
-            val statePayload = groupingKeyMaps[segmentGroup.segment.id]?.get(segmentGroup.groupingKey)?.second ?: emptyMap()
+            val internalSegmentGroup = InternalSegmentGroup.from(segmentGroup)
+
+            val existingFields = currentFields[internalSegmentGroup] ?: emptyMap()
+            val statePayload = currentStateFields[internalSegmentGroup] ?: emptyMap()
             segmentGroupsResult[segmentGroup] = SegmentGroupPayloadResult(existingFields, statePayload)
         }
         return segmentGroupsResult
     }
 
     internal fun getGroupingKeyMap(segmentId: UUID, groupingKeys: List<Any>): SegmentGroupPayloadResult? {
-        return groupingKeyMaps[segmentId]?.get(groupingKeys)?.let { SegmentGroupPayloadResult(it.first, it.second) }
+        val internalSegmentGroup = InternalSegmentGroup(
+            segmentId,
+            groupingKeys,
+        )
+        val existingPayload = currentFields[internalSegmentGroup] ?: emptyMap()
+        val statePayload = currentStateFields[internalSegmentGroup] ?: emptyMap()
+
+        if (existingPayload.isEmpty() && statePayload.isEmpty()) return null
+
+        return SegmentGroupPayloadResult(existingPayload, statePayload)
     }
 
     internal fun isGroupingKeyCompleted(segmentId: UUID, groupingKeys: List<Any>): Boolean {
-        return groupingKeyMaps[segmentId]?.containsKey(groupingKeys) ?: false
+        val internalSegmentGroup = InternalSegmentGroup(
+            segmentId,
+            groupingKeys,
+        )
+
+        val currentStatus = segmentGroupsCurrentStatus[internalSegmentGroup] ?: SegmentGroupCurrentStatus.PENDING
+
+        return currentStatus == SegmentGroupCurrentStatus.ENTERED
     }
 
     internal fun setGroupingKeyMap(segmentId: UUID, groupingKeys: List<Any>, data: Map<String, Any?>, state: Map<String, Any> = emptyMap()) {
-        val segmentData = groupingKeyMaps.computeIfAbsent(segmentId) { mutableMapOf() }
-        val segmentFieldValues = segmentData.computeIfAbsent(groupingKeys) { Pair(mutableMapOf(), mutableMapOf()) }
+        val internalSegmentGroup = InternalSegmentGroup(
+            segmentId,
+            groupingKeys,
+        )
 
-        segmentFieldValues.first.putAll(data)
-        segmentFieldValues.second.putAll(state)
+        currentFields[internalSegmentGroup] = data
+        currentStateFields[internalSegmentGroup] = state
     }
 
+}
+
+private data class InternalSegmentGroup(
+    val segmentId: UUID,
+    val groupingKey: List<Any>,
+) {
+    companion object {
+        fun from(segmentGroup: SegmentGroup): InternalSegmentGroup {
+            return InternalSegmentGroup(
+                segmentGroup.segment.id,
+                segmentGroup.groupingKey,
+            )
+        }
+    }
+}
+
+private enum class SegmentGroupCurrentStatus {
+    PENDING,
+    ENTERED,
+    EXITED,
 }
