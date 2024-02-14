@@ -32,7 +32,7 @@ class SegmentCommandHandler<T>(
         val configuration = repository.load(command.segmentId.toString())
 
         command.addedConstraints.forEach {
-            configuration.addEntryConstraint(it)
+            configuration.addConstraint(it)
         }
 
         repository.save(configuration)
