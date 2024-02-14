@@ -20,7 +20,7 @@ class WorkerTest {
 
     private val segmentId = UUID.randomUUID()
     private val fallowGroupId = UUID.randomUUID()
-    private val emptyBookmark = PostgresSegmentProcessorBookmark(enteredAt = Instant.EPOCH, enteredAtTxId = 0L)
+    private val emptyBookmark = PostgresSegmentProcessorBookmark(cdcTxId = 0, cdcIndex = 0)
 
     private val now = Instant.now().truncatedTo(ChronoUnit.MICROS)
 
@@ -53,14 +53,14 @@ class WorkerTest {
         val worker = setup(engine)
 
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state)
-            VALUES ('$segmentId', '[10]', '$now', 1, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb),
-                ('$segmentId', '[20,"test_user",30]', '$fiveSeconds', 2, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb)
+            INSERT INTO $tableName (cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload, state)
+            VALUES (1, 1, '$segmentId', '[10]', '$now', '{}'::jsonb, '{}'::jsonb, '{}'::jsonb),
+                (2, 1, '$segmentId', '[20,"test_user",30]', '$fiveSeconds', '{}'::jsonb, '{}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
         val newBookmark = worker.process(fallowGroupId, emptyBookmark)
 
-        assertEquals(PostgresSegmentProcessorBookmark(enteredAt = fiveSeconds, enteredAtTxId = 2L), newBookmark)
+        assertEquals(PostgresSegmentProcessorBookmark(cdcTxId = 2L, cdcIndex = 1), newBookmark)
 
         val expected = listOf(
             Pair("$baseUrl/$fallowGroupId/add", """{"segmentId":"$segmentId","groupingKeys":[10]}"""),
@@ -80,15 +80,15 @@ class WorkerTest {
         val worker = setup(engine)
 
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state)
-            VALUES ('$segmentId', '[10]', '$now', 1, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb),
-                ('$segmentId', '[20,"test_user",30]', '$fiveSeconds', 2, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb)
+            INSERT INTO $tableName (cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload, state)
+            VALUES (1, 1, '$segmentId', '[10]', '$now', '{}'::jsonb, '{}'::jsonb, '{}'::jsonb),
+                (2, 1, '$segmentId', '[20,"test_user",30]', '$fiveSeconds', '{}'::jsonb, '{}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
-        val bookmark = PostgresSegmentProcessorBookmark(enteredAt = now, enteredAtTxId = 1L)
+        val bookmark = PostgresSegmentProcessorBookmark(cdcTxId = 1L, cdcIndex = 1)
         val newBookmark = worker.process(fallowGroupId, bookmark)
 
-        assertEquals(PostgresSegmentProcessorBookmark(enteredAt = fiveSeconds, enteredAtTxId = 2L), newBookmark)
+        assertEquals(PostgresSegmentProcessorBookmark(cdcTxId = 2L, cdcIndex = 1), newBookmark)
 
         val expected = listOf(
             Pair("$baseUrl/$fallowGroupId/add", """{"segmentId":"$segmentId","groupingKeys":[20,"test_user",30]}"""),
@@ -105,8 +105,8 @@ class WorkerTest {
         val worker = setup(engine)
 
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state)
-            VALUES ('$segmentId', '[10]', NULL, NULL, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb)
+            INSERT INTO $tableName (cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload, state)
+            VALUES (NULL, NULL, '$segmentId', '[10]', NULL, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
         val newBookmark = worker.process(fallowGroupId, emptyBookmark)
@@ -121,14 +121,14 @@ class WorkerTest {
         val worker = setup(engine)
 
         TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state)
-            VALUES ('$segmentId', '[10]', '$now', 1, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb),
-                ('$segmentId', '[20,"test_user",30]', NULL, NULL, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb)
+            INSERT INTO $tableName (cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload, state)
+            VALUES (1, 1, '$segmentId', '[10]', '$now', '{}'::jsonb, '{}'::jsonb, '{}'::jsonb),
+                (NULL, NULL, '$segmentId', '[20,"test_user",30]', NULL, '{}'::jsonb, '{}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
         val newBookmark = worker.process(fallowGroupId, emptyBookmark)
 
-        assertEquals(PostgresSegmentProcessorBookmark(enteredAt = now, enteredAtTxId = 1L), newBookmark)
+        assertEquals(PostgresSegmentProcessorBookmark(cdcTxId = 1L, cdcIndex = 1), newBookmark)
 
         val expected = listOf(
             Pair("$baseUrl/$fallowGroupId/add", """{"segmentId":"$segmentId","groupingKeys":[10]}"""),

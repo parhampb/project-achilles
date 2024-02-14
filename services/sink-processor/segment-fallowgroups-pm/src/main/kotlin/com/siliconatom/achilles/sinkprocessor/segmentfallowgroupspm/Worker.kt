@@ -8,8 +8,6 @@ import io.ktor.client.request.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.coroutines.runBlocking
-import java.sql.Timestamp
-import java.time.ZoneId
 import java.util.*
 import javax.sql.DataSource
 
@@ -20,15 +18,12 @@ class Worker(
     private val apiEngine: HttpClientEngine,
     segmentGroupingKeysTableName: String = "segment_processor.grouping_key_segments",
 ) {
-
-    private val utc = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC")))
-
     private val READ_ENTERED_SEGMENT_GROUPING_KEYS_BATCH = """
-        SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id
+        SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at
         FROM $segmentGroupingKeysTableName
-        WHERE entered_at_tx_id IS NOT NULL
-            AND (entered_at > ? OR (entered_at = ? AND entered_at_tx_id > ?))
-        ORDER BY entered_at, entered_at_tx_id
+        WHERE cdc_tx_id IS NOT NULL
+            AND (cdc_tx_id > ? OR (cdc_tx_id = ? AND cdc_index > ?))
+        ORDER BY cdc_tx_id, cdc_index
         LIMIT ?
     """.trimIndent()
 
@@ -45,11 +40,9 @@ class Worker(
         val results = mutableListOf<SegmentGroupingKey>()
         dataSource.connection.use { conn ->
             conn.prepareStatement(READ_ENTERED_SEGMENT_GROUPING_KEYS_BATCH).use { stmt ->
-                val timestamp = Timestamp.from(bookmark.enteredAt)
-
-                stmt.setTimestamp(1, timestamp, utc)
-                stmt.setTimestamp(2, timestamp, utc)
-                stmt.setLong(3, bookmark.enteredAtTxId)
+                stmt.setLong(1, bookmark.cdcTxId)
+                stmt.setLong(2, bookmark.cdcTxId)
+                stmt.setInt(3, bookmark.cdcIndex)
                 stmt.setInt(4, 1000)
 
                 stmt.executeQuery().use { rs ->
@@ -57,10 +50,10 @@ class Worker(
                     while (rs.next()) {
                         val segmentId = UUID.fromString(rs.getString("segment_id"))
                         val groupingKeys = rs.getString("grouping_keys")
-                        val enteredAt = rs.getTimestamp("entered_at", utc).toInstant()
-                        val enteredAtTxId = rs.getLong("entered_at_tx_id")
+                        val cdcTxId = rs.getLong("cdc_tx_id")
+                        val cdcIndex = rs.getInt("cdc_index")
 
-                        val rowBookmark = PostgresSegmentProcessorBookmark(enteredAt, enteredAtTxId)
+                        val rowBookmark = PostgresSegmentProcessorBookmark(cdcTxId, cdcIndex)
 
                         val data = SegmentGroupingKey(segmentId, groupingKeys, rowBookmark)
 
