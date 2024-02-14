@@ -449,6 +449,67 @@ class PostgresRepositoryTest {
     }
 
     @Test
+    fun `given segment data, when event batch saves exit, then new fields are saved in repository and exited at flag is set to true`() {
+        val anotherSegmentId = UUID.randomUUID()
+        val anotherSegment = segment.copy(id = anotherSegmentId) // the other fields are not used so does not really matter
+
+        TestDataSource.executeUpdate("""
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload, state)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb, '{}'::jsonb),
+                ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldD": "valueD"}'::jsonb, '{}'::jsonb)
+        """.trimIndent())
+
+        repository.saveExit(mapOf(
+            SegmentGroup(segment, groupingKeysUser1) to mapOf(
+                Pair("fieldA", "value_SHOULD_NOT_USE"),
+                Pair("fieldB", 10L),
+                Pair("fieldC", 3.14),
+            ),
+            SegmentGroup(anotherSegment, groupingKeysUser2) to mapOf(
+                Pair("fieldD", "value_SHOULD_NOT_USE"),
+                Pair("fieldE", 20L),
+                Pair("fieldF", 6.14),
+            ),
+        ))
+
+        TestDataSource.executeQuery("""
+            SELECT segment_id, grouping_keys, exited_at, metadata, payload
+            FROM $tableName
+            ORDER BY grouping_keys
+        """.trimIndent()).use { rs ->
+            rs.next()
+
+            assertEquals(segment.id.toString(), rs.getString("segment_id"))
+            assertEquals("[10]", rs.getString("grouping_keys"))
+            assertEquals(now, rs.getTimestamp("exited_at", utc).toInstant())
+            assertEquals(
+                mapOf<String, Any>(
+                    Pair("fieldA", "valueA"),
+                    Pair("fieldB", 10L),
+                    Pair("fieldC", 3.14),
+                ),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
+
+            rs.next()
+
+            assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
+            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
+            assertEquals(now, rs.getTimestamp("exited_at", utc).toInstant())
+            assertEquals(
+                mapOf<String, Any>(
+                    Pair("fieldD", "valueD"),
+                    Pair("fieldE", 20L),
+                    Pair("fieldF", 6.14),
+                ),
+                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
+            )
+
+            assertFalse(rs.next())
+        }
+    }
+
+    @Test
     fun `given no segment data, when progressing with state data, then save both progressed field and state field`() {
         val newFields = mapOf(
             SegmentGroup(segment, groupingKeysUser1) to mapOf(Pair("fieldA", "valueA")),
