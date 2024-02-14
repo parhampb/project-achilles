@@ -23,5 +23,5 @@ data class SetSegmentGroupingKeysRequest(
 data class UpdateSegmentConstraintsRequest(
     val addedConstraints: List<SegmentConstraint>,
 ) {
-    fun toCommand(segmentId: UUID) = AddSegmentEntryConstraintsCommand(segmentId, addedConstraints)
+    fun toCommand(segmentId: UUID) = AddSegmentConstraintsCommand(segmentId, addedConstraints)
 }

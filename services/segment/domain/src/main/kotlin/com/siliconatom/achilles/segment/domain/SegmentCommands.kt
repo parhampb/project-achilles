@@ -34,7 +34,7 @@ data class SetSegmentGroupingKeysCommand(
     }
 }
 
-data class AddSegmentEntryConstraintsCommand(
+data class AddSegmentConstraintsCommand(
     val segmentId: UUID,
     val addedConstraints: List<SegmentConstraint>,
 ): MetadataCommand {

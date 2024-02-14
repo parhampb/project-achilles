@@ -87,7 +87,7 @@ class SegmentCommandHandlerTest {
 
     @Test
     fun `given no events, when update segment constraints command supplied, then throw IllegalArgumentException`() {
-        val command = AddSegmentEntryConstraintsCommand(segmentId, addedConstraints = listOf(constraint))
+        val command = AddSegmentConstraintsCommand(segmentId, addedConstraints = listOf(constraint))
 
         val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
     }
@@ -100,7 +100,7 @@ class SegmentCommandHandlerTest {
             )
         )
 
-        val command = AddSegmentEntryConstraintsCommand(segmentId, addedConstraints = listOf(constraint))
+        val command = AddSegmentConstraintsCommand(segmentId, addedConstraints = listOf(constraint))
 
         val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
     }
@@ -114,7 +114,7 @@ class SegmentCommandHandlerTest {
             )
         )
 
-        val command = AddSegmentEntryConstraintsCommand(segmentId, addedConstraints = listOf(constraint))
+        val command = AddSegmentConstraintsCommand(segmentId, addedConstraints = listOf(constraint))
 
         commandHandler.handle(command)
 
@@ -138,7 +138,7 @@ class SegmentCommandHandlerTest {
 
         val secondConstraint = SegmentConstraint("contractId", ContractField("fieldB", ContractFieldType.STRING), SegmentConstraintOperator.EQUAL, "something else")
 
-        val command = AddSegmentEntryConstraintsCommand(segmentId, addedConstraints = listOf(
+        val command = AddSegmentConstraintsCommand(segmentId, addedConstraints = listOf(
             constraint,
             secondConstraint
         ))
@@ -165,7 +165,7 @@ class SegmentCommandHandlerTest {
             )
         )
 
-        val command = AddSegmentEntryConstraintsCommand(segmentId, addedConstraints = listOf(constraint))
+        val command = AddSegmentConstraintsCommand(segmentId, addedConstraints = listOf(constraint))
 
         val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
     }

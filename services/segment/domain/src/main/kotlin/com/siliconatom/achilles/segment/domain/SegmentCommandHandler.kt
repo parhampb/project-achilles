@@ -28,7 +28,7 @@ class SegmentCommandHandler<T>(
         repository.save(configuration)
     }
 
-    fun handle(command: AddSegmentEntryConstraintsCommand) {
+    fun handle(command: AddSegmentConstraintsCommand) {
         val configuration = repository.load(command.segmentId.toString())
 
         command.addedConstraints.forEach {
