@@ -81,7 +81,6 @@ class SegmentPostgresReadModelTest {
                     value = "500",
                 ),
             ),
-            exitConstraintFields = emptySet(),
         )
 
         assertEquals(expected, actual)
@@ -143,7 +142,6 @@ class SegmentPostgresReadModelTest {
                         value = "test1",
                     ),
                 ),
-                exitConstraintFields = emptySet(),
             ),
             Segment(
                 segmentId2,
@@ -160,7 +158,6 @@ class SegmentPostgresReadModelTest {
                         value = "test1",
                     ),
                 ),
-                exitConstraintFields = emptySet(),
             ),
         )
 

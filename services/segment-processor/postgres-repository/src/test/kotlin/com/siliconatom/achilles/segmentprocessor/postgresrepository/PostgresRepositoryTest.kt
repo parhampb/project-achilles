@@ -53,7 +53,6 @@ class PostgresRepositoryTest {
                 "3.14",
             )
         ),
-        exitConstraintFields = emptySet(),
     )
     private val groupingKeysUser1 = listOf(10L)
     private val groupingKeysUser2 = listOf(20L, "test_user", 30L)
@@ -173,7 +172,7 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(Pair("fieldA", "valueA")),
@@ -187,7 +186,7 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(Pair("fieldT", "valueT")),
@@ -228,7 +227,7 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -245,7 +244,7 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -295,7 +294,7 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -312,7 +311,7 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -533,7 +532,7 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(Pair("fieldA", "valueA")),
@@ -551,7 +550,7 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(Pair("fieldT", "valueT")),
@@ -606,7 +605,7 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -627,7 +626,7 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -685,7 +684,7 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -709,7 +708,7 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -756,7 +755,7 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -778,7 +777,7 @@ class PostgresRepositoryTest {
             assertNull(rs.getString("entered_at"))
             assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
-            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(

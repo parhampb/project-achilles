@@ -27,7 +27,6 @@ class SegmentTest {
             "segment description",
             listOf(SegmentGroupingKey(ContractField("fieldA", ContractFieldType.STRING))),
             constraintFields = emptySet(),
-            exitConstraintFields = emptySet(),
         )
     }
 

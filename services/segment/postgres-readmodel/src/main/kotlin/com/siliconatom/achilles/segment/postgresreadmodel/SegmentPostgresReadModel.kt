@@ -56,7 +56,6 @@ class SegmentPostgresReadModel(
                         rs.getString("description"),
                         groupingKeys,
                         constraintFields,
-                        exitConstraintFields = emptySet(),
                     )
                 }
             }
@@ -88,7 +87,6 @@ class SegmentPostgresReadModel(
                                 rs.getString("description"),
                                 groupingKeys,
                                 constraintFields,
-                                exitConstraintFields = emptySet()
                             )
                         )
                     }

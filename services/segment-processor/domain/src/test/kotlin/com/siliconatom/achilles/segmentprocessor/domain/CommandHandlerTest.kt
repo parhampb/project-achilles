@@ -45,7 +45,6 @@ class CommandHandlerTest {
                     "valueB",
                 ),
             ),
-            exitConstraintFields = emptySet(),
         )
 
         repository = InMemorySegmentProcessorRepository()
@@ -206,7 +205,6 @@ class CommandHandlerTest {
                     "valueC",
                 ),
             ),
-            exitConstraintFields = emptySet(),
         )
         commandHandler = CommandHandler(repository, segmentMain, segmentSecondary)
 
@@ -252,7 +250,6 @@ class CommandHandlerTest {
                     "valueC",
                 ),
             ),
-            exitConstraintFields = emptySet(),
         )
         commandHandler = CommandHandler(repository, segmentMain, segmentSecondary)
 
