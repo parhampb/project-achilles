@@ -274,7 +274,7 @@ class SegmentTest {
 
         @ParameterizedTest
         @ValueSource(longs = [6, 7, 8, 9])
-        fun `given segment contains constraint int field with sum greater than operator, when field + current state is greater than value, then return field in map and empty progressed state field`(valueA: Long) {
+        fun `given segment contains constraint int field with sum greater than operator, when field + current state is greater than value, then return field in map and progressed state field`(valueA: Long) {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_GREATER_THAN, "10")
             addSegmentConstraint(constraint)
 
@@ -284,7 +284,7 @@ class SegmentTest {
             val progressedStateFields = constraintValuesResult.stateProgressedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA + 5L)), mappedFields)
-            assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", valueA + 5L)), progressedStateFields)
             assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.ENTERED)), constraintValuesResult.stateDeltaFields)
         }
 
@@ -306,7 +306,7 @@ class SegmentTest {
 
         @ParameterizedTest
         @ValueSource(longs = [5, 6, 7, 8, 9])
-        fun `given segment contains constraint int field with sum greater than or equal operator, when field + current state is greater than or equal to value, then return field in map and empty progressed state field`(valueA: Long) {
+        fun `given segment contains constraint int field with sum greater than or equal operator, when field + current state is greater than or equal to value, then return field in map and progressed state field`(valueA: Long) {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL, "10")
             addSegmentConstraint(constraint)
 
@@ -316,7 +316,7 @@ class SegmentTest {
             val progressedStateFields = constraintValuesResult.stateProgressedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA + 5L)), mappedFields)
-            assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", valueA + 5L)), progressedStateFields)
             assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.ENTERED)), constraintValuesResult.stateDeltaFields)
         }
 
@@ -354,7 +354,7 @@ class SegmentTest {
 
         @ParameterizedTest
         @ValueSource(longs = [-10, 0, 4])
-        fun `given segment contains constraint int field with sum less than operator, when field + current state is less than value, then return result in map and empty progressed state field`(valueA: Long) {
+        fun `given segment contains constraint int field with sum less than operator, when field + current state is less than value, then return result in map and progressed state field`(valueA: Long) {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_LESS_THAN, "10")
             addSegmentConstraint(constraint)
 
@@ -364,13 +364,13 @@ class SegmentTest {
             val progressedStateFields = constraintValuesResult.stateProgressedFields
 
             assertEquals(mapOf(Pair("fieldA", 5L + valueA)), mappedFields)
-            assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", 5L + valueA)), progressedStateFields)
             assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.UNCHANGED)), constraintValuesResult.stateDeltaFields)
         }
 
         @ParameterizedTest
         @ValueSource(longs = [-10, 0, 4])
-        fun `given segment contains constraint int field with sum less than operator, when field with no state current state is less than value, then return result in map and empty progressed state field and ENTERED status`(valueA: Long) {
+        fun `given segment contains constraint int field with sum less than operator, when field with no state current state is less than value, then return result in map and progressed state field and ENTERED status`(valueA: Long) {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_LESS_THAN, "10")
             addSegmentConstraint(constraint)
 
@@ -380,7 +380,7 @@ class SegmentTest {
             val progressedStateFields = constraintValuesResult.stateProgressedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
-            assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", valueA)), progressedStateFields)
             assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.ENTERED)), constraintValuesResult.stateDeltaFields)
         }
 
@@ -402,7 +402,7 @@ class SegmentTest {
 
         @ParameterizedTest
         @ValueSource(longs = [-10, 0, 5])
-        fun `given segment contains constraint int field with sum less than or equal operator, when field + current state is less than or equal to value, then return result in map and empty progressed state field`(valueA: Long) {
+        fun `given segment contains constraint int field with sum less than or equal operator, when field + current state is less than or equal to value, then return result in map and progressed state field`(valueA: Long) {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_LESS_THAN_OR_EQUAL, "10")
             addSegmentConstraint(constraint)
 
@@ -412,13 +412,13 @@ class SegmentTest {
             val progressedStateFields = constraintValuesResult.stateProgressedFields
 
             assertEquals(mapOf(Pair("fieldA", 5L + valueA)), mappedFields)
-            assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", 5L + valueA)), progressedStateFields)
             assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.UNCHANGED)), constraintValuesResult.stateDeltaFields)
         }
 
         @ParameterizedTest
         @ValueSource(longs = [-10, 0, 4, 10])
-        fun `given segment contains constraint int field with sum less than or equal operator, when field with no state current state is less than or equal to value, then return result in map and empty progressed state field and ENTERED status`(valueA: Long) {
+        fun `given segment contains constraint int field with sum less than or equal operator, when field with no state current state is less than or equal to value, then return result in map and progressed state field and ENTERED status`(valueA: Long) {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.INTEGER), SegmentConstraintOperator.SUM_LESS_THAN_OR_EQUAL, "10")
             addSegmentConstraint(constraint)
 
@@ -428,7 +428,7 @@ class SegmentTest {
             val progressedStateFields = constraintValuesResult.stateProgressedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
-            assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", valueA)), progressedStateFields)
             assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.ENTERED)), constraintValuesResult.stateDeltaFields)
         }
 
@@ -609,7 +609,7 @@ class SegmentTest {
 
         @ParameterizedTest
         @ValueSource(doubles = [4.7, 6.25, 7.3, 9.0])
-        fun `given segment contains constraint decimal field with sum greater than operator, when field + current state is greater than value, then return field in map and empty progressed state field`(valueA: Double) {
+        fun `given segment contains constraint decimal field with sum greater than operator, when field + current state is greater than value, then return field in map and progressed state field`(valueA: Double) {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.SUM_GREATER_THAN, "10.2")
             addSegmentConstraint(constraint)
 
@@ -619,7 +619,7 @@ class SegmentTest {
             val progressedStateFields = constraintValuesResult.stateProgressedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA + 5.6)), mappedFields)
-            assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", valueA + 5.6)), progressedStateFields)
             assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.ENTERED)), constraintValuesResult.stateDeltaFields)
         }
 
@@ -641,7 +641,7 @@ class SegmentTest {
 
         @ParameterizedTest
         @ValueSource(doubles = [4.6, 4.7, 6.25, 7.3, 9.0])
-        fun `given segment contains constraint decimal field with sum greater than or equal operator, when field + current state is greater than or equal value, then return field in map and empty progressed state field`(valueA: Double) {
+        fun `given segment contains constraint decimal field with sum greater than or equal operator, when field + current state is greater than or equal value, then return field in map and progressed state field`(valueA: Double) {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL, "10.2")
             addSegmentConstraint(constraint)
 
@@ -651,7 +651,7 @@ class SegmentTest {
             val progressedStateFields = constraintValuesResult.stateProgressedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA + 5.6)), mappedFields)
-            assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", valueA + 5.6)), progressedStateFields)
             assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.ENTERED)), constraintValuesResult.stateDeltaFields)
         }
 
@@ -689,7 +689,7 @@ class SegmentTest {
 
         @ParameterizedTest
         @ValueSource(doubles = [-10.0, 0.0, 4.0])
-        fun `given segment contains constraint decimal field with sum less than operator, when field + current state is less than value, then return result in map and empty progressed state field`(valueA: Double) {
+        fun `given segment contains constraint decimal field with sum less than operator, when field + current state is less than value, then return result in map and progressed state field`(valueA: Double) {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.SUM_LESS_THAN, "10.0")
             addSegmentConstraint(constraint)
 
@@ -699,13 +699,13 @@ class SegmentTest {
             val progressedStateFields = constraintValuesResult.stateProgressedFields
 
             assertEquals(mapOf(Pair("fieldA", 5.0 + valueA)), mappedFields)
-            assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", 5.0 + valueA)), progressedStateFields)
             assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.UNCHANGED)), constraintValuesResult.stateDeltaFields)
         }
 
         @ParameterizedTest
         @ValueSource(doubles = [-10.0, 0.0, 4.0])
-        fun `given segment contains constraint decimal field with sum less than operator, when field with no state current state is less than value, then return result in map and empty progressed state field and ENTERED status`(valueA: Double) {
+        fun `given segment contains constraint decimal field with sum less than operator, when field with no state current state is less than value, then return result in map and progressed state field and ENTERED status`(valueA: Double) {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.SUM_LESS_THAN, "10.0")
             addSegmentConstraint(constraint)
 
@@ -715,7 +715,7 @@ class SegmentTest {
             val progressedStateFields = constraintValuesResult.stateProgressedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
-            assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", valueA)), progressedStateFields)
             assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.ENTERED)), constraintValuesResult.stateDeltaFields)
         }
 
@@ -737,7 +737,7 @@ class SegmentTest {
 
         @ParameterizedTest
         @ValueSource(doubles = [-10.0, 0.0, 5.0])
-        fun `given segment contains constraint decimal field with sum less than or equal operator, when field + current state is less than or equal to value, then return result in map and empty progressed state field`(valueA: Double) {
+        fun `given segment contains constraint decimal field with sum less than or equal operator, when field + current state is less than or equal to value, then return result in map and progressed state field`(valueA: Double) {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.SUM_LESS_THAN_OR_EQUAL, "10.0")
             addSegmentConstraint(constraint)
 
@@ -747,13 +747,13 @@ class SegmentTest {
             val progressedStateFields = constraintValuesResult.stateProgressedFields
 
             assertEquals(mapOf(Pair("fieldA", 5.0 + valueA)), mappedFields)
-            assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", 5.0 + valueA)), progressedStateFields)
             assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.UNCHANGED)), constraintValuesResult.stateDeltaFields)
         }
 
         @ParameterizedTest
         @ValueSource(doubles = [-10.0, 0.0, 4.0, 10.0])
-        fun `given segment contains constraint decimal field with sum less than or equal operator, when field with no state current state is less than or equal to value, then return result in map and empty progressed state field and ENTERED status`(valueA: Double) {
+        fun `given segment contains constraint decimal field with sum less than or equal operator, when field with no state current state is less than or equal to value, then return result in map and progressed state field and ENTERED status`(valueA: Double) {
             val constraint = SegmentConstraint(contractId, ContractField("fieldA", ContractFieldType.DECIMAL), SegmentConstraintOperator.SUM_LESS_THAN_OR_EQUAL, "10.0")
             addSegmentConstraint(constraint)
 
@@ -763,7 +763,7 @@ class SegmentTest {
             val progressedStateFields = constraintValuesResult.stateProgressedFields
 
             assertEquals(mapOf(Pair("fieldA", valueA)), mappedFields)
-            assertEquals(emptyMap(), progressedStateFields)
+            assertEquals(mapOf(Pair("fieldA", valueA)), progressedStateFields)
             assertEquals(mapOf(Pair("fieldA", PassConstraintResultStateDelta.ENTERED)), constraintValuesResult.stateDeltaFields)
         }
 

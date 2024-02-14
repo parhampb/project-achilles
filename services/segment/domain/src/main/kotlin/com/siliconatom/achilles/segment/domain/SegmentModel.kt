@@ -225,6 +225,18 @@ data class Segment(
         return existingFields.keys == constraintFullyQualifiedNames
     }
 
+    fun containsStatefulConstraints(): Boolean {
+        return entryConstraintFields.find {
+            when (it.operator) {
+                SegmentConstraintOperator.SUM_LESS_THAN,
+                SegmentConstraintOperator.SUM_LESS_THAN_OR_EQUAL,
+                SegmentConstraintOperator.SUM_GREATER_THAN,
+                SegmentConstraintOperator.SUM_GREATER_THAN_OR_EQUAL -> true
+                else -> false
+            }
+        } != null
+    }
+
     fun extractGroupingValuesFromEvent(event: Map<String, Any?>): List<Any> {
         val groupingKeyNames = groupingKeys.map { it.contractField.name }
         if (!event.keys.containsAll(groupingKeyNames)) {
@@ -263,7 +275,8 @@ data class Segment(
             segmentStateDeltaFields[constraint.contractField.name] = passConstraintResult.stateDelta
             if (passConstraintResult.fieldPassed) {
                 segmentApprovedFields[constraint.contractField.name] = passConstraintResult.stateUpdate ?: fieldValue
-            } else if (passConstraintResult.stateUpdate != null) {
+            }
+            if (passConstraintResult.stateUpdate != null) {
                 segmentStateUpdatedFields[constraint.contractField.name] = passConstraintResult.stateUpdate
             }
         }
