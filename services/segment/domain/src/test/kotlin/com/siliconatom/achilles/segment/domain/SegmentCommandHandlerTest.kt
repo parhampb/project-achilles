@@ -161,7 +161,7 @@ class SegmentCommandHandlerTest {
             SEGMENT_STREAM, segmentId.toString(), listOf(
                 GenericEventEnvelope(SegmentEvents.CREATE_SEGMENT_EVENT.name, version = 1u, SegmentCreatedEvent(segmentName, segmentDescription)),
                 GenericEventEnvelope(SegmentEvents.GROUPING_KEY_ADDED_EVENT.name, version = 2u, SegmentGroupingKeyAddedEvent(groupingKeys)),
-                GenericEventEnvelope(SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT.name, version = 3u, SegmentAddEntryConstraintEvent(constraint)),
+                GenericEventEnvelope(SegmentEvents.ADD_CONSTRAINT_EVENT.name, version = 3u, SegmentAddEntryConstraintEvent(constraint)),
             )
         )
 

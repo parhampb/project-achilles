@@ -17,7 +17,7 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
         registerHandler<SegmentGroupingKeyAddedEvent>(SegmentEvents.GROUPING_KEY_ADDED_EVENT.name) {
             groupingKeys.addAll(it.groupingKeys)
         }
-        registerHandler<SegmentAddEntryConstraintEvent>(SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT.name) {
+        registerHandler<SegmentAddEntryConstraintEvent>(SegmentEvents.ADD_CONSTRAINT_EVENT.name) {
             entryConstraints.add(it.constraint)
         }
     }
@@ -46,7 +46,7 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
 
         if (entryConstraints.contains(constraint)) throw IllegalArgumentException()
 
-        add(SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT.name, SegmentAddEntryConstraintEvent(constraint))
+        add(SegmentEvents.ADD_CONSTRAINT_EVENT.name, SegmentAddEntryConstraintEvent(constraint))
     }
 
 }

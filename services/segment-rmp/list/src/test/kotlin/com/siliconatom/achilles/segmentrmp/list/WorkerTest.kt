@@ -222,7 +222,7 @@ class WorkerTest {
     }
 
     @Test
-    fun `given segment, when ADD_ENTRY_CONSTRAINT_EVENT provided, then add to field entry constraints column`() {
+    fun `given segment, when ADD_CONSTRAINT_EVENT provided, then add to field entry constraints column`() {
         givenSegment()
 
         val event = StreamEnclosedEnvelope(
@@ -230,7 +230,7 @@ class WorkerTest {
             segmentId.toString(),
             PersistedEventEnvelope(
                 InMemoryBookmark(position = 1),
-                SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT.name,
+                SegmentEvents.ADD_CONSTRAINT_EVENT.name,
                 version = 2u,
                 SegmentAddEntryConstraintEvent(
                     SegmentConstraint(
@@ -273,7 +273,7 @@ class WorkerTest {
     }
 
     @Test
-    fun `given segment with entry constraints, when ADD_ENTRY_CONSTRAINT_EVENT provided, then add to field entry constraints column`() {
+    fun `given segment with entry constraints, when ADD_CONSTRAINT_EVENT provided, then add to field entry constraints column`() {
         givenSegment(
             entryConstraintFields = Json.encodeToString(
                 MapSerializer(String.serializer(), SegmentConstraint.serializer()),
@@ -293,7 +293,7 @@ class WorkerTest {
             segmentId.toString(),
             PersistedEventEnvelope(
                 InMemoryBookmark(position = 1),
-                SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT.name,
+                SegmentEvents.ADD_CONSTRAINT_EVENT.name,
                 version = 2u,
                 SegmentAddEntryConstraintEvent(
                     SegmentConstraint(

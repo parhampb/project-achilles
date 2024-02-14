@@ -48,7 +48,7 @@ class Worker<T>(
         when (SegmentEvents.valueOf(event.bookmarkedEventEnvelope.getType())) {
             SegmentEvents.CREATE_SEGMENT_EVENT -> createSegment(segmentId, event.bookmarkedEventEnvelope.getPayload())
             SegmentEvents.GROUPING_KEY_ADDED_EVENT -> addGroupingKeys(segmentId, event.bookmarkedEventEnvelope.getPayload())
-            SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT -> addFieldEntryConstraint(segmentId, event.bookmarkedEventEnvelope.getPayload())
+            SegmentEvents.ADD_CONSTRAINT_EVENT -> addFieldEntryConstraint(segmentId, event.bookmarkedEventEnvelope.getPayload())
         }
     }
 
