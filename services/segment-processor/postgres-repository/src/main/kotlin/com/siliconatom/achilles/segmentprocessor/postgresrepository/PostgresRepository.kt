@@ -26,12 +26,23 @@ class PostgresRepository(
             state = $tableName.state || excluded.state
     """.trimIndent()
 
-    private val SAVE_SQL = """
-        INSERT INTO $tableName (segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state)
-        VALUES (?, ?, ?, txid_current(), '{}'::jsonb, ?, '{}'::jsonb)
+    private val SAVE_ENTRY_SQL = """
+        INSERT INTO $tableName (cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload, state)
+        VALUES (txid_current(), ?, ?, ?, ?, '{}'::jsonb, ?, '{}'::jsonb)
         ON CONFLICT ON CONSTRAINT grouping_key_segments_pkey DO UPDATE SET 
             entered_at = excluded.entered_at,
-            entered_at_tx_id = excluded.entered_at_tx_id,
+            cdc_tx_id = excluded.cdc_tx_id,
+            cdc_index = excluded.cdc_index,
+            payload = excluded.payload || $tableName.payload
+    """.trimIndent()
+
+    private val SAVE_EXIT_SQL = """
+        INSERT INTO $tableName (cdc_tx_id, cdc_index, segment_id, grouping_keys, exited_at, metadata, payload, state)
+        VALUES (txid_current(), ?, ?, ?, ?, '{}'::jsonb, ?, '{}'::jsonb)
+        ON CONFLICT ON CONSTRAINT grouping_key_segments_pkey DO UPDATE SET 
+            exited_at = excluded.exited_at,
+            cdc_tx_id = excluded.cdc_tx_id,
+            cdc_index = excluded.cdc_index,
             payload = excluded.payload || $tableName.payload
     """.trimIndent()
 
@@ -100,8 +111,8 @@ class PostgresRepository(
         dataSource.connection.use { conn ->
             conn.autoCommit = false
 
-            conn.prepareStatement(SAVE_SQL).use { stmt ->
-                fields.entries.forEach {
+            conn.prepareStatement(SAVE_ENTRY_SQL).use { stmt ->
+                fields.entries.forEachIndexed { index, it ->
                     val segment = it.key.segment
                     val groupingKeys = it.key.groupingKey
 
@@ -113,10 +124,11 @@ class PostgresRepository(
                     payload.type = "jsonb"
                     payload.value = payloadJsonString
 
-                    stmt.setObject(1, segment.id)
-                    stmt.setString(2, GroupingKeysSerialiser.encode(groupingKeys))
-                    stmt.setTimestamp(3, Timestamp.from(timeService.now()), utc)
-                    stmt.setObject(4, payload)
+                    stmt.setLong(1, index + 1L)
+                    stmt.setObject(2, segment.id)
+                    stmt.setString(3, GroupingKeysSerialiser.encode(groupingKeys))
+                    stmt.setTimestamp(4, Timestamp.from(timeService.now()), utc)
+                    stmt.setObject(5, payload)
 
                     stmt.addBatch()
                 }
@@ -128,7 +140,37 @@ class PostgresRepository(
     }
 
     override fun saveExit(fields: Map<SegmentGroup, SegmentEventPayload>) {
-        // TODO add logic here
+        if (fields.isEmpty()) return
+
+        dataSource.connection.use { conn ->
+            conn.autoCommit = false
+
+            conn.prepareStatement(SAVE_EXIT_SQL).use { stmt ->
+                fields.entries.forEachIndexed { index, it ->
+                    val segment = it.key.segment
+                    val groupingKeys = it.key.groupingKey
+
+                    val savedFields = it.value
+
+                    val payloadJsonString = PayloadSerialiser.encode(savedFields)
+
+                    val payload = PGobject()
+                    payload.type = "jsonb"
+                    payload.value = payloadJsonString
+
+                    stmt.setLong(1, index + 1L)
+                    stmt.setObject(2, segment.id)
+                    stmt.setString(3, GroupingKeysSerialiser.encode(groupingKeys))
+                    stmt.setTimestamp(4, Timestamp.from(timeService.now()), utc)
+                    stmt.setObject(5, payload)
+
+                    stmt.addBatch()
+                }
+
+                stmt.executeBatch()
+                conn.commit()
+            }
+        }
     }
 
     override fun batchLoad(segmentGroups: List<SegmentGroup>): Map<SegmentGroup, SegmentGroupPayloadResult> {

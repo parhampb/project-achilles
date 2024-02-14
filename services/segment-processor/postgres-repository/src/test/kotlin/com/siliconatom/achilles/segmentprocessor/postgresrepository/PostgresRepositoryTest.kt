@@ -163,7 +163,7 @@ class PostgresRepositoryTest {
         repository.progress(newFields, stateUpdates = emptyMap())
 
         TestDataSource.executeQuery("""
-            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload
+            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload
             FROM $tableName
         """.trimIndent()).use { rs ->
             rs.next()
@@ -171,7 +171,9 @@ class PostgresRepositoryTest {
             assertEquals(segment.id.toString(), rs.getString("segment_id"))
             assertEquals("[10]", rs.getString("grouping_keys"))
             assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(Pair("fieldA", "valueA")),
@@ -183,7 +185,9 @@ class PostgresRepositoryTest {
             assertEquals(segment.id.toString(), rs.getString("segment_id"))
             assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
             assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(Pair("fieldT", "valueT")),
@@ -213,7 +217,7 @@ class PostgresRepositoryTest {
         repository.progress(newFields, stateUpdates = emptyMap())
 
         TestDataSource.executeQuery("""
-            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload
+            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload
             FROM $tableName
             ORDER BY grouping_keys
         """.trimIndent()).use { rs ->
@@ -222,7 +226,9 @@ class PostgresRepositoryTest {
             assertEquals(segment.id.toString(), rs.getString("segment_id"))
             assertEquals("[10]", rs.getString("grouping_keys"))
             assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -237,7 +243,9 @@ class PostgresRepositoryTest {
             assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
             assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
             assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -276,7 +284,7 @@ class PostgresRepositoryTest {
         repository.progress(newFields, stateUpdates = emptyMap())
 
         TestDataSource.executeQuery("""
-            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload
+            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload
             FROM $tableName
             ORDER BY grouping_keys
         """.trimIndent()).use { rs ->
@@ -285,7 +293,9 @@ class PostgresRepositoryTest {
             assertEquals(segment.id.toString(), rs.getString("segment_id"))
             assertEquals("[10]", rs.getString("grouping_keys"))
             assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -300,7 +310,9 @@ class PostgresRepositoryTest {
             assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
             assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
             assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -335,16 +347,17 @@ class PostgresRepositoryTest {
         ))
 
         TestDataSource.executeQuery("""
-            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload
+            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload
             FROM $tableName
-            ORDER BY grouping_keys
+            ORDER BY cdc_tx_id, cdc_index
         """.trimIndent()).use { rs ->
             rs.next()
 
             assertEquals(segment.id.toString(), rs.getString("segment_id"))
             assertEquals("[10]", rs.getString("grouping_keys"))
             assertEquals(now, rs.getTimestamp("entered_at", utc).toInstant())
-            assertEquals(nextMaxCurrentID, rs.getLong("entered_at_tx_id"))
+            assertEquals(nextMaxCurrentID, rs.getLong("cdc_tx_id"))
+            assertEquals(1, rs.getLong("cdc_index"))
             assertEquals(
                 mapOf<String, Any>(
                     Pair("fieldA", "valueA"),
@@ -359,7 +372,8 @@ class PostgresRepositoryTest {
             assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
             assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
             assertEquals(now, rs.getTimestamp("entered_at", utc).toInstant())
-            assertEquals(nextMaxCurrentID, rs.getLong("entered_at_tx_id"))
+            assertEquals(nextMaxCurrentID, rs.getLong("cdc_tx_id"))
+            assertEquals(2, rs.getLong("cdc_index"))
             assertEquals(
                 mapOf<String, Any>(
                     Pair("fieldD", "valueD"),
@@ -448,7 +462,7 @@ class PostgresRepositoryTest {
         repository.progress(newFields, stateUpdateFields)
 
         TestDataSource.executeQuery("""
-            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state
+            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload, state
             FROM $tableName
         """.trimIndent()).use { rs ->
             rs.next()
@@ -456,7 +470,9 @@ class PostgresRepositoryTest {
             assertEquals(segment.id.toString(), rs.getString("segment_id"))
             assertEquals("[10]", rs.getString("grouping_keys"))
             assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(Pair("fieldA", "valueA")),
@@ -472,7 +488,9 @@ class PostgresRepositoryTest {
             assertEquals(segment.id.toString(), rs.getString("segment_id"))
             assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
             assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(Pair("fieldT", "valueT")),
@@ -516,7 +534,7 @@ class PostgresRepositoryTest {
         repository.progress(newFields, stateUpdateFields)
 
         TestDataSource.executeQuery("""
-            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state
+            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload, state
             FROM $tableName
             ORDER BY grouping_keys
         """.trimIndent()).use { rs ->
@@ -525,7 +543,9 @@ class PostgresRepositoryTest {
             assertEquals(segment.id.toString(), rs.getString("segment_id"))
             assertEquals("[10]", rs.getString("grouping_keys"))
             assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -544,7 +564,9 @@ class PostgresRepositoryTest {
             assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
             assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
             assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -591,7 +613,7 @@ class PostgresRepositoryTest {
         repository.progress(newFields, stateUpdateFields)
 
         TestDataSource.executeQuery("""
-            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state
+            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload, state
             FROM $tableName
             ORDER BY grouping_keys
         """.trimIndent()).use { rs ->
@@ -600,7 +622,9 @@ class PostgresRepositoryTest {
             assertEquals(segment.id.toString(), rs.getString("segment_id"))
             assertEquals("[10]", rs.getString("grouping_keys"))
             assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -622,7 +646,9 @@ class PostgresRepositoryTest {
             assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
             assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
             assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -658,7 +684,7 @@ class PostgresRepositoryTest {
         repository.progress(newFields = emptyMap(), stateUpdateFields)
 
         TestDataSource.executeQuery("""
-            SELECT segment_id, grouping_keys, entered_at, entered_at_tx_id, metadata, payload, state
+            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload, state
             FROM $tableName
             ORDER BY grouping_keys
         """.trimIndent()).use { rs ->
@@ -667,7 +693,9 @@ class PostgresRepositoryTest {
             assertEquals(segment.id.toString(), rs.getString("segment_id"))
             assertEquals("[10]", rs.getString("grouping_keys"))
             assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
@@ -687,7 +715,9 @@ class PostgresRepositoryTest {
             assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
             assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
             assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("entered_at_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
+            assertTrue(rs.wasNull())
+            assertEquals(0L, rs.getLong("cdc_index")) // this will be 0 since jdbc will convert the null to 0
             assertTrue(rs.wasNull())
             assertEquals(
                 mapOf<String, Any>(
