@@ -67,8 +67,7 @@ class WorkerTest {
             assertEquals("segment name", rs.getString("name"))
             assertEquals("segment description", rs.getString("description"))
             assertEquals("[]", rs.getString("grouping_keys"))
-            assertEquals("{}", rs.getString("entry_constraint_fields"))
-            assertEquals("{}", rs.getString("exit_constraint_fields"))
+            assertEquals("{}", rs.getString("constraint_fields"))
 
             assertFalse(rs.next())
         }
@@ -100,8 +99,7 @@ class WorkerTest {
             assertEquals("segment name", rs.getString("name"))
             assertEquals("segment description", rs.getString("description"))
             assertEquals("[]", rs.getString("grouping_keys"))
-            assertEquals("{}", rs.getString("entry_constraint_fields"))
-            assertEquals("{}", rs.getString("exit_constraint_fields"))
+            assertEquals("{}", rs.getString("constraint_fields"))
 
             assertFalse(rs.next())
         }
@@ -136,8 +134,7 @@ class WorkerTest {
                 ListSerializer(ContractField.serializer()),
                 rs.getString("grouping_keys")),
             )
-            assertEquals("{}", rs.getString("entry_constraint_fields"))
-            assertEquals("{}", rs.getString("exit_constraint_fields"))
+            assertEquals("{}", rs.getString("constraint_fields"))
 
             assertFalse(rs.next())
         }
@@ -174,8 +171,7 @@ class WorkerTest {
                 ListSerializer(ContractField.serializer()),
                 rs.getString("grouping_keys")),
             )
-            assertEquals("{}", rs.getString("entry_constraint_fields"))
-            assertEquals("{}", rs.getString("exit_constraint_fields"))
+            assertEquals("{}", rs.getString("constraint_fields"))
 
             assertFalse(rs.next())
         }
@@ -214,8 +210,7 @@ class WorkerTest {
                 ),
                 Json.decodeFromString(ListSerializer(ContractField.serializer()), rs.getString("grouping_keys")),
             )
-            assertEquals("{}", rs.getString("entry_constraint_fields"))
-            assertEquals("{}", rs.getString("exit_constraint_fields"))
+            assertEquals("{}", rs.getString("constraint_fields"))
 
             assertFalse(rs.next())
         }
@@ -263,10 +258,9 @@ class WorkerTest {
                 ),
                 Json.decodeFromString(
                     MapSerializer(String.serializer(), SegmentConstraint.serializer()),
-                    rs.getString("entry_constraint_fields")
+                    rs.getString("constraint_fields")
                 ),
             )
-            assertEquals("{}", rs.getString("exit_constraint_fields"))
 
             assertFalse(rs.next())
         }
@@ -275,7 +269,7 @@ class WorkerTest {
     @Test
     fun `given segment with entry constraints, when ADD_CONSTRAINT_EVENT provided, then add to field entry constraints column`() {
         givenSegment(
-            entryConstraintFields = Json.encodeToString(
+            constraintFields = Json.encodeToString(
                 MapSerializer(String.serializer(), SegmentConstraint.serializer()),
                 mapOf(
                     Pair("contractId.fieldA", SegmentConstraint(
@@ -332,10 +326,9 @@ class WorkerTest {
                 ),
                 Json.decodeFromString(
                     MapSerializer(String.serializer(), SegmentConstraint.serializer()),
-                    rs.getString("entry_constraint_fields")
+                    rs.getString("constraint_fields")
                 ),
             )
-            assertEquals("{}", rs.getString("exit_constraint_fields"))
 
             assertFalse(rs.next())
         }
@@ -343,7 +336,7 @@ class WorkerTest {
 
     private fun getAllSegmentsFromTable(): ResultSet {
         return TestDataSource.executeQuery("""
-            SELECT segment_id, name, description, grouping_keys, entry_constraint_fields, exit_constraint_fields
+            SELECT segment_id, name, description, grouping_keys, constraint_fields
             FROM segments.segments_list_rm
         """.trimIndent())
     }
@@ -352,12 +345,11 @@ class WorkerTest {
         name: String = "segment name",
         description: String = "segment description",
         groupingKeys: String = "[]",
-        entryConstraintFields: String = "{}",
-        exitConstraintFields: String = "{}",
+        constraintFields: String = "{}",
     ) {
         TestDataSource.executeUpdate("""
-            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, entry_constraint_fields, exit_constraint_fields)
-            VALUES ('$segmentId', '$name', '$description', '$groupingKeys'::jsonb, '$entryConstraintFields'::jsonb, '$exitConstraintFields'::jsonb)
+            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, constraint_fields)
+            VALUES ('$segmentId', '$name', '$description', '$groupingKeys'::jsonb, '$constraintFields'::jsonb)
         """.trimIndent())
     }
 

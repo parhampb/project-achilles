@@ -19,8 +19,8 @@ class Worker<T>(
     private val json = Json.Default
 
     private val CREATE_SEGMENT_SQL = """
-        INSERT INTO $tableName (segment_id, name, description, grouping_keys, entry_constraint_fields, exit_constraint_fields)
-        VALUES (?, ?, ?, '[]'::jsonb, '{}'::jsonb, '{}'::jsonb)
+        INSERT INTO $tableName (segment_id, name, description, grouping_keys, constraint_fields)
+        VALUES (?, ?, ?, '[]'::jsonb, '{}'::jsonb)
     """.trimIndent()
 
     private val SET_SEGMENT_GROUPING_KEYS_SQL = """
@@ -29,15 +29,9 @@ class Worker<T>(
         WHERE segment_id = ?
     """.trimIndent()
 
-    private val ADD_SEGMENT_ENTRY_FIELD_CONSTRAINTS_SQL = """
+    private val ADD_SEGMENT_FIELD_CONSTRAINTS_SQL = """
         UPDATE $tableName
-        SET entry_constraint_fields = entry_constraint_fields || ?
-        WHERE segment_id = ?
-    """.trimIndent()
-
-    private val ADD_SEGMENT_EXIT_FIELD_CONSTRAINTS_SQL = """
-        UPDATE $tableName
-        SET exit_constraint_fields = exit_constraint_fields || ?
+        SET constraint_fields = constraint_fields || ?
         WHERE segment_id = ?
     """.trimIndent()
 
@@ -84,7 +78,7 @@ class Worker<T>(
 
     private fun addFieldEntryConstraint(segmentId: UUID, payload: SegmentAddEntryConstraintEvent) {
         dataSource.connection.use { conn ->
-            conn.prepareStatement(ADD_SEGMENT_ENTRY_FIELD_CONSTRAINTS_SQL).use { stmt ->
+            conn.prepareStatement(ADD_SEGMENT_FIELD_CONSTRAINTS_SQL).use { stmt ->
                 val addedFields = PGobject()
                 addedFields.type = "jsonb"
                 addedFields.value = json.encodeToString(
