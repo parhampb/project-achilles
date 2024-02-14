@@ -11,9 +11,6 @@ import java.util.*
 
 class PostgresBookmarkRepositoryTest {
 
-    private val utc = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC")))
-    private val now = Instant.now().truncatedTo(ChronoUnit.MICROS)
-
     private lateinit var repository: PostgresBookmarkRepository
 
     private val processName = "processName"
@@ -27,22 +24,22 @@ class PostgresBookmarkRepositoryTest {
     @Test
     fun `given no bookmark, when loading bookmark, then return empty bookmark`() {
         val bookmark = repository.load(processName)
-        assertEquals(PostgresSegmentProcessorBookmark(enteredAt = Instant.EPOCH, enteredAtTxId = 0L), bookmark)
+        assertEquals(PostgresSegmentProcessorBookmark(cdcTxId = 0L, cdcIndex = 0), bookmark)
     }
 
     @Test
     fun `given no bookmark, when saving bookmark, then save bookmark`() {
-        val enteredAt = now
-        val enteredAtTxId = 15L
-        val bookmark = PostgresSegmentProcessorBookmark(enteredAt, enteredAtTxId)
+        val cdcTxId = 15L
+        val cdcIndex = 1
+        val bookmark = PostgresSegmentProcessorBookmark(cdcTxId, cdcIndex)
         repository.save(processName, bookmark)
 
         TestDataSource.executeQuery("SELECT * FROM ${TestDataSource.SEGMENT_PROCESSOR_SCHEMA}.bookmarks").use { rs ->
             rs.next()
 
             assertEquals(processName, rs.getString("process_name"))
-            assertEquals(enteredAt, rs.getTimestamp("entered_at", utc).toInstant())
-            assertEquals(enteredAtTxId, rs.getLong("entered_at_tx_id"))
+            assertEquals(cdcTxId, rs.getLong("cdc_tx_id"))
+            assertEquals(cdcIndex, rs.getInt("cdc_index"))
 
             // make sure no more rows are saved
             assertFalse(rs.next())
@@ -51,38 +48,36 @@ class PostgresBookmarkRepositoryTest {
 
     @Test
     fun `given bookmark, when loading bookmark, then return correct bookmark value`() {
-        val enteredAt = now
-        val enteredAtTxId = 15L
+        val cdcTxId = 15L
+        val cdcIndex = 1
 
         TestDataSource.executeUpdate("""
-            INSERT INTO ${TestDataSource.SEGMENT_PROCESSOR_SCHEMA}.bookmarks (process_name, entered_at, entered_at_tx_id)
-            VALUES ('$processName', '$enteredAt', $enteredAtTxId)
+            INSERT INTO ${TestDataSource.SEGMENT_PROCESSOR_SCHEMA}.bookmarks (process_name, cdc_tx_id, cdc_index)
+            VALUES ('$processName', $cdcTxId, $cdcIndex)
         """.trimIndent())
 
         val bookmark = repository.load(processName)
-        assertEquals(PostgresSegmentProcessorBookmark(enteredAt, enteredAtTxId), bookmark)
+        assertEquals(PostgresSegmentProcessorBookmark(cdcTxId, cdcIndex), bookmark)
     }
 
     @Test
     fun `given bookmark, when saving bookmark, then update bookmark to new value`() {
-        val enteredAt = now
-        val enteredAtTxId = 15L
-
-        val initialEnteredAt = enteredAt.minusSeconds(500)
+        val cdcTxId = 15L
+        val cdcIndex = 3
 
         TestDataSource.executeUpdate("""
-            INSERT INTO ${TestDataSource.SEGMENT_PROCESSOR_SCHEMA}.bookmarks (process_name, entered_at, entered_at_tx_id)
-            VALUES ('$processName', '$initialEnteredAt', 5)
+            INSERT INTO ${TestDataSource.SEGMENT_PROCESSOR_SCHEMA}.bookmarks (process_name, cdc_tx_id, cdc_index)
+            VALUES ('$processName', 10, 1)
         """.trimIndent())
 
-        repository.save(processName, PostgresSegmentProcessorBookmark(enteredAt, enteredAtTxId))
+        repository.save(processName, PostgresSegmentProcessorBookmark(cdcTxId, cdcIndex))
 
         TestDataSource.executeQuery("SELECT * FROM ${TestDataSource.SEGMENT_PROCESSOR_SCHEMA}.bookmarks").use { rs ->
             rs.next()
 
             assertEquals(processName, rs.getString("process_name"))
-            assertEquals(enteredAt, rs.getTimestamp("entered_at", utc).toInstant())
-            assertEquals(enteredAtTxId, rs.getLong("entered_at_tx_id"))
+            assertEquals(cdcTxId, rs.getLong("cdc_tx_id"))
+            assertEquals(cdcIndex, rs.getInt("cdc_index"))
 
             // make sure no more rows are saved
             assertFalse(rs.next())

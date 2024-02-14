@@ -7,8 +7,8 @@ import java.util.*
 import javax.sql.DataSource
 
 data class PostgresSegmentProcessorBookmark(
-    val enteredAt: Instant,
-    val enteredAtTxId: Long,
+    val cdcTxId: Long,
+    val cdcIndex: Int,
 )
 
 class PostgresBookmarkRepository(
@@ -16,20 +16,18 @@ class PostgresBookmarkRepository(
     tableName: String = "segment_processor.bookmarks"
 ) {
 
-    private val utc = Calendar.getInstance(TimeZone.getTimeZone(ZoneId.of("UTC")))
-
     private val LOAD_BOOKMARK_SQL = """
-        SELECT entered_at, entered_at_tx_id
+        SELECT cdc_tx_id, cdc_index
         FROM $tableName
         WHERE process_name = ?
         LIMIT 1
     """.trimIndent()
 
     private val SAVE_BOOKMARK_SQL = """
-        INSERT INTO $tableName (process_name, entered_at, entered_at_tx_id)
+        INSERT INTO $tableName (process_name, cdc_tx_id, cdc_index)
             VALUES (?, ?, ?)
         ON CONFLICT (process_name) DO UPDATE
-            SET entered_at = excluded.entered_at, entered_at_tx_id = excluded.entered_at_tx_id
+            SET cdc_tx_id = excluded.cdc_tx_id, cdc_index = excluded.cdc_index
     """.trimIndent()
 
     fun load(processName: String): PostgresSegmentProcessorBookmark {
@@ -38,11 +36,11 @@ class PostgresBookmarkRepository(
                 stmt.setString(1, processName)
                 stmt.executeQuery().use { rs ->
                     if (!rs.next()) {
-                        return PostgresSegmentProcessorBookmark(enteredAt = Instant.EPOCH, enteredAtTxId = 0L)
+                        return PostgresSegmentProcessorBookmark(cdcTxId = 0L, cdcIndex = 0)
                     }
-                    val enteredAt = rs.getTimestamp("entered_at", utc).toInstant()
-                    val enteredAtTxId = rs.getLong("entered_at_tx_id")
-                    return PostgresSegmentProcessorBookmark(enteredAt, enteredAtTxId)
+                    val cdcTxId = rs.getLong("cdc_tx_id")
+                    val cdcIndex = rs.getInt("cdc_index")
+                    return PostgresSegmentProcessorBookmark(cdcTxId, cdcIndex)
                 }
             }
         }
@@ -52,8 +50,8 @@ class PostgresBookmarkRepository(
         dataSource.connection.use { conn ->
             conn.prepareStatement(SAVE_BOOKMARK_SQL).use { stmt ->
                 stmt.setString(1, processName)
-                stmt.setTimestamp(2, Timestamp.from(bookmark.enteredAt), utc)
-                stmt.setLong(3, bookmark.enteredAtTxId)
+                stmt.setLong(2, bookmark.cdcTxId)
+                stmt.setInt(3, bookmark.cdcIndex)
 
                 stmt.executeUpdate()
             }
