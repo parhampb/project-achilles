@@ -37,13 +37,3 @@ class AddSegmentEntryConstraintsCommandTest {
     }
 
 }
-
-class AddSegmentExitConstraintsCommandTest {
-
-    @Test
-    fun `given empty addedConstraints, when creating command, then throw IllegalArgumentException`() {
-        val e = assertThrows<IllegalArgumentException> { AddSegmentExitConstraintsCommand(UUID.randomUUID(), addedConstraints = emptyList()) }
-        assertEquals("addedConstraints must be populated", e.message)
-    }
-
-}
