@@ -26,7 +26,7 @@ class SegmentTest {
             "segment name",
             "segment description",
             listOf(SegmentGroupingKey(ContractField("fieldA", ContractFieldType.STRING))),
-            entryConstraintFields = emptySet(),
+            constraintFields = emptySet(),
             exitConstraintFields = emptySet(),
         )
     }
@@ -847,8 +847,8 @@ class SegmentTest {
     
     private fun addSegmentConstraint(constraint: SegmentConstraint) {
         segment = segment.copy(
-            entryConstraintFields = setOf(
-                *segment.entryConstraintFields.toTypedArray(),
+            constraintFields = setOf(
+                *segment.constraintFields.toTypedArray(),
                 constraint,
             )
         )

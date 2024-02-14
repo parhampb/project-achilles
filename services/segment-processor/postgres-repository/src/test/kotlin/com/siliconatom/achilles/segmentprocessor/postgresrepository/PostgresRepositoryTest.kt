@@ -33,7 +33,7 @@ class PostgresRepositoryTest {
         "segment name",
         "segment description",
         groupingKeysConstraints,
-        entryConstraintFields = setOf(
+        constraintFields = setOf(
             SegmentConstraint(
                 contractId,
                 ContractField("fieldA", ContractFieldType.STRING),

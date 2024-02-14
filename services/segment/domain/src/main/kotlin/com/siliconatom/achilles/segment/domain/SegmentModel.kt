@@ -204,16 +204,16 @@ data class Segment(
     val name: String,
     val description: String,
     val groupingKeys: List<SegmentGroupingKey>,
-    val entryConstraintFields: Set<SegmentConstraint>,
+    val constraintFields: Set<SegmentConstraint>,
     val exitConstraintFields: Set<SegmentConstraint>,
 ) {
 
-    private val constraintFullyQualifiedNames = entryConstraintFields.map {
+    private val constraintFullyQualifiedNames = constraintFields.map {
         "${it.contractId}.${it.contractField.name}"
     }.toSet()
 
     fun isContractIdPartOfSegment(contractId: String): Boolean {
-        return entryConstraintFields.find { it.contractId == contractId } != null
+        return constraintFields.find { it.contractId == contractId } != null
     }
 
     fun isEventPartOfGroupingKeys(event: Map<String, Any?>): Boolean {
@@ -226,7 +226,7 @@ data class Segment(
     }
 
     fun containsStatefulConstraints(): Boolean {
-        return entryConstraintFields.find {
+        return constraintFields.find {
             when (it.operator) {
                 SegmentConstraintOperator.SUM_LESS_THAN,
                 SegmentConstraintOperator.SUM_LESS_THAN_OR_EQUAL,
@@ -256,7 +256,7 @@ data class Segment(
         val segmentApprovedFields = mutableMapOf<String, Any?>()
         val segmentStateUpdatedFields = mutableMapOf<String, Any>()
         val segmentStateDeltaFields = mutableMapOf<String, PassConstraintResultStateDelta>()
-        val constraintContractIds = entryConstraintFields.filter { it.contractId == contractId }.toSet()
+        val constraintContractIds = constraintFields.filter { it.contractId == contractId }.toSet()
 
         if (constraintContractIds.isEmpty()) {
             return SegmentConstraintFieldsResult(

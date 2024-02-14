@@ -28,7 +28,7 @@ fun main() {
 
     val segmentReadModel = SegmentPostgresReadModel(dataSourceSegment)
     val segments = segmentReadModel.getAll().filter {
-        it.groupingKeys.isNotEmpty() && it.entryConstraintFields.isNotEmpty()
+        it.groupingKeys.isNotEmpty() && it.constraintFields.isNotEmpty()
     }
 
     LOGGER.info("starting Segment Processor")

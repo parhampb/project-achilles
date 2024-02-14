@@ -67,7 +67,7 @@ class SegmentPostgresReadModelTest {
                 SegmentGroupingKey(ContractField("fieldD", ContractFieldType.STRING)),
                 SegmentGroupingKey(ContractField("fieldE", ContractFieldType.INTEGER)),
             ),
-            entryConstraintFields = setOf(
+            constraintFields = setOf(
                 SegmentConstraint(
                     contractId.toString(),
                     ContractField("fieldA", ContractFieldType.STRING),
@@ -135,7 +135,7 @@ class SegmentPostgresReadModelTest {
                 groupingKeys = listOf(
                     SegmentGroupingKey(ContractField("fieldE", ContractFieldType.STRING)),
                 ),
-                entryConstraintFields = setOf(
+                constraintFields = setOf(
                     SegmentConstraint(
                         contractId.toString(),
                         ContractField("fieldA", ContractFieldType.STRING),
@@ -152,7 +152,7 @@ class SegmentPostgresReadModelTest {
                 groupingKeys = listOf(
                     SegmentGroupingKey(ContractField("fieldE", ContractFieldType.STRING)),
                 ),
-                entryConstraintFields = setOf(
+                constraintFields = setOf(
                     SegmentConstraint(
                         contractId.toString(),
                         ContractField("fieldC", ContractFieldType.STRING),
