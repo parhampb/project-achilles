@@ -36,7 +36,7 @@ class SegmentPostgresReadModelTest {
         val contractId = UUID.randomUUID()
 
         TestDataSource.executeUpdate("""
-            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, entry_constraint_fields, exit_constraint_fields)
+            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, constraint_fields)
             VALUES ('$segmentId', 'segment name', 'segment description', '[
                 {"name":"fieldD","type":"STRING"},
                 {"name":"fieldE","type":"INTEGER"}
@@ -53,20 +53,6 @@ class SegmentPostgresReadModelTest {
                     "contractField": {"name":"fieldB","type":"INTEGER"},
                     "operator": "GREATER_THAN",
                     "value": "500"
-                }
-            }'::jsonb,
-            '{
-                "fieldC": {
-                    "contractId": "$contractId",
-                    "contractField": {"name":"fieldC","type":"BOOLEAN"},
-                    "operator": "EQUAL",
-                    "value": "true"
-                },
-                "fieldD": {
-                    "contractId": "$contractId",
-                    "contractField": {"name":"fieldD","type":"DECIMAL"},
-                    "operator": "SUM_GREATER_THAN",
-                    "value": "12.5"
                 }
             }'::jsonb)
         """.trimIndent())
@@ -95,20 +81,7 @@ class SegmentPostgresReadModelTest {
                     value = "500",
                 ),
             ),
-            exitConstraintFields = setOf(
-                SegmentConstraint(
-                    contractId.toString(),
-                    ContractField("fieldC", ContractFieldType.BOOLEAN),
-                    SegmentConstraintOperator.EQUAL,
-                    value = "true",
-                ),
-                SegmentConstraint(
-                    contractId.toString(),
-                    ContractField("fieldD", ContractFieldType.DECIMAL),
-                    SegmentConstraintOperator.SUM_GREATER_THAN,
-                    value = "12.5",
-                ),
-            ),
+            exitConstraintFields = emptySet(),
         )
 
         assertEquals(expected, actual)
@@ -127,7 +100,7 @@ class SegmentPostgresReadModelTest {
         val segmentId2 = UUID.randomUUID()
 
         TestDataSource.executeUpdate("""
-            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, entry_constraint_fields, exit_constraint_fields)
+            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, constraint_fields)
             VALUES ('$segmentId', 'segment name 1', 'segment description 1', '[
                 {"name":"fieldE","type":"STRING"}
             ]'::jsonb,
@@ -137,14 +110,6 @@ class SegmentPostgresReadModelTest {
                     "contractField": {"name":"fieldA","type":"STRING"},
                     "operator": "EQUAL",
                     "value": "test1"
-                }
-            }'::jsonb,
-            '{
-                "fieldB":{
-                    "contractId": "$contractId",
-                    "contractField": {"name":"fieldB","type":"BOOLEAN"},
-                    "operator": "EQUAL",
-                    "value": "true"
                 }
             }'::jsonb),
             ('$segmentId2', 'segment name 2', 'segment description 2', '[
@@ -156,14 +121,6 @@ class SegmentPostgresReadModelTest {
                     "contractField": {"name":"fieldC","type":"STRING"},
                     "operator": "EQUAL",
                     "value": "test1"
-                }
-            }'::jsonb,
-            '{
-                "fieldD":{
-                    "contractId": "$contractId",
-                    "contractField": {"name":"fieldD","type":"BOOLEAN"},
-                    "operator": "EQUAL",
-                    "value": "true"
                 }
             }'::jsonb)
         """.trimIndent())
@@ -186,14 +143,7 @@ class SegmentPostgresReadModelTest {
                         value = "test1",
                     ),
                 ),
-                exitConstraintFields = setOf(
-                    SegmentConstraint(
-                        contractId.toString(),
-                        ContractField("fieldB", ContractFieldType.BOOLEAN),
-                        SegmentConstraintOperator.EQUAL,
-                        value = "true",
-                    ),
-                ),
+                exitConstraintFields = emptySet(),
             ),
             Segment(
                 segmentId2,
@@ -210,14 +160,7 @@ class SegmentPostgresReadModelTest {
                         value = "test1",
                     ),
                 ),
-                exitConstraintFields = setOf(
-                    SegmentConstraint(
-                        contractId.toString(),
-                        ContractField("fieldD", ContractFieldType.BOOLEAN),
-                        SegmentConstraintOperator.EQUAL,
-                        value = "true",
-                    ),
-                ),
+                exitConstraintFields = emptySet(),
             ),
         )
 

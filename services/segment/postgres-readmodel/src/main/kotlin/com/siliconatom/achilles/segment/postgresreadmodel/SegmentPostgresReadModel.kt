@@ -18,14 +18,14 @@ class SegmentPostgresReadModel(
 ): SegmentRMRepository {
 
     private val GET_SEGMENT_SQL = """
-        SELECT name, description, grouping_keys, entry_constraint_fields, exit_constraint_fields
+        SELECT name, description, grouping_keys, constraint_fields
         FROM $tableName
         WHERE segment_id = ?
         LIMIT 1
     """.trimIndent()
 
     private val GET_ALL_SEGMENTS_SQL = """
-        SELECT segment_id, name, description, grouping_keys, entry_constraint_fields, exit_constraint_fields
+        SELECT segment_id, name, description, grouping_keys, constraint_fields
         FROM $tableName
     """.trimIndent()
 
@@ -44,25 +44,19 @@ class SegmentPostgresReadModel(
                     )
                     val groupingKeys = groupingKeysList.map { SegmentGroupingKey(it) }
 
-                    val entryConstraintFieldsMap = Json.decodeFromString(
+                    val constraintFieldsMap = Json.decodeFromString(
                         MapSerializer(String.serializer(), SegmentConstraint.serializer()),
-                        rs.getString("entry_constraint_fields"),
+                        rs.getString("constraint_fields"),
                     )
-                    val entryConstraintFields = entryConstraintFieldsMap.values.toSet()
-
-                    val exitConstraintFieldsMap = Json.decodeFromString(
-                        MapSerializer(String.serializer(), SegmentConstraint.serializer()),
-                        rs.getString("exit_constraint_fields"),
-                    )
-                    val exitConstraintFields = exitConstraintFieldsMap.values.toSet()
+                    val constraintFields = constraintFieldsMap.values.toSet()
 
                     return Segment(
                         segmentId,
                         rs.getString("name"),
                         rs.getString("description"),
                         groupingKeys,
-                        entryConstraintFields,
-                        exitConstraintFields,
+                        constraintFields,
+                        exitConstraintFields = emptySet(),
                     )
                 }
             }
@@ -81,17 +75,11 @@ class SegmentPostgresReadModel(
                         )
                         val groupingKeys = groupingKeysList.map { SegmentGroupingKey(it) }
 
-                        val entryConstraintFieldsMap = Json.decodeFromString(
+                        val constraintFieldsMap = Json.decodeFromString(
                             MapSerializer(String.serializer(), SegmentConstraint.serializer()),
-                            rs.getString("entry_constraint_fields"),
+                            rs.getString("constraint_fields"),
                         )
-                        val entryConstraintFields = entryConstraintFieldsMap.values.toSet()
-
-                        val exitConstraintFieldsMap = Json.decodeFromString(
-                            MapSerializer(String.serializer(), SegmentConstraint.serializer()),
-                            rs.getString("exit_constraint_fields"),
-                        )
-                        val exitConstraintFields = exitConstraintFieldsMap.values.toSet()
+                        val constraintFields = constraintFieldsMap.values.toSet()
 
                         segments.add(
                             Segment(
@@ -99,8 +87,8 @@ class SegmentPostgresReadModel(
                                 rs.getString("name"),
                                 rs.getString("description"),
                                 groupingKeys,
-                                entryConstraintFields,
-                                exitConstraintFields,
+                                constraintFields,
+                                exitConstraintFields = emptySet()
                             )
                         )
                     }
