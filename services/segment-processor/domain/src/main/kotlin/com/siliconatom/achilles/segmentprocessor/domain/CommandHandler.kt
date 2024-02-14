@@ -1,5 +1,6 @@
 package com.siliconatom.achilles.segmentprocessor.domain
 
+import com.siliconatom.achilles.segment.domain.PassConstraintResultStateDelta
 import com.siliconatom.achilles.segment.domain.Segment
 
 class CommandHandler(
@@ -21,7 +22,8 @@ class CommandHandler(
         val existingFieldsMap = segmentDataProcessorRepository.batchLoad(segmentGroups)
 
         val segmentGroupsToProgress = mutableMapOf<SegmentGroup, SegmentEventPayload>()
-        val segmentGroupsToSave = mutableMapOf<SegmentGroup, SegmentEventPayload>()
+        val segmentGroupsToSaveEntry = mutableMapOf<SegmentGroup, SegmentEventPayload>()
+        val segmentGroupsToSaveExit = mutableMapOf<SegmentGroup, SegmentEventPayload>()
         val segmentStateProgressedUpdates = mutableMapOf<SegmentGroup, SegmentStatePayload>()
 
         segmentsAssignedToContract.forEach {  segment ->
@@ -31,9 +33,9 @@ class CommandHandler(
             val existingFields = existingFieldsMap[segmentGroup]!!.eventPayload
             val stateFields = existingFieldsMap[segmentGroup]!!.statePayload
 
-            if (!segment.areConstraintsComplete(existingFields)) {
-                // TODO - this needs some additional unit tests since they are not caught on when they were being saved / progressed - probably an issue with what was being tested etc (things being finished or in progress state instead of just payload testing)
+            if (segment.containsStatefulConstraints()) {
                 val constraintValuesResult = segment.extractConstraintValuesFromEvent(command.contractId.toString(), command.event, stateFields)
+
                 val matchedFields = constraintValuesResult.approvedFields
                     .mapKeys { "${command.contractId}.${it.key}" }
                     .toMutableMap()
@@ -44,13 +46,17 @@ class CommandHandler(
 
                 existingFields.keys.forEach { eventKey ->
                     matchedFields.remove(eventKey)
-                    stateProgressedFields.remove(eventKey)
                 }
 
-                if (matchedFields.isNotEmpty()) {
-                    val allFields = existingFields + matchedFields
+                val exitedFields = constraintValuesResult.stateDeltaFields.entries
+                    .filter { it.value == PassConstraintResultStateDelta.EXITED }
+
+                val allFields = existingFields + matchedFields
+                if (exitedFields.isNotEmpty()) {
+                    segmentGroupsToSaveExit[segmentGroup] = allFields
+                } else if (matchedFields.isNotEmpty()) {
                     if (segment.areConstraintsComplete(allFields)) {
-                        segmentGroupsToSave[segmentGroup] = allFields
+                        segmentGroupsToSaveEntry[segmentGroup] = allFields
                     } else {
                         segmentGroupsToProgress[segmentGroup] = matchedFields
                     }
@@ -58,11 +64,41 @@ class CommandHandler(
                 if (stateProgressedFields.isNotEmpty()) {
                     segmentStateProgressedUpdates[segmentGroup] = stateProgressedFields
                 }
+            } else {
+                if (!segment.areConstraintsComplete(existingFields)) {
+                    // TODO - this needs some additional unit tests since they are not caught on when they were being saved / progressed - probably an issue with what was being tested etc (things being finished or in progress state instead of just payload testing)
+                    val constraintValuesResult = segment.extractConstraintValuesFromEvent(command.contractId.toString(), command.event, stateFields)
+                    val matchedFields = constraintValuesResult.approvedFields
+                        .mapKeys { "${command.contractId}.${it.key}" }
+                        .toMutableMap()
+
+                    val stateProgressedFields = constraintValuesResult.stateProgressedFields
+                        .mapKeys { "${command.contractId}.${it.key}" }
+                        .toMutableMap()
+
+                    existingFields.keys.forEach { eventKey ->
+                        matchedFields.remove(eventKey)
+                        stateProgressedFields.remove(eventKey)
+                    }
+
+                    if (matchedFields.isNotEmpty()) {
+                        val allFields = existingFields + matchedFields
+                        if (segment.areConstraintsComplete(allFields)) {
+                            segmentGroupsToSaveEntry[segmentGroup] = allFields
+                        } else {
+                            segmentGroupsToProgress[segmentGroup] = matchedFields
+                        }
+                    }
+                    if (stateProgressedFields.isNotEmpty()) {
+                        segmentStateProgressedUpdates[segmentGroup] = stateProgressedFields
+                    }
+                }
             }
 
         }
 
-        segmentDataProcessorRepository.saveEntry(segmentGroupsToSave)
+        segmentDataProcessorRepository.saveEntry(segmentGroupsToSaveEntry)
+        segmentDataProcessorRepository.saveExit(segmentGroupsToSaveExit)
         segmentDataProcessorRepository.progress(segmentGroupsToProgress, segmentStateProgressedUpdates)
     }
 

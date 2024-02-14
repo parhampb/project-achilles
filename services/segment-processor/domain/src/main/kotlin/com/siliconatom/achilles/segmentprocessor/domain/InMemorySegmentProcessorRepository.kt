@@ -90,6 +90,15 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
         return currentStatus == SegmentGroupCurrentStatus.ENTERED
     }
 
+    internal fun getGroupingKeyCurrentStatus(segmentId: UUID, groupingKeys: List<Any>): SegmentGroupCurrentStatus {
+        val internalSegmentGroup = InternalSegmentGroup(
+            segmentId,
+            groupingKeys,
+        )
+
+        return segmentGroupsCurrentStatus[internalSegmentGroup] ?: SegmentGroupCurrentStatus.PENDING
+    }
+
     internal fun setGroupingKeyMap(segmentId: UUID, groupingKeys: List<Any>, data: Map<String, Any?>, state: Map<String, Any> = emptyMap()) {
         val internalSegmentGroup = InternalSegmentGroup(
             segmentId,
@@ -98,6 +107,15 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
 
         currentFields[internalSegmentGroup] = data
         currentStateFields[internalSegmentGroup] = state
+    }
+
+    internal fun setGroupingKeyStatus(segmentId: UUID, groupingKeys: List<Any>, status: SegmentGroupCurrentStatus) {
+        val internalSegmentGroup = InternalSegmentGroup(
+            segmentId,
+            groupingKeys,
+        )
+
+        segmentGroupsCurrentStatus[internalSegmentGroup] = status
     }
 
 }
@@ -116,7 +134,7 @@ private data class InternalSegmentGroup(
     }
 }
 
-private enum class SegmentGroupCurrentStatus {
+internal enum class SegmentGroupCurrentStatus {
     PENDING,
     ENTERED,
     EXITED,

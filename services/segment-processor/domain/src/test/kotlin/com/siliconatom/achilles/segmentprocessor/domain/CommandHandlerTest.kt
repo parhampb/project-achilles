@@ -4,6 +4,7 @@ import com.siliconatom.achilles.contract.domain.ContractField
 import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.segment.domain.*
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import java.util.*
 import kotlin.test.assertEquals
@@ -405,6 +406,220 @@ class CommandHandlerTest {
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
         assertEquals(expected, actual)
+    }
+
+    @Nested
+    inner class WithMixedEntryAndExitOperators {
+        @BeforeEach
+        fun setup() {
+            segmentMain = segmentMain.copy(
+                entryConstraintFields = setOf(
+                    *segmentMain.entryConstraintFields.toTypedArray(),
+                    SegmentConstraint(
+                        contractId.toString(),
+                        ContractField("fieldSumGT", ContractFieldType.INTEGER),
+                        SegmentConstraintOperator.SUM_GREATER_THAN,
+                        "50",
+                    ),
+                    SegmentConstraint(
+                        contractId.toString(),
+                        ContractField("fieldSumLT", ContractFieldType.INTEGER),
+                        SegmentConstraintOperator.SUM_LESS_THAN,
+                        "100",
+                    ),
+                ),
+            )
+            repository = InMemorySegmentProcessorRepository()
+            commandHandler = CommandHandler(repository, segmentMain)
+        }
+
+        @Test
+        fun `given segment does not exist, when mixed stateful and stateless fields are calculate and all enter, then save fields and progress fields and set ENTERED status for the grouping key`() {
+            val command = ProcessEventCommand(contractId, mapOf(
+                Pair("fieldGK", "user1"),
+                Pair("fieldA", "valueA"),
+                Pair("fieldB", "valueB"),
+                Pair("fieldSumGT", 55L),
+                Pair("fieldSumLT", 55L),
+            ))
+
+            commandHandler.handle(command)
+
+            val expected = SegmentGroupPayloadResult(
+                eventPayload = mapOf(
+                    Pair("$contractId.fieldA", "valueA"),
+                    Pair("$contractId.fieldB", "valueB"),
+                    Pair("$contractId.fieldSumGT", 55L),
+                    Pair("$contractId.fieldSumLT", 55L),
+                ),
+                statePayload = mapOf(
+                    Pair("$contractId.fieldSumGT", 55L),
+                    Pair("$contractId.fieldSumLT", 55L),
+                )
+            )
+            val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
+            assertEquals(expected, actual)
+
+            assertEquals(SegmentGroupCurrentStatus.ENTERED, repository.getGroupingKeyCurrentStatus(segmentId, groupingKeysUser1))
+        }
+
+        @Test
+        fun `given segment does not exist, when mixed stateful and stateless fields are calculate and some enter, then progress field and set PENDING status for the grouping key`() {
+            val command = ProcessEventCommand(contractId, mapOf(
+                Pair("fieldGK", "user1"),
+                Pair("fieldA", "notEqualA"),
+                Pair("fieldB", "notEqualB"),
+                Pair("fieldSumGT", 55L),
+                Pair("fieldSumLT", 55L),
+            ))
+
+            commandHandler.handle(command)
+
+            val expected = SegmentGroupPayloadResult(
+                eventPayload = mapOf(
+                    Pair("$contractId.fieldSumGT", 55L),
+                    Pair("$contractId.fieldSumLT", 55L),
+                ),
+                statePayload = mapOf(
+                    Pair("$contractId.fieldSumGT", 55L),
+                    Pair("$contractId.fieldSumLT", 55L),
+                )
+            )
+            val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
+            assertEquals(expected, actual)
+
+            assertEquals(SegmentGroupCurrentStatus.PENDING, repository.getGroupingKeyCurrentStatus(segmentId, groupingKeysUser1))
+        }
+
+        @Test
+        fun `given segment does exist in pending state, when mixed stateful and stateless fields are calculate grouping key enters, then save fields and progress state fields and set ENTERED status for the grouping key`() {
+            repository.setGroupingKeyMap(
+                segmentId,
+                groupingKeysUser1,
+                data = mapOf(
+                    Pair("$contractId.fieldB", "valueB"),
+                    Pair("$contractId.fieldSumLT", 20L),
+                ),
+                state = mapOf(
+                    Pair("$contractId.fieldSumGT", 25L),
+                    Pair("$contractId.fieldSumLT", 30L),
+                )
+            )
+
+            val command = ProcessEventCommand(contractId, mapOf(
+                Pair("fieldGK", "user1"),
+                Pair("fieldA", "valueA"),
+                Pair("fieldSumGT", 55L),
+                Pair("fieldSumLT", 10L),
+            ))
+
+            commandHandler.handle(command)
+
+            val expected = SegmentGroupPayloadResult(
+                eventPayload = mapOf(
+                    Pair("$contractId.fieldA", "valueA"),
+                    Pair("$contractId.fieldB", "valueB"),
+                    Pair("$contractId.fieldSumGT", 80L),
+                    Pair("$contractId.fieldSumLT", 20L),
+                ),
+                statePayload = mapOf(
+                    Pair("$contractId.fieldSumGT", 80L),
+                    Pair("$contractId.fieldSumLT", 40L),
+                )
+            )
+            val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
+            assertEquals(expected, actual)
+
+            assertEquals(SegmentGroupCurrentStatus.ENTERED, repository.getGroupingKeyCurrentStatus(segmentId, groupingKeysUser1))
+        }
+
+        @Test
+        fun `given segment does exist in entered state, when mixed stateful and stateless fields are calculate grouping key maintains entry, then progress state fields and set ENTERED status for the grouping key`() {
+            repository.setGroupingKeyMap(
+                segmentId,
+                groupingKeysUser1,
+                data = mapOf(
+                    Pair("$contractId.fieldA", "valueA"),
+                    Pair("$contractId.fieldB", "valueB"),
+                    Pair("$contractId.fieldSumGT", 60L),
+                    Pair("$contractId.fieldSumLT", 20L),
+                ),
+                state = mapOf(
+                    Pair("$contractId.fieldSumGT", 80L),
+                    Pair("$contractId.fieldSumLT", 30L),
+                )
+            )
+            repository.setGroupingKeyStatus(segmentId, groupingKeysUser1, SegmentGroupCurrentStatus.ENTERED)
+
+            val command = ProcessEventCommand(contractId, mapOf(
+                Pair("fieldGK", "user1"),
+                Pair("fieldSumGT", 50L),
+                Pair("fieldSumLT", 10L),
+            ))
+
+            commandHandler.handle(command)
+
+            val expected = SegmentGroupPayloadResult(
+                eventPayload = mapOf(
+                    Pair("$contractId.fieldA", "valueA"),
+                    Pair("$contractId.fieldB", "valueB"),
+                    Pair("$contractId.fieldSumGT", 60L),
+                    Pair("$contractId.fieldSumLT", 20L),
+                ),
+                statePayload = mapOf(
+                    Pair("$contractId.fieldSumGT", 130L),
+                    Pair("$contractId.fieldSumLT", 40L),
+                )
+            )
+            val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
+            assertEquals(expected, actual)
+
+            assertEquals(SegmentGroupCurrentStatus.ENTERED, repository.getGroupingKeyCurrentStatus(segmentId, groupingKeysUser1))
+        }
+
+        @Test
+        fun `given segment does exist in entered state, when mixed stateful and stateless fields are calculate grouping key exits segment, then save fields and progress state fields and set EXITED status for the grouping key`() {
+            repository.setGroupingKeyMap(
+                segmentId,
+                groupingKeysUser1,
+                data = mapOf(
+                    Pair("$contractId.fieldA", "valueA"),
+                    Pair("$contractId.fieldB", "valueB"),
+                    Pair("$contractId.fieldSumGT", 60L),
+                    Pair("$contractId.fieldSumLT", 20L),
+                ),
+                state = mapOf(
+                    Pair("$contractId.fieldSumGT", 80L),
+                    Pair("$contractId.fieldSumLT", 30L),
+                )
+            )
+            repository.setGroupingKeyStatus(segmentId, groupingKeysUser1, SegmentGroupCurrentStatus.ENTERED)
+
+            val command = ProcessEventCommand(contractId, mapOf(
+                Pair("fieldGK", "user1"),
+                Pair("fieldSumGT", 50L),
+                Pair("fieldSumLT", 80L),
+            ))
+
+            commandHandler.handle(command)
+
+            val expected = SegmentGroupPayloadResult(
+                eventPayload = mapOf(
+                    Pair("$contractId.fieldA", "valueA"),
+                    Pair("$contractId.fieldB", "valueB"),
+                    Pair("$contractId.fieldSumGT", 60L),
+                    Pair("$contractId.fieldSumLT", 20L),
+                ),
+                statePayload = mapOf(
+                    Pair("$contractId.fieldSumGT", 130L),
+                    Pair("$contractId.fieldSumLT", 110L),
+                )
+            )
+            val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
+            assertEquals(expected, actual)
+
+            assertEquals(SegmentGroupCurrentStatus.EXITED, repository.getGroupingKeyCurrentStatus(segmentId, groupingKeysUser1))
+        }
     }
 
 }
