@@ -8,7 +8,6 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
     private var description = ""
     private val groupingKeys = mutableListOf<SegmentGroupingKey>()
     private val entryConstraints = mutableSetOf<SegmentConstraint>()
-    private val exitConstraints = mutableSetOf<SegmentConstraint>()
 
     init {
         registerHandler<SegmentCreatedEvent>(SegmentEvents.CREATE_SEGMENT_EVENT.name) {
@@ -20,9 +19,6 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
         }
         registerHandler<SegmentAddEntryConstraintEvent>(SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT.name) {
             entryConstraints.add(it.constraint)
-        }
-        registerHandler<SegmentAddExitConstraintEvent>(SegmentEvents.ADD_EXIT_CONSTRAINT_EVENT.name) {
-            exitConstraints.add(it.constraint)
         }
     }
 
@@ -51,16 +47,6 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
         if (entryConstraints.contains(constraint)) throw IllegalArgumentException()
 
         add(SegmentEvents.ADD_ENTRY_CONSTRAINT_EVENT.name, SegmentAddEntryConstraintEvent(constraint))
-    }
-
-    internal fun addExitConstraint(constraint: SegmentConstraint) {
-        if (groupingKeys.isEmpty()) throw IllegalArgumentException()
-
-        if (entryConstraints.isEmpty()) throw IllegalArgumentException()
-
-        if (exitConstraints.contains(constraint)) throw IllegalArgumentException()
-
-        add(SegmentEvents.ADD_EXIT_CONSTRAINT_EVENT.name, SegmentAddExitConstraintEvent(constraint))
     }
 
 }
