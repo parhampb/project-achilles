@@ -1,0 +1,592 @@
+{
+	"info": {
+		"_postman_id": "308d71af-8611-4735-a6d9-7c8efd929720",
+		"name": "Achilles API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "15170462"
+	},
+	"item": [
+		{
+			"name": "Contracts",
+			"item": [
+				{
+					"name": "Create Contract",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('contractId', jsonData.contractId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"parham test\",\n    \"description\": \"parham test description\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9000/contracts",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9000",
+							"path": [
+								"contracts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Contract Fields",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"addedFields\": [\n    {\n      \"name\": \"userId\",\n      \"type\": \"INTEGER\"\n    },\n    {\n      \"name\": \"fieldA\",\n      \"type\": \"STRING\"\n    },\n    {\n      \"name\": \"purchaseAmount\",\n      \"type\": \"INTEGER\"\n    },\n    {\n      \"name\": \"loginAmount\",\n      \"type\": \"INTEGER\"\n    }\n  ],\n  \"removedFields\": [],\n  \"renamedFields\": {}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9000/contracts/{{contractId}}/fields",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9000",
+							"path": [
+								"contracts",
+								"{{contractId}}",
+								"fields"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Contracts",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9000/contracts",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9000",
+							"path": [
+								"contracts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Contract Details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:9000/contracts/{{contractId}}",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9000",
+							"path": [
+								"contracts",
+								"{{contractId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Segments",
+			"item": [
+				{
+					"name": "Create Segment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('segmentId', jsonData.segmentId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"parham test\",\n    \"description\": \"parham test description\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9002/segments",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9002",
+							"path": [
+								"segments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Segment Grouping Keys",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"groupingKeys\": [\n    {\n      \"contractField\": {\n        \"name\": \"userId\",\n        \"type\": \"INTEGER\"\n      }\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9002/segments/{{segmentId}}/grouping-keys",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9002",
+							"path": [
+								"segments",
+								"{{segmentId}}",
+								"grouping-keys"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Segment Constraints",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"addedConstraints\": [\n    {\n      \"contractId\": \"{{contractId}}\",\n      \"contractField\": {\n        \"name\": \"fieldA\",\n        \"type\": \"STRING\"\n      },\n      \"operator\": \"EQUAL\",\n      \"value\": \"test-user-1-equal\"\n    },\n    {\n      \"contractId\": \"{{contractId}}\",\n      \"contractField\": {\n        \"name\": \"purchaseAmount\",\n        \"type\": \"INTEGER\"\n      },\n      \"operator\": \"SUM_GREATER_THAN\",\n      \"value\": \"100\"\n    },\n    {\n      \"contractId\": \"{{contractId}}\",\n      \"contractField\": {\n        \"name\": \"loginAmount\",\n        \"type\": \"INTEGER\"\n      },\n      \"operator\": \"SUM_LESS_THAN\",\n      \"value\": \"100\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9002/segments/{{segmentId}}/constraints",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9002",
+							"path": [
+								"segments",
+								"{{segmentId}}",
+								"constraints"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Fallow Groups",
+			"item": [
+				{
+					"name": "Create Fallow Group",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('fallowGroupId', jsonData.fallowGroupId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"parham test\",\n    \"description\": \"parham test description\",\n    \"segmentId\": \"{{segmentId}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9003/fallow-groups",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9003",
+							"path": [
+								"fallow-groups"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Set Fallow Group Inclusion Percentage",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"percentageInclusion\": 75,\n  \"randomSeed\": 415149281\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9003/fallow-groups/{{fallowGroupId}}/inclusion-percentage",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9003",
+							"path": [
+								"fallow-groups",
+								"{{fallowGroupId}}",
+								"inclusion-percentage"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Data Ingest",
+			"item": [
+				{
+					"name": "Value Not Equal",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"contractId\": \"{{contractId}}\",\n    \"userId\": 10,\n    \"fieldA\": \"not-equal\",\n    \"purchaseAmount\": 1,\n    \"loginAmount\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9001/ingest",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9001",
+							"path": [
+								"ingest"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Value Equal",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"contractId\": \"{{contractId}}\",\n    \"userId\": 20,\n    \"fieldA\": \"test-user-1-equal\",\n    \"purchaseAmount\": 1,\n    \"loginAmount\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9001/ingest",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9001",
+							"path": [
+								"ingest"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Value Sum Entry",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"contractId\": \"{{contractId}}\",\n    \"userId\": 20,\n    \"fieldA\": \"test-user-1-equal\",\n    \"purchaseAmount\": 150,\n    \"loginAmount\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9001/ingest",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9001",
+							"path": [
+								"ingest"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Value Sum Exit",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"contractId\": \"{{contractId}}\",\n    \"userId\": 20,\n    \"fieldA\": \"test-user-1-equal\",\n    \"purchaseAmount\": 1,\n    \"loginAmount\": 150\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:9001/ingest",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "9001",
+							"path": [
+								"ingest"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "apikey",
+		"apikey": [
+			{
+				"key": "value",
+				"value": "Fake token",
+				"type": "string"
+			},
+			{
+				"key": "key",
+				"value": "Authorization",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:9000",
+			"type": "string"
+		},
+		{
+			"key": "contractId",
+			"value": ""
+		},
+		{
+			"key": "segmentId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "fallowGroupId",
+			"value": ""
+		}
+	]
+}
