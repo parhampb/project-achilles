@@ -34,6 +34,7 @@ internal data class PassConstraintResult(
 
 @Serializable
 data class SegmentConstraint(
+    val id: String,
     val contractId: String,
     val contractField: ContractField,
     val operator: SegmentConstraintOperator,
@@ -208,7 +209,7 @@ data class Segment(
 ) {
 
     private val constraintFullyQualifiedNames = constraintFields.map {
-        "${it.contractId}.${it.contractField.name}"
+        "${it.id}.${it.contractField.name}"
     }.toSet()
 
     fun isContractIdPartOfSegment(contractId: String): Boolean {
@@ -255,7 +256,7 @@ data class Segment(
         val segmentApprovedFields = mutableMapOf<String, Any?>()
         val segmentStateUpdatedFields = mutableMapOf<String, Any>()
         val segmentStateDeltaFields = mutableMapOf<String, PassConstraintResultStateDelta>()
-        val constraintContractIds = constraintFields.filter { it.contractId == contractId }.toSet()
+        val constraintContractIds = constraintFields.filter { it.contractId == contractId }
 
         if (constraintContractIds.isEmpty()) {
             return SegmentConstraintFieldsResult(
@@ -267,16 +268,18 @@ data class Segment(
 
         constraintContractIds.forEach { constraint ->
             val fieldValue = event[constraint.contractField.name]
-            val currentFieldValue = currentState["$contractId.${constraint.contractField.name}"]
+            val currentFieldValue = currentState["${constraint.id}.${constraint.contractField.name}"]
 
             val passConstraintResult = constraint.doesFieldPassConstraint(fieldValue, currentFieldValue)
 
-            segmentStateDeltaFields[constraint.contractField.name] = passConstraintResult.stateDelta
+            val fieldKey = "${constraint.id}.${constraint.contractField.name}"
+
+            segmentStateDeltaFields[fieldKey] = passConstraintResult.stateDelta
             if (passConstraintResult.fieldPassed) {
-                segmentApprovedFields[constraint.contractField.name] = passConstraintResult.stateUpdate ?: fieldValue
+                segmentApprovedFields[fieldKey] = passConstraintResult.stateUpdate ?: fieldValue
             }
             if (passConstraintResult.stateUpdate != null) {
-                segmentStateUpdatedFields[constraint.contractField.name] = passConstraintResult.stateUpdate
+                segmentStateUpdatedFields[fieldKey] = passConstraintResult.stateUpdate
             }
         }
 

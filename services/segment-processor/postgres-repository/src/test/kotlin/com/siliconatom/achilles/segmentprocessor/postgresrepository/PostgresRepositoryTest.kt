@@ -35,18 +35,21 @@ class PostgresRepositoryTest {
         groupingKeysConstraints,
         constraintFields = setOf(
             SegmentConstraint(
+                "constraintId1",
                 contractId,
                 ContractField("fieldA", ContractFieldType.STRING),
                 SegmentConstraintOperator.EQUAL,
                 "valueA",
             ),
             SegmentConstraint(
+                "constraintId2",
                 contractId,
                 ContractField("fieldB", ContractFieldType.INTEGER),
                 SegmentConstraintOperator.EQUAL,
                 "10",
             ),
             SegmentConstraint(
+                "constraintId3",
                 contractId,
                 ContractField("fieldC", ContractFieldType.DECIMAL),
                 SegmentConstraintOperator.EQUAL,

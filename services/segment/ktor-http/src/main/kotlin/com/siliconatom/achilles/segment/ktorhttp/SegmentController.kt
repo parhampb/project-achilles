@@ -1,9 +1,8 @@
 package com.siliconatom.achilles.segment.ktorhttp
 
+import com.siliconatom.achilles.common.IdGeneratorService
 import com.siliconatom.achilles.common.http.auth.Auth
-import com.siliconatom.achilles.segment.domain.GetSegmentQuery
-import com.siliconatom.achilles.segment.domain.SegmentCommandHandler
-import com.siliconatom.achilles.segment.domain.SegmentQueryHandler
+import com.siliconatom.achilles.segment.domain.*
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.request.*
@@ -13,6 +12,7 @@ import java.util.*
 
 class SegmentController<T>(
     private val authHandler: Auth,
+    private val idGeneratorService: IdGeneratorService,
     private val commandHandler: SegmentCommandHandler<T>,
     private val queryHandler: SegmentQueryHandler,
 ): Controller {
@@ -69,7 +69,16 @@ class SegmentController<T>(
                         val segmentId = UUID.fromString(segmentIdString)
 
                         val request = call.receive<UpdateSegmentConstraintsRequest>()
-                        val command = request.toCommand(segmentId)
+                        val addedConstraints = request.addedConstraints.map {
+                            SegmentConstraint(
+                                id = idGeneratorService.generate().toString(),
+                                it.contractId,
+                                it.contractField,
+                                it.operator,
+                                it.value,
+                            )
+                        }
+                        val command = AddSegmentConstraintsCommand(segmentId, addedConstraints)
                         commandHandler.handle(command)
 
                         call.respond(HttpStatusCode.Accepted)

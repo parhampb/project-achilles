@@ -37,11 +37,9 @@ class CommandHandler(
                 val constraintValuesResult = segment.extractConstraintValuesFromEvent(command.contractId.toString(), command.event, stateFields)
 
                 val matchedFields = constraintValuesResult.approvedFields
-                    .mapKeys { "${command.contractId}.${it.key}" }
                     .toMutableMap()
 
                 val stateProgressedFields = constraintValuesResult.stateProgressedFields
-                    .mapKeys { "${command.contractId}.${it.key}" }
                     .toMutableMap()
 
                 existingFields.keys.forEach { eventKey ->
@@ -69,11 +67,9 @@ class CommandHandler(
                     // TODO - this needs some additional unit tests since they are not caught on when they were being saved / progressed - probably an issue with what was being tested etc (things being finished or in progress state instead of just payload testing)
                     val constraintValuesResult = segment.extractConstraintValuesFromEvent(command.contractId.toString(), command.event, stateFields)
                     val matchedFields = constraintValuesResult.approvedFields
-                        .mapKeys { "${command.contractId}.${it.key}" }
                         .toMutableMap()
 
                     val stateProgressedFields = constraintValuesResult.stateProgressedFields
-                        .mapKeys { "${command.contractId}.${it.key}" }
                         .toMutableMap()
 
                     existingFields.keys.forEach { eventKey ->

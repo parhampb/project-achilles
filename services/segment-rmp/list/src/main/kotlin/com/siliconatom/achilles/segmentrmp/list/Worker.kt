@@ -84,7 +84,7 @@ class Worker<T>(
                 addedFields.value = json.encodeToString(
                     MapSerializer(String.serializer(), SegmentConstraint.serializer()),
                     mapOf(Pair(
-                        "${payload.constraint.contractId}.${payload.constraint.contractField.name}",
+                        payload.constraint.id,
                         payload.constraint,
                     ))
                 )

@@ -40,6 +40,7 @@ fun main() {
 
     val contractController = SegmentController(
         FakeAuthHandler(),
+        IdGeneratorServiceImpl(),
         commandHandler,
         queryHandler,
     )

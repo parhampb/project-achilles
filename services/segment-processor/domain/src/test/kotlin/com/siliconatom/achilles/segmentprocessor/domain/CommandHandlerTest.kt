@@ -22,6 +22,10 @@ class CommandHandlerTest {
     private val groupingKeysConstraints = listOf(SegmentGroupingKey(ContractField("fieldGK", ContractFieldType.STRING)))
     private val groupingKeysUser1 = listOf("user1")
 
+    private val constraintId1 = UUID.randomUUID().toString()
+    private val constraintId2 = UUID.randomUUID().toString()
+    private val constraintId3 = UUID.randomUUID().toString()
+
     private val contractId = UUID.randomUUID()
 
     @BeforeEach
@@ -33,12 +37,14 @@ class CommandHandlerTest {
             groupingKeysConstraints,
             constraintFields = setOf(
                 SegmentConstraint(
+                    constraintId1,
                     contractId.toString(),
                     ContractField("fieldA", ContractFieldType.STRING),
                     SegmentConstraintOperator.EQUAL,
                     "valueA",
                 ),
                 SegmentConstraint(
+                    constraintId2,
                     contractId.toString(),
                     ContractField("fieldB", ContractFieldType.STRING),
                     SegmentConstraintOperator.EQUAL,
@@ -60,7 +66,7 @@ class CommandHandlerTest {
 
         commandHandler.handle(command)
 
-        val expected = mapOf(Pair("$contractId.fieldA", "valueA"))
+        val expected = mapOf(Pair("$constraintId1.fieldA", "valueA"))
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
         assertEquals(expected, actual?.eventPayload)
@@ -82,12 +88,13 @@ class CommandHandlerTest {
 
     @Test
     fun `given field events, when event progresses with new fields only, then new fields are saved in repository`() {
-        repository.setGroupingKeyMap(segmentId, groupingKeysUser1, mapOf(Pair("$contractId.fieldA", "valueA")))
+        repository.setGroupingKeyMap(segmentId, groupingKeysUser1, mapOf(Pair("$constraintId1.fieldA", "valueA")))
 
         segmentMain = segmentMain.copy(
             constraintFields = setOf(
                 *segmentMain.constraintFields.toTypedArray(),
                 SegmentConstraint(
+                    constraintId3,
                     contractId.toString(),
                     ContractField("fieldTemp", ContractFieldType.STRING),
                     SegmentConstraintOperator.EQUAL,
@@ -105,8 +112,8 @@ class CommandHandlerTest {
         commandHandler.handle(command)
 
         val expected = mapOf(
-            Pair("$contractId.fieldA", "valueA"),
-            Pair("$contractId.fieldTemp", "valueTemp"),
+            Pair("$constraintId1.fieldA", "valueA"),
+            Pair("$constraintId3.fieldTemp", "valueTemp"),
         )
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
@@ -115,12 +122,13 @@ class CommandHandlerTest {
 
     @Test
     fun `given field events, when event progresses with old and new fields, then old fields are retained and new fields are saved in repository`() {
-        repository.setGroupingKeyMap(segmentId, groupingKeysUser1, mapOf(Pair("$contractId.fieldA", "valueA")))
+        repository.setGroupingKeyMap(segmentId, groupingKeysUser1, mapOf(Pair("$constraintId1.fieldA", "valueA")))
 
         segmentMain = segmentMain.copy(
             constraintFields = setOf(
                 *segmentMain.constraintFields.toTypedArray(),
                 SegmentConstraint(
+                    constraintId3,
                     contractId.toString(),
                     ContractField("fieldTemp", ContractFieldType.STRING),
                     SegmentConstraintOperator.EQUAL,
@@ -139,8 +147,8 @@ class CommandHandlerTest {
         commandHandler.handle(command)
 
         val expected = mapOf(
-            Pair("$contractId.fieldA", "valueA"),
-            Pair("$contractId.fieldTemp", "valueTemp"),
+            Pair("$constraintId1.fieldA", "valueA"),
+            Pair("$constraintId3.fieldTemp", "valueTemp"),
         )
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
@@ -158,8 +166,8 @@ class CommandHandlerTest {
         commandHandler.handle(command)
 
         val expectedData = mapOf(
-            Pair("$contractId.fieldA", "valueA"),
-            Pair("$contractId.fieldB", "valueB"),
+            Pair("$constraintId1.fieldA", "valueA"),
+            Pair("$constraintId2.fieldB", "valueB"),
         )
         val actualData = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
@@ -169,7 +177,7 @@ class CommandHandlerTest {
 
     @Test
     fun `given field events, when event is saved, then old field values are retained and new fields are saved in repository and completed is set to true`() {
-        repository.setGroupingKeyMap(segmentId, groupingKeysUser1, mapOf(Pair("$contractId.fieldA", "valueA")))
+        repository.setGroupingKeyMap(segmentId, groupingKeysUser1, mapOf(Pair("$constraintId1.fieldA", "valueA")))
 
         val command = ProcessEventCommand(contractId, mapOf(
             Pair("fieldGK", "user1"),
@@ -180,8 +188,8 @@ class CommandHandlerTest {
         commandHandler.handle(command)
 
         val expectedData = mapOf(
-            Pair("$contractId.fieldA", "valueA"),
-            Pair("$contractId.fieldB", "valueB"),
+            Pair("$constraintId1.fieldA", "valueA"),
+            Pair("$constraintId2.fieldB", "valueB"),
         )
         val actualData = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
@@ -199,6 +207,7 @@ class CommandHandlerTest {
             groupingKeysConstraints,
             constraintFields = setOf(
                 SegmentConstraint(
+                    constraintId3,
                     contractId.toString(),
                     ContractField("fieldC", ContractFieldType.STRING),
                     SegmentConstraintOperator.EQUAL,
@@ -218,15 +227,15 @@ class CommandHandlerTest {
         commandHandler.handle(command)
 
         val expectedDataMain = mapOf(
-            Pair("$contractId.fieldA", "valueA"),
-            Pair("$contractId.fieldB", "valueB"),
+            Pair("$constraintId1.fieldA", "valueA"),
+            Pair("$constraintId2.fieldB", "valueB"),
         )
         val actualDataMain = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
         assertEquals(expectedDataMain, actualDataMain?.eventPayload)
         assertTrue(repository.isGroupingKeyCompleted(segmentId, groupingKeysUser1))
 
         val expectedDataSecondary = mapOf(
-            Pair("$contractId.fieldC", "valueC"),
+            Pair("$constraintId3.fieldC", "valueC"),
         )
         val actualDataSecondary = repository.getGroupingKeyMap(segmentIdSecondary, groupingKeysUser1)
         assertEquals(expectedDataSecondary, actualDataSecondary?.eventPayload)
@@ -244,6 +253,7 @@ class CommandHandlerTest {
             groupingKeysConstraintsSecondary,
             constraintFields = setOf(
                 SegmentConstraint(
+                    constraintId3,
                     contractId.toString(),
                     ContractField("fieldC", ContractFieldType.STRING),
                     SegmentConstraintOperator.EQUAL,
@@ -263,8 +273,8 @@ class CommandHandlerTest {
         commandHandler.handle(command)
 
         val expectedDataMain = mapOf(
-            Pair("$contractId.fieldA", "valueA"),
-            Pair("$contractId.fieldB", "valueB"),
+            Pair("$constraintId1.fieldA", "valueA"),
+            Pair("$constraintId2.fieldB", "valueB"),
         )
         val actualDataMain = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
         assertEquals(expectedDataMain, actualDataMain?.eventPayload)
@@ -296,6 +306,7 @@ class CommandHandlerTest {
             constraintFields = setOf(
                 *segmentMain.constraintFields.toTypedArray(),
                 SegmentConstraint(
+                    constraintId3,
                     contractId.toString(),
                     ContractField("fieldTemp", ContractFieldType.INTEGER),
                     SegmentConstraintOperator.SUM_GREATER_THAN,
@@ -317,10 +328,10 @@ class CommandHandlerTest {
 
         val expected = SegmentGroupPayloadResult(
             eventPayload = mapOf(
-                Pair("$contractId.fieldA", "valueA"),
-                Pair("$contractId.fieldB", "valueB"),
+                Pair("$constraintId1.fieldA", "valueA"),
+                Pair("$constraintId2.fieldB", "valueB"),
             ),
-            statePayload = mapOf(Pair("$contractId.fieldTemp", 50L))
+            statePayload = mapOf(Pair("$constraintId3.fieldTemp", 50L))
         )
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
@@ -333,6 +344,7 @@ class CommandHandlerTest {
             constraintFields = setOf(
                 *segmentMain.constraintFields.toTypedArray(),
                 SegmentConstraint(
+                    constraintId3,
                     contractId.toString(),
                     ContractField("fieldTemp", ContractFieldType.INTEGER),
                     SegmentConstraintOperator.SUM_GREATER_THAN,
@@ -346,8 +358,8 @@ class CommandHandlerTest {
         repository.setGroupingKeyMap(
             segmentId,
             groupingKeysUser1,
-            data = mapOf(Pair("$contractId.fieldA", "valueA")),
-            state = mapOf(Pair("$contractId.fieldTemp", 25L))
+            data = mapOf(Pair("$constraintId1.fieldA", "valueA")),
+            state = mapOf(Pair("$constraintId3.fieldTemp", 25L))
         )
 
         val command = ProcessEventCommand(contractId, mapOf(
@@ -361,10 +373,10 @@ class CommandHandlerTest {
 
         val expected = SegmentGroupPayloadResult(
             eventPayload = mapOf(
-                Pair("$contractId.fieldA", "valueA"),
-                Pair("$contractId.fieldB", "valueB"),
+                Pair("$constraintId1.fieldA", "valueA"),
+                Pair("$constraintId2.fieldB", "valueB"),
             ),
-            statePayload = mapOf(Pair("$contractId.fieldTemp", 75L))
+            statePayload = mapOf(Pair("$constraintId3.fieldTemp", 75L))
         )
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
@@ -377,6 +389,7 @@ class CommandHandlerTest {
             constraintFields = setOf(
                 *segmentMain.constraintFields.toTypedArray(),
                 SegmentConstraint(
+                    constraintId3,
                     contractId.toString(),
                     ContractField("fieldTemp", ContractFieldType.INTEGER),
                     SegmentConstraintOperator.SUM_GREATER_THAN,
@@ -398,7 +411,43 @@ class CommandHandlerTest {
 
         val expected = SegmentGroupPayloadResult(
             eventPayload = emptyMap(),
-            statePayload = mapOf(Pair("$contractId.fieldTemp", 50L))
+            statePayload = mapOf(Pair("$constraintId3.fieldTemp", 50L))
+        )
+        val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
+
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `given segment exists, when same operator is used on same field with different values and fields satisfy constraint, then save the fields`() {
+        segmentMain = segmentMain.copy(
+            constraintFields = setOf(
+                *segmentMain.constraintFields.toTypedArray(),
+                SegmentConstraint(
+                    constraintId3,
+                    contractId.toString(),
+                    ContractField("fieldA", ContractFieldType.STRING),
+                    SegmentConstraintOperator.NOT_EQUAL,
+                    "NOT_EQUAL_THIS",
+                ),
+            )
+        )
+        repository = InMemorySegmentProcessorRepository()
+        commandHandler = CommandHandler(repository, segmentMain)
+
+        val command = ProcessEventCommand(contractId, mapOf(
+            Pair("fieldGK", "user1"),
+            Pair("fieldA", "valueA"),
+        ))
+
+        commandHandler.handle(command)
+
+        val expected = SegmentGroupPayloadResult(
+            eventPayload = mapOf(
+                Pair("$constraintId1.fieldA", "valueA"),
+                Pair("$constraintId3.fieldA", "valueA"),
+            ),
+            statePayload = emptyMap()
         )
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
@@ -407,18 +456,23 @@ class CommandHandlerTest {
 
     @Nested
     inner class WithMixedEntryAndExitOperators {
+
+        private val constraintId4 = UUID.randomUUID().toString()
+
         @BeforeEach
         fun setup() {
             segmentMain = segmentMain.copy(
                 constraintFields = setOf(
                     *segmentMain.constraintFields.toTypedArray(),
                     SegmentConstraint(
+                        constraintId3,
                         contractId.toString(),
                         ContractField("fieldSumGT", ContractFieldType.INTEGER),
                         SegmentConstraintOperator.SUM_GREATER_THAN,
                         "50",
                     ),
                     SegmentConstraint(
+                        constraintId4,
                         contractId.toString(),
                         ContractField("fieldSumLT", ContractFieldType.INTEGER),
                         SegmentConstraintOperator.SUM_LESS_THAN,
@@ -444,14 +498,14 @@ class CommandHandlerTest {
 
             val expected = SegmentGroupPayloadResult(
                 eventPayload = mapOf(
-                    Pair("$contractId.fieldA", "valueA"),
-                    Pair("$contractId.fieldB", "valueB"),
-                    Pair("$contractId.fieldSumGT", 55L),
-                    Pair("$contractId.fieldSumLT", 55L),
+                    Pair("$constraintId1.fieldA", "valueA"),
+                    Pair("$constraintId2.fieldB", "valueB"),
+                    Pair("$constraintId3.fieldSumGT", 55L),
+                    Pair("$constraintId4.fieldSumLT", 55L),
                 ),
                 statePayload = mapOf(
-                    Pair("$contractId.fieldSumGT", 55L),
-                    Pair("$contractId.fieldSumLT", 55L),
+                    Pair("$constraintId3.fieldSumGT", 55L),
+                    Pair("$constraintId4.fieldSumLT", 55L),
                 )
             )
             val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
@@ -474,12 +528,12 @@ class CommandHandlerTest {
 
             val expected = SegmentGroupPayloadResult(
                 eventPayload = mapOf(
-                    Pair("$contractId.fieldSumGT", 55L),
-                    Pair("$contractId.fieldSumLT", 55L),
+                    Pair("$constraintId3.fieldSumGT", 55L),
+                    Pair("$constraintId4.fieldSumLT", 55L),
                 ),
                 statePayload = mapOf(
-                    Pair("$contractId.fieldSumGT", 55L),
-                    Pair("$contractId.fieldSumLT", 55L),
+                    Pair("$constraintId3.fieldSumGT", 55L),
+                    Pair("$constraintId4.fieldSumLT", 55L),
                 )
             )
             val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
@@ -494,12 +548,12 @@ class CommandHandlerTest {
                 segmentId,
                 groupingKeysUser1,
                 data = mapOf(
-                    Pair("$contractId.fieldB", "valueB"),
-                    Pair("$contractId.fieldSumLT", 20L),
+                    Pair("$constraintId2.fieldB", "valueB"),
+                    Pair("$constraintId4.fieldSumLT", 20L),
                 ),
                 state = mapOf(
-                    Pair("$contractId.fieldSumGT", 25L),
-                    Pair("$contractId.fieldSumLT", 30L),
+                    Pair("$constraintId3.fieldSumGT", 25L),
+                    Pair("$constraintId4.fieldSumLT", 30L),
                 )
             )
 
@@ -514,14 +568,14 @@ class CommandHandlerTest {
 
             val expected = SegmentGroupPayloadResult(
                 eventPayload = mapOf(
-                    Pair("$contractId.fieldA", "valueA"),
-                    Pair("$contractId.fieldB", "valueB"),
-                    Pair("$contractId.fieldSumGT", 80L),
-                    Pair("$contractId.fieldSumLT", 20L),
+                    Pair("$constraintId1.fieldA", "valueA"),
+                    Pair("$constraintId2.fieldB", "valueB"),
+                    Pair("$constraintId3.fieldSumGT", 80L),
+                    Pair("$constraintId4.fieldSumLT", 20L),
                 ),
                 statePayload = mapOf(
-                    Pair("$contractId.fieldSumGT", 80L),
-                    Pair("$contractId.fieldSumLT", 40L),
+                    Pair("$constraintId3.fieldSumGT", 80L),
+                    Pair("$constraintId4.fieldSumLT", 40L),
                 )
             )
             val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
@@ -536,14 +590,14 @@ class CommandHandlerTest {
                 segmentId,
                 groupingKeysUser1,
                 data = mapOf(
-                    Pair("$contractId.fieldA", "valueA"),
-                    Pair("$contractId.fieldB", "valueB"),
-                    Pair("$contractId.fieldSumGT", 60L),
-                    Pair("$contractId.fieldSumLT", 20L),
+                    Pair("$constraintId1.fieldA", "valueA"),
+                    Pair("$constraintId2.fieldB", "valueB"),
+                    Pair("$constraintId3.fieldSumGT", 60L),
+                    Pair("$constraintId4.fieldSumLT", 20L),
                 ),
                 state = mapOf(
-                    Pair("$contractId.fieldSumGT", 80L),
-                    Pair("$contractId.fieldSumLT", 30L),
+                    Pair("$constraintId3.fieldSumGT", 80L),
+                    Pair("$constraintId4.fieldSumLT", 30L),
                 )
             )
             repository.setGroupingKeyStatus(segmentId, groupingKeysUser1, SegmentGroupCurrentStatus.ENTERED)
@@ -558,14 +612,14 @@ class CommandHandlerTest {
 
             val expected = SegmentGroupPayloadResult(
                 eventPayload = mapOf(
-                    Pair("$contractId.fieldA", "valueA"),
-                    Pair("$contractId.fieldB", "valueB"),
-                    Pair("$contractId.fieldSumGT", 60L),
-                    Pair("$contractId.fieldSumLT", 20L),
+                    Pair("$constraintId1.fieldA", "valueA"),
+                    Pair("$constraintId2.fieldB", "valueB"),
+                    Pair("$constraintId3.fieldSumGT", 60L),
+                    Pair("$constraintId4.fieldSumLT", 20L),
                 ),
                 statePayload = mapOf(
-                    Pair("$contractId.fieldSumGT", 130L),
-                    Pair("$contractId.fieldSumLT", 40L),
+                    Pair("$constraintId3.fieldSumGT", 130L),
+                    Pair("$constraintId4.fieldSumLT", 40L),
                 )
             )
             val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
@@ -580,14 +634,14 @@ class CommandHandlerTest {
                 segmentId,
                 groupingKeysUser1,
                 data = mapOf(
-                    Pair("$contractId.fieldA", "valueA"),
-                    Pair("$contractId.fieldB", "valueB"),
-                    Pair("$contractId.fieldSumGT", 60L),
-                    Pair("$contractId.fieldSumLT", 20L),
+                    Pair("$constraintId1.fieldA", "valueA"),
+                    Pair("$constraintId2.fieldB", "valueB"),
+                    Pair("$constraintId3.fieldSumGT", 60L),
+                    Pair("$constraintId4.fieldSumLT", 20L),
                 ),
                 state = mapOf(
-                    Pair("$contractId.fieldSumGT", 80L),
-                    Pair("$contractId.fieldSumLT", 30L),
+                    Pair("$constraintId3.fieldSumGT", 80L),
+                    Pair("$constraintId4.fieldSumLT", 30L),
                 )
             )
             repository.setGroupingKeyStatus(segmentId, groupingKeysUser1, SegmentGroupCurrentStatus.ENTERED)
@@ -602,14 +656,14 @@ class CommandHandlerTest {
 
             val expected = SegmentGroupPayloadResult(
                 eventPayload = mapOf(
-                    Pair("$contractId.fieldA", "valueA"),
-                    Pair("$contractId.fieldB", "valueB"),
-                    Pair("$contractId.fieldSumGT", 60L),
-                    Pair("$contractId.fieldSumLT", 20L),
+                    Pair("$constraintId1.fieldA", "valueA"),
+                    Pair("$constraintId2.fieldB", "valueB"),
+                    Pair("$constraintId3.fieldSumGT", 60L),
+                    Pair("$constraintId4.fieldSumLT", 20L),
                 ),
                 statePayload = mapOf(
-                    Pair("$contractId.fieldSumGT", 130L),
-                    Pair("$contractId.fieldSumLT", 110L),
+                    Pair("$constraintId3.fieldSumGT", 130L),
+                    Pair("$constraintId4.fieldSumLT", 110L),
                 )
             )
             val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)

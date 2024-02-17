@@ -42,13 +42,15 @@ class SegmentPostgresReadModelTest {
                 {"name":"fieldE","type":"INTEGER"}
             ]'::jsonb,
             '{
-                "fieldA":{
+                "constraintId":{
+                    "id": "constraintId",
                     "contractId": "$contractId",
                     "contractField": {"name":"fieldA","type":"STRING"},
                     "operator": "EQUAL",
                     "value": "test1"
                 },
-                "fieldB":{
+                "constraintId2":{
+                    "id": "constraintId2",
                     "contractId": "$contractId",
                     "contractField": {"name":"fieldB","type":"INTEGER"},
                     "operator": "GREATER_THAN",
@@ -69,12 +71,14 @@ class SegmentPostgresReadModelTest {
             ),
             constraintFields = setOf(
                 SegmentConstraint(
+                    "constraintId",
                     contractId.toString(),
                     ContractField("fieldA", ContractFieldType.STRING),
                     SegmentConstraintOperator.EQUAL,
                     value = "test1",
                 ),
                 SegmentConstraint(
+                    "constraintId2",
                     contractId.toString(),
                     ContractField("fieldB", ContractFieldType.INTEGER),
                     SegmentConstraintOperator.GREATER_THAN,
@@ -104,7 +108,8 @@ class SegmentPostgresReadModelTest {
                 {"name":"fieldE","type":"STRING"}
             ]'::jsonb,
             '{
-                "fieldA":{
+                "constraintId":{
+                    "id": "constraintId",
                     "contractId": "$contractId",
                     "contractField": {"name":"fieldA","type":"STRING"},
                     "operator": "EQUAL",
@@ -115,7 +120,8 @@ class SegmentPostgresReadModelTest {
                 {"name":"fieldE","type":"STRING"}
             ]'::jsonb,
             '{
-                "fieldC":{
+                "constraintId2":{
+                    "id": "constraintId2",
                     "contractId": "$contractId",
                     "contractField": {"name":"fieldC","type":"STRING"},
                     "operator": "EQUAL",
@@ -136,6 +142,7 @@ class SegmentPostgresReadModelTest {
                 ),
                 constraintFields = setOf(
                     SegmentConstraint(
+                        "constraintId",
                         contractId.toString(),
                         ContractField("fieldA", ContractFieldType.STRING),
                         SegmentConstraintOperator.EQUAL,
@@ -152,6 +159,7 @@ class SegmentPostgresReadModelTest {
                 ),
                 constraintFields = setOf(
                     SegmentConstraint(
+                        "constraintId2",
                         contractId.toString(),
                         ContractField("fieldC", ContractFieldType.STRING),
                         SegmentConstraintOperator.EQUAL,

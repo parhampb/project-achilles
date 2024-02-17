@@ -229,6 +229,7 @@ class WorkerTest {
                 version = 2u,
                 SegmentAddEntryConstraintEvent(
                     SegmentConstraint(
+                        "constraintId",
                         "contractId",
                         ContractField(name = "fieldA", ContractFieldType.STRING),
                         SegmentConstraintOperator.EQUAL,
@@ -249,7 +250,8 @@ class WorkerTest {
             assertEquals("[]", rs.getString("grouping_keys"))
             assertEquals(
                 mapOf(
-                    Pair("contractId.fieldA", SegmentConstraint(
+                    Pair("constraintId", SegmentConstraint(
+                        "constraintId",
                         "contractId",
                         ContractField(name = "fieldA", ContractFieldType.STRING),
                         SegmentConstraintOperator.EQUAL,
@@ -272,7 +274,8 @@ class WorkerTest {
             constraintFields = Json.encodeToString(
                 MapSerializer(String.serializer(), SegmentConstraint.serializer()),
                 mapOf(
-                    Pair("contractId.fieldA", SegmentConstraint(
+                    Pair("constraintId", SegmentConstraint(
+                        "constraintId",
                         "contractId",
                         ContractField(name = "fieldA", ContractFieldType.STRING),
                         SegmentConstraintOperator.EQUAL,
@@ -291,6 +294,7 @@ class WorkerTest {
                 version = 2u,
                 SegmentAddEntryConstraintEvent(
                     SegmentConstraint(
+                        "constraintId2",
                         "contractId2",
                         ContractField(name = "fieldB", ContractFieldType.STRING),
                         SegmentConstraintOperator.EQUAL,
@@ -311,13 +315,15 @@ class WorkerTest {
             assertEquals("[]", rs.getString("grouping_keys"))
             assertEquals(
                 mapOf(
-                    Pair("contractId.fieldA", SegmentConstraint(
+                    Pair("constraintId", SegmentConstraint(
+                        "constraintId",
                         "contractId",
                         ContractField(name = "fieldA", ContractFieldType.STRING),
                         SegmentConstraintOperator.EQUAL,
                         value = "test"
                     )),
-                    Pair("contractId2.fieldB", SegmentConstraint(
+                    Pair("constraintId2", SegmentConstraint(
+                        "constraintId2",
                         "contractId2",
                         ContractField(name = "fieldB", ContractFieldType.STRING),
                         SegmentConstraintOperator.EQUAL,
