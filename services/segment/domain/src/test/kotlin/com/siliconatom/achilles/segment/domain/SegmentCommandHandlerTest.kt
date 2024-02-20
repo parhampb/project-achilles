@@ -23,6 +23,7 @@ class SegmentCommandHandlerTest {
     private val segmentDescription = "description"
     private val groupingKeys = listOf(SegmentGroupingKey(ContractField("fieldA", ContractFieldType.STRING)))
     private val constraint = SegmentConstraint("constraintId", "contractId", ContractField("fieldA", ContractFieldType.STRING), SegmentConstraintOperator.EQUAL, "something")
+    private val constraintRules = ConstraintRule("constraintId", operation = ConstraintRuleOperation.AND)
 
     @BeforeEach
     fun setup() {
@@ -166,6 +167,81 @@ class SegmentCommandHandlerTest {
         )
 
         val command = AddSegmentConstraintsCommand(segmentId, addedConstraints = listOf(constraint))
+
+        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+    }
+
+    @Test
+    fun `given no events, when set constraints rule command supplied, then throw IllegalArgumentException`() {
+        val command = SetConstraintRulesEngineCommand(segmentId, rules = listOf(constraintRules))
+
+        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+    }
+
+    @Test
+    fun `given segment exists with no grouping keys, when set constraints rule command supplied, then throw IllegalArgumentException`() {
+        eventStore.append(
+            SEGMENT_STREAM, segmentId.toString(), listOf(
+                GenericEventEnvelope(SegmentEvents.CREATE_SEGMENT_EVENT.name, version = 1u, SegmentCreatedEvent(segmentName, segmentDescription)),
+            )
+        )
+
+        val command = SetConstraintRulesEngineCommand(segmentId, rules = listOf(constraintRules))
+
+        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+    }
+
+    @Test
+    fun `given segment exists with no constraints, when set constraints rule command supplied, then throw IllegalArgumentException`() {
+        eventStore.append(
+            SEGMENT_STREAM, segmentId.toString(), listOf(
+                GenericEventEnvelope(SegmentEvents.CREATE_SEGMENT_EVENT.name, version = 1u, SegmentCreatedEvent(segmentName, segmentDescription)),
+                GenericEventEnvelope(SegmentEvents.GROUPING_KEY_ADDED_EVENT.name, version = 2u, SegmentGroupingKeyAddedEvent(groupingKeys)),
+            )
+        )
+
+        val command = SetConstraintRulesEngineCommand(segmentId, rules = listOf(constraintRules))
+
+        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+    }
+
+    @Test
+    fun `given segment exists with constraints, when set constraints rule command supplied with valid constraint ids, then raise Set Constraints Rule event`() {
+        eventStore.append(
+            SEGMENT_STREAM, segmentId.toString(), listOf(
+                GenericEventEnvelope(SegmentEvents.CREATE_SEGMENT_EVENT.name, version = 1u, SegmentCreatedEvent(segmentName, segmentDescription)),
+                GenericEventEnvelope(SegmentEvents.GROUPING_KEY_ADDED_EVENT.name, version = 2u, SegmentGroupingKeyAddedEvent(groupingKeys)),
+                GenericEventEnvelope(SegmentEvents.ADD_CONSTRAINT_EVENT.name, version = 3u, SegmentAddEntryConstraintEvent(constraint)),
+            )
+        )
+
+        val command = SetConstraintRulesEngineCommand(segmentId, rules = listOf(constraintRules))
+
+        commandHandler.handle(command)
+
+        val expectedEventPayloads = listOf(
+            SegmentCreatedEvent(segmentName, segmentDescription),
+            SegmentGroupingKeyAddedEvent(groupingKeys),
+            SegmentAddEntryConstraintEvent(constraint),
+            SegmentSetConstraintRulesEngineEvent(listOf(constraintRules))
+        )
+
+        assertEquals(expectedEventPayloads, eventStore.getAllPayloads())
+    }
+
+    @Test
+    fun `given segment exists with constraints, when set constraints rule command supplied with constraint ids not found within segment configuration, then throw IllegalArgumentException`() {
+        eventStore.append(
+            SEGMENT_STREAM, segmentId.toString(), listOf(
+                GenericEventEnvelope(SegmentEvents.CREATE_SEGMENT_EVENT.name, version = 1u, SegmentCreatedEvent(segmentName, segmentDescription)),
+                GenericEventEnvelope(SegmentEvents.GROUPING_KEY_ADDED_EVENT.name, version = 2u, SegmentGroupingKeyAddedEvent(groupingKeys)),
+                GenericEventEnvelope(SegmentEvents.ADD_CONSTRAINT_EVENT.name, version = 3u, SegmentAddEntryConstraintEvent(constraint)),
+            )
+        )
+
+        val badConstraintRules = ConstraintRule("badConstraintId", operation = ConstraintRuleOperation.AND)
+
+        val command = SetConstraintRulesEngineCommand(segmentId, rules = listOf(constraintRules, badConstraintRules))
 
         val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
     }

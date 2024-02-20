@@ -38,4 +38,12 @@ class SegmentCommandHandler<T>(
         repository.save(configuration)
     }
 
+    fun handle(command: SetConstraintRulesEngineCommand) {
+        val configuration = repository.load(command.segmentId.toString())
+
+        configuration.setConstraintRulesEngine(command)
+
+        repository.save(configuration)
+    }
+
 }

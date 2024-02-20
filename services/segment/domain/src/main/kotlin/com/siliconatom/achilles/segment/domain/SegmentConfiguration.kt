@@ -8,6 +8,7 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
     private var description = ""
     private val groupingKeys = mutableListOf<SegmentGroupingKey>()
     private val entryConstraints = mutableSetOf<SegmentConstraint>()
+    private var rulesEngine = listOf<ConstraintRule>()
 
     init {
         registerHandler<SegmentCreatedEvent>(SegmentEvents.CREATE_SEGMENT_EVENT.name) {
@@ -19,6 +20,9 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
         }
         registerHandler<SegmentAddEntryConstraintEvent>(SegmentEvents.ADD_CONSTRAINT_EVENT.name) {
             entryConstraints.add(it.constraint)
+        }
+        registerHandler<SegmentSetConstraintRulesEngineEvent>(SegmentEvents.SET_CONSTRAINT_RULES_ENGINE_EVENT.name) {
+            rulesEngine = it.rules
         }
     }
 
@@ -47,6 +51,22 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
         if (entryConstraints.contains(constraint)) throw IllegalArgumentException()
 
         add(SegmentEvents.ADD_CONSTRAINT_EVENT.name, SegmentAddEntryConstraintEvent(constraint))
+    }
+
+    fun setConstraintRulesEngine(command: SetConstraintRulesEngineCommand) {
+        if (groupingKeys.isEmpty()) throw IllegalArgumentException()
+
+        if (entryConstraints.isEmpty()) throw IllegalArgumentException()
+
+        val existingConstraintIds = entryConstraints.map { it.id }.toSet()
+
+        command.rules
+            .map { it.getAllConstraintIds() }
+            .forEach {
+                if (!existingConstraintIds.containsAll(it)) throw IllegalArgumentException()
+            }
+
+        add(SegmentEvents.SET_CONSTRAINT_RULES_ENGINE_EVENT.name, SegmentSetConstraintRulesEngineEvent(command.rules))
     }
 
 }
