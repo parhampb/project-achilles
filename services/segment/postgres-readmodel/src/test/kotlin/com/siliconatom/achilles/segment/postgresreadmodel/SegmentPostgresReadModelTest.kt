@@ -2,10 +2,7 @@ package com.siliconatom.achilles.segment.postgresreadmodel
 
 import com.siliconatom.achilles.contract.domain.ContractField
 import com.siliconatom.achilles.contract.domain.ContractFieldType
-import com.siliconatom.achilles.segment.domain.Segment
-import com.siliconatom.achilles.segment.domain.SegmentConstraint
-import com.siliconatom.achilles.segment.domain.SegmentConstraintOperator
-import com.siliconatom.achilles.segment.domain.SegmentGroupingKey
+import com.siliconatom.achilles.segment.domain.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -36,7 +33,7 @@ class SegmentPostgresReadModelTest {
         val contractId = UUID.randomUUID()
 
         TestDataSource.executeUpdate("""
-            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, constraint_fields)
+            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, constraint_fields, constraint_rules)
             VALUES ('$segmentId', 'segment name', 'segment description', '[
                 {"name":"fieldD","type":"STRING"},
                 {"name":"fieldE","type":"INTEGER"}
@@ -56,7 +53,30 @@ class SegmentPostgresReadModelTest {
                     "operator": "GREATER_THAN",
                     "value": "500"
                 }
-            }'::jsonb)
+            }'::jsonb,
+            '[
+                {
+                    "constraintId": "constraintId",
+                    "nestedRules": null,
+                    "operation": "AND"
+                },
+                {
+                    "constraintId": null,
+                    "nestedRules": [
+                        {
+                            "constraintId": "constraintId",
+                            "nestedRules": null,
+                            "operation": "OR"
+                        },
+                        {
+                            "constraintId": "constraintId2",
+                            "nestedRules": null,
+                            "operation": "AND"
+                        }
+                    ],
+                    "operation": "AND"
+                }
+            ]'::jsonb)
         """.trimIndent())
 
         val actual = readModel.getSegment(segmentId)
@@ -85,6 +105,16 @@ class SegmentPostgresReadModelTest {
                     value = "500",
                 ),
             ),
+            constraintRules = listOf(
+                ConstraintRule("constraintId", operation = ConstraintRuleOperation.AND),
+                ConstraintRule(
+                    nestedRules = listOf(
+                        ConstraintRule("constraintId", operation = ConstraintRuleOperation.OR),
+                        ConstraintRule("constraintId2", operation = ConstraintRuleOperation.AND),
+                    ),
+                    operation = ConstraintRuleOperation.AND,
+                ),
+            )
         )
 
         assertEquals(expected, actual)
@@ -103,7 +133,7 @@ class SegmentPostgresReadModelTest {
         val segmentId2 = UUID.randomUUID()
 
         TestDataSource.executeUpdate("""
-            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, constraint_fields)
+            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, constraint_fields, constraint_rules)
             VALUES ('$segmentId', 'segment name 1', 'segment description 1', '[
                 {"name":"fieldE","type":"STRING"}
             ]'::jsonb,
@@ -115,7 +145,7 @@ class SegmentPostgresReadModelTest {
                     "operator": "EQUAL",
                     "value": "test1"
                 }
-            }'::jsonb),
+            }'::jsonb, '[]'::jsonb),
             ('$segmentId2', 'segment name 2', 'segment description 2', '[
                 {"name":"fieldE","type":"STRING"}
             ]'::jsonb,
@@ -127,7 +157,7 @@ class SegmentPostgresReadModelTest {
                     "operator": "EQUAL",
                     "value": "test1"
                 }
-            }'::jsonb)
+            }'::jsonb, '[]'::jsonb)
         """.trimIndent())
 
         val actual = readModel.getAll()
@@ -149,6 +179,7 @@ class SegmentPostgresReadModelTest {
                         value = "test1",
                     ),
                 ),
+                constraintRules = emptyList(),
             ),
             Segment(
                 segmentId2,
@@ -166,6 +197,7 @@ class SegmentPostgresReadModelTest {
                         value = "test1",
                     ),
                 ),
+                constraintRules = emptyList(),
             ),
         )
 

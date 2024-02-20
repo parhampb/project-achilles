@@ -1,10 +1,7 @@
 package com.siliconatom.achilles.segment.postgresreadmodel
 
 import com.siliconatom.achilles.contract.domain.ContractField
-import com.siliconatom.achilles.segment.domain.Segment
-import com.siliconatom.achilles.segment.domain.SegmentConstraint
-import com.siliconatom.achilles.segment.domain.SegmentGroupingKey
-import com.siliconatom.achilles.segment.domain.SegmentRMRepository
+import com.siliconatom.achilles.segment.domain.*
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -18,14 +15,14 @@ class SegmentPostgresReadModel(
 ): SegmentRMRepository {
 
     private val GET_SEGMENT_SQL = """
-        SELECT name, description, grouping_keys, constraint_fields
+        SELECT name, description, grouping_keys, constraint_fields, constraint_rules
         FROM $tableName
         WHERE segment_id = ?
         LIMIT 1
     """.trimIndent()
 
     private val GET_ALL_SEGMENTS_SQL = """
-        SELECT segment_id, name, description, grouping_keys, constraint_fields
+        SELECT segment_id, name, description, grouping_keys, constraint_fields, constraint_rules
         FROM $tableName
     """.trimIndent()
 
@@ -50,12 +47,18 @@ class SegmentPostgresReadModel(
                     )
                     val constraintFields = constraintFieldsMap.values.toSet()
 
+                    val constraintRules = Json.decodeFromString(
+                        ListSerializer(ConstraintRule.serializer()),
+                        rs.getString("constraint_rules"),
+                    )
+
                     return Segment(
                         segmentId,
                         rs.getString("name"),
                         rs.getString("description"),
                         groupingKeys,
                         constraintFields,
+                        constraintRules,
                     )
                 }
             }
@@ -80,6 +83,11 @@ class SegmentPostgresReadModel(
                         )
                         val constraintFields = constraintFieldsMap.values.toSet()
 
+                        val constraintRules = Json.decodeFromString(
+                            ListSerializer(ConstraintRule.serializer()),
+                            rs.getString("constraint_rules"),
+                        )
+
                         segments.add(
                             Segment(
                                 UUID.fromString(rs.getString("segment_id")),
@@ -87,6 +95,7 @@ class SegmentPostgresReadModel(
                                 rs.getString("description"),
                                 groupingKeys,
                                 constraintFields,
+                                constraintRules,
                             )
                         )
                     }
