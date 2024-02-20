@@ -18,6 +18,7 @@ class SegmentPayloadSerialiser: SerialiserPayload {
             SegmentEvents.CREATE_SEGMENT_EVENT -> json.encodeToString(SegmentCreatedEvent.serializer(), payload as SegmentCreatedEvent)
             SegmentEvents.GROUPING_KEY_ADDED_EVENT -> json.encodeToString(SegmentGroupingKeyAddedEvent.serializer(), payload as SegmentGroupingKeyAddedEvent)
             SegmentEvents.ADD_CONSTRAINT_EVENT -> json.encodeToString(SegmentAddEntryConstraintEvent.serializer(), payload as SegmentAddEntryConstraintEvent)
+            SegmentEvents.SET_CONSTRAINT_RULES_ENGINE_EVENT -> json.encodeToString(SegmentSetConstraintRulesEngineEvent.serializer(), payload as SegmentSetConstraintRulesEngineEvent)
         }
     }
 
@@ -26,6 +27,7 @@ class SegmentPayloadSerialiser: SerialiserPayload {
             SegmentEvents.CREATE_SEGMENT_EVENT.name -> json.decodeFromString(SegmentCreatedEvent.serializer(), payload)
             SegmentEvents.GROUPING_KEY_ADDED_EVENT.name -> json.decodeFromString(SegmentGroupingKeyAddedEvent.serializer(), payload)
             SegmentEvents.ADD_CONSTRAINT_EVENT.name -> json.decodeFromString(SegmentAddEntryConstraintEvent.serializer(), payload)
+            SegmentEvents.SET_CONSTRAINT_RULES_ENGINE_EVENT.name -> json.decodeFromString(SegmentSetConstraintRulesEngineEvent.serializer(), payload)
             else -> throw IllegalArgumentException()
         }
     }
