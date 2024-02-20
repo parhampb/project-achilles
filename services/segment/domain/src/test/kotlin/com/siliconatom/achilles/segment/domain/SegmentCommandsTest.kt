@@ -37,3 +37,13 @@ class AddSegmentConstraintsCommandTest {
     }
 
 }
+
+class SetConstraintRulesEngineCommandTest {
+
+    @Test
+    fun `given empty rules, when creating command, then throw IllegalArgumentException`() {
+        val e = assertThrows<IllegalArgumentException> { SetConstraintRulesEngineCommand(UUID.randomUUID(), rules = emptyList()) }
+        assertEquals("rules must be a non empty list", e.message)
+    }
+
+}

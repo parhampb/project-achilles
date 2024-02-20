@@ -48,3 +48,18 @@ data class AddSegmentConstraintsCommand(
         metadata[StandardMetadata.subject] = sub
     }
 }
+
+data class SetConstraintRulesEngineCommand(
+    val segmentId: UUID,
+    val rules: List<ConstraintRule>,
+): MetadataCommand {
+    override val metadata: MutableMap<String, Any> = mutableMapOf()
+
+    init {
+        require(rules.isNotEmpty()) { "rules must be a non empty list" }
+    }
+
+    fun setSubject(sub: String) {
+        metadata[StandardMetadata.subject] = sub
+    }
+}
