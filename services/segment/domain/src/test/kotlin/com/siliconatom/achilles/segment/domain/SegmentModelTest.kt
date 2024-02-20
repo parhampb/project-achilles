@@ -856,3 +856,95 @@ class SegmentTest {
     }
 
 }
+
+class ConstraintRuleTest {
+
+    @Test
+    fun `given both empty constraintId and nestedRules, when creating ConstraintRule, then throw IllegalArgumentException`() {
+        val e1 = assertThrows<IllegalArgumentException> { ConstraintRule(constraintId = null, nestedRules = null, ConstraintRuleOperation.AND) }
+        assertEquals("one of constraintId or nestedRules must be set", e1.message)
+
+        val e2 = assertThrows<IllegalArgumentException> { ConstraintRule(constraintId = "  ", nestedRules = emptyList(), ConstraintRuleOperation.AND) }
+        assertEquals("one of constraintId or nestedRules must be set", e2.message)
+    }
+
+    @Test
+    fun `given both non empty constraintId and nestedRules, when creating ConstraintRule, then throw IllegalArgumentException`() {
+        val nestedConstraints = listOf(
+            ConstraintRule(
+                constraintId = "another_constraint",
+                nestedRules = null,
+                ConstraintRuleOperation.AND,
+            )
+        )
+        val e = assertThrows<IllegalArgumentException> { ConstraintRule(constraintId = "myConstraint", nestedConstraints, ConstraintRuleOperation.AND) }
+        assertEquals("both constraintId[myConstraint] and nestedRules[$nestedConstraints] cannot be set together", e.message)
+    }
+
+    @Test
+    fun `given rule with just constraintId, when getAllConstraintIds, then return a set with 1 item`() {
+        val constraint = ConstraintRule(
+            constraintId = "constraint",
+            nestedRules = null,
+            ConstraintRuleOperation.AND,
+        )
+
+        val expected = setOf("constraint")
+        assertEquals(expected, constraint.getAllConstraintIds())
+    }
+
+    @Test
+    fun `given constraint rule with nestedRules, when getAllConstraintIds, then return set with all constraint ids`() {
+        val constraint = ConstraintRule(
+            constraintId = null,
+            nestedRules = listOf(
+                ConstraintRule(
+                    constraintId = "constraintId1",
+                    operation = ConstraintRuleOperation.AND
+                ),
+                ConstraintRule(
+                    constraintId = "constraintId2",
+                    operation = ConstraintRuleOperation.AND
+                ),
+            ),
+            operation = ConstraintRuleOperation.AND,
+        )
+
+        val expected = setOf("constraintId1", "constraintId2")
+        assertEquals(expected, constraint.getAllConstraintIds())
+    }
+
+    @Test
+    fun `given constraint rule with nestedRules, when getAllConstraintIds with multiple same constraint ids, then return set with unique constraint ids`() {
+        val constraint = ConstraintRule(
+            nestedRules = listOf(
+                ConstraintRule(
+                    constraintId = "constraintId1",
+                    operation = ConstraintRuleOperation.AND
+                ),
+                ConstraintRule(
+                    nestedRules = listOf(
+                        ConstraintRule(
+                            constraintId = "constraintId1",
+                            operation = ConstraintRuleOperation.AND
+                        ),
+                        ConstraintRule(
+                            constraintId = "constraintId2",
+                            operation = ConstraintRuleOperation.AND
+                        ),
+                        ConstraintRule(
+                            constraintId = "constraintId3",
+                            operation = ConstraintRuleOperation.AND
+                        ),
+                    ),
+                    operation = ConstraintRuleOperation.AND
+                ),
+            ),
+            operation = ConstraintRuleOperation.AND,
+        )
+
+        val expected = setOf("constraintId1", "constraintId2", "constraintId3")
+        assertEquals(expected, constraint.getAllConstraintIds())
+    }
+
+}

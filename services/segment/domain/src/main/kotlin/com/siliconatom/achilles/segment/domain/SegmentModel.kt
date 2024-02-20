@@ -297,3 +297,36 @@ data class SegmentConstraintFieldsResult(
     val stateProgressedFields: Map<String, Any>,
     val stateDeltaFields: Map<String, PassConstraintResultStateDelta>
 )
+
+@Serializable
+data class ConstraintRule(
+    val constraintId: String? = null,
+    val nestedRules: List<ConstraintRule>? = null,
+    val operation: ConstraintRuleOperation,
+) {
+
+    init {
+        val constraintIdExists = !constraintId.isNullOrBlank()
+        val nestedRulesExists = !nestedRules.isNullOrEmpty()
+
+        require(constraintIdExists || nestedRulesExists) { "one of constraintId or nestedRules must be set" }
+        require(!(constraintIdExists && nestedRulesExists)) { "both constraintId[$constraintId] and nestedRules[$nestedRules] cannot be set together" }
+    }
+
+    internal fun getAllConstraintIds(): Set<String> {
+        val constraintIds = mutableSetOf<String>()
+
+        constraintId?.let { constraintIds.add(it) }
+
+        nestedRules?.map {
+            constraintIds.addAll(it.getAllConstraintIds())
+        }
+
+        return constraintIds
+    }
+}
+
+enum class ConstraintRuleOperation {
+    AND,
+    OR,
+}
