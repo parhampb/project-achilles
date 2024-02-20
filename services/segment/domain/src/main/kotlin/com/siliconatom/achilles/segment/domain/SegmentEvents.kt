@@ -8,6 +8,7 @@ enum class SegmentEvents {
     CREATE_SEGMENT_EVENT,
     GROUPING_KEY_ADDED_EVENT,
     ADD_CONSTRAINT_EVENT,
+    SET_CONSTRAINT_RULES_ENGINE_EVENT,
 }
 
 @Serializable
@@ -27,6 +28,6 @@ data class SegmentAddEntryConstraintEvent(
 )
 
 @Serializable
-data class SegmentAddExitConstraintEvent(
-    val constraint: SegmentConstraint,
+data class SegmentSetConstraintRulesEngineEvent(
+    val rules: List<ConstraintRule>,
 )
