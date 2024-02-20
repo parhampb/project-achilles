@@ -19,8 +19,8 @@ class Worker<T>(
     private val json = Json.Default
 
     private val CREATE_SEGMENT_SQL = """
-        INSERT INTO $tableName (segment_id, name, description, grouping_keys, constraint_fields)
-        VALUES (?, ?, ?, '[]'::jsonb, '{}'::jsonb)
+        INSERT INTO $tableName (segment_id, name, description, grouping_keys, constraint_fields, constraint_rules)
+        VALUES (?, ?, ?, '[]'::jsonb, '{}'::jsonb, '[]'::jsonb)
     """.trimIndent()
 
     private val SET_SEGMENT_GROUPING_KEYS_SQL = """
@@ -35,6 +35,12 @@ class Worker<T>(
         WHERE segment_id = ?
     """.trimIndent()
 
+    private val SET_SEGMENT_CONSTRAINT_RULES_SQL = """
+        UPDATE $tableName
+        SET constraint_rules = ?
+        WHERE segment_id = ?
+    """.trimIndent()
+
     fun process(event: StreamEnclosedEnvelope<T>) {
         if (event.streamType != SEGMENT_STREAM) return
 
@@ -43,6 +49,7 @@ class Worker<T>(
             SegmentEvents.CREATE_SEGMENT_EVENT -> createSegment(segmentId, event.bookmarkedEventEnvelope.getPayload())
             SegmentEvents.GROUPING_KEY_ADDED_EVENT -> addGroupingKeys(segmentId, event.bookmarkedEventEnvelope.getPayload())
             SegmentEvents.ADD_CONSTRAINT_EVENT -> addFieldEntryConstraint(segmentId, event.bookmarkedEventEnvelope.getPayload())
+            SegmentEvents.SET_CONSTRAINT_RULES_ENGINE_EVENT -> setConstraintRules(segmentId, event.bookmarkedEventEnvelope.getPayload())
         }
     }
 
@@ -88,6 +95,21 @@ class Worker<T>(
                         payload.constraint,
                     ))
                 )
+
+                stmt.setObject(1, addedFields)
+                stmt.setObject(2, segmentId)
+
+                stmt.executeUpdate()
+            }
+        }
+    }
+
+    private fun setConstraintRules(segmentId: UUID, payload: SegmentSetConstraintRulesEngineEvent) {
+        dataSource.connection.use { conn ->
+            conn.prepareStatement(SET_SEGMENT_CONSTRAINT_RULES_SQL).use { stmt ->
+                val addedFields = PGobject()
+                addedFields.type = "jsonb"
+                addedFields.value = json.encodeToString(ListSerializer(ConstraintRule.serializer()), payload.rules)
 
                 stmt.setObject(1, addedFields)
                 stmt.setObject(2, segmentId)

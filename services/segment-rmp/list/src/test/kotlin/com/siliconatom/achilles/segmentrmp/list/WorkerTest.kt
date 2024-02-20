@@ -340,9 +340,57 @@ class WorkerTest {
         }
     }
 
+    @Test
+    fun `given created segment, when SET_CONSTRAINT_RULES_ENGINE_EVENT provided, then add constraint rules field`() {
+        givenSegment()
+
+        val event = StreamEnclosedEnvelope(
+            SEGMENT_STREAM,
+            segmentId.toString(),
+            PersistedEventEnvelope(
+                InMemoryBookmark(position = 1),
+                SegmentEvents.SET_CONSTRAINT_RULES_ENGINE_EVENT.name,
+                version = 2u,
+                SegmentSetConstraintRulesEngineEvent(listOf(
+                    ConstraintRule("constraintId", operation = ConstraintRuleOperation.AND),
+                    ConstraintRule(
+                        nestedRules = listOf(
+                            ConstraintRule("constraintId2", operation = ConstraintRuleOperation.AND),
+                            ConstraintRule("constraintId3", operation = ConstraintRuleOperation.AND),
+                        ),
+                        operation = ConstraintRuleOperation.OR,
+                    ),
+                )),
+            ),
+        )
+
+        worker.process(event)
+
+        getAllSegmentsFromTable().use { rs ->
+            rs.next()
+
+            assertEquals(segmentId.toString(), rs.getString("segment_id"))
+            assertEquals("segment name", rs.getString("name"))
+            assertEquals("segment description", rs.getString("description"))
+            assertEquals(
+                listOf(
+                    ConstraintRule("constraintId", operation = ConstraintRuleOperation.AND),
+                    ConstraintRule(
+                        nestedRules = listOf(
+                            ConstraintRule("constraintId2", operation = ConstraintRuleOperation.AND),
+                            ConstraintRule("constraintId3", operation = ConstraintRuleOperation.AND),
+                        ),
+                        operation = ConstraintRuleOperation.OR,
+                    ),
+                ), Json.decodeFromString(ListSerializer(ConstraintRule.serializer()), rs.getString("constraint_rules")))
+
+            assertFalse(rs.next())
+        }
+    }
+
     private fun getAllSegmentsFromTable(): ResultSet {
         return TestDataSource.executeQuery("""
-            SELECT segment_id, name, description, grouping_keys, constraint_fields
+            SELECT segment_id, name, description, grouping_keys, constraint_fields, constraint_rules
             FROM segments.segments_list_rm
         """.trimIndent())
     }
@@ -352,10 +400,11 @@ class WorkerTest {
         description: String = "segment description",
         groupingKeys: String = "[]",
         constraintFields: String = "{}",
+        constraintRules: String = "[]",
     ) {
         TestDataSource.executeUpdate("""
-            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, constraint_fields)
-            VALUES ('$segmentId', '$name', '$description', '$groupingKeys'::jsonb, '$constraintFields'::jsonb)
+            INSERT INTO segments.segments_list_rm (segment_id, name, description, grouping_keys, constraint_fields, constraint_rules)
+            VALUES ('$segmentId', '$name', '$description', '$groupingKeys'::jsonb, '$constraintFields'::jsonb, '$constraintRules'::jsonb)
         """.trimIndent())
     }
 

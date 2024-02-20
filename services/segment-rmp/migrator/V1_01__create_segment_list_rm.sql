@@ -5,7 +5,8 @@ CREATE TABLE segments_list_rm
     name                        VARCHAR(255)     NOT NULL,
     description                 VARCHAR(2000)    NOT NULL,
     grouping_keys               JSONB            NOT NULL,
-    constraint_fields           JSONB            NOT NULL
+    constraint_fields           JSONB            NOT NULL,
+    constraint_rules            JSONB            NOT NULL
 );
 
 CREATE INDEX segments_list_rm_position ON segments_list_rm (position);
