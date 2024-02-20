@@ -56,6 +56,11 @@ class PostgresRepositoryTest {
                 "3.14",
             )
         ),
+        constraintRules = listOf(
+            ConstraintRule("constraintId1", operation = ConstraintRuleOperation.AND),
+            ConstraintRule("constraintId2", operation = ConstraintRuleOperation.AND),
+            ConstraintRule("constraintId3", operation = ConstraintRuleOperation.AND),
+        ),
     )
     private val groupingKeysUser1 = listOf(10L)
     private val groupingKeysUser2 = listOf(20L, "test_user", 30L)

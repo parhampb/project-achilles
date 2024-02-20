@@ -51,6 +51,10 @@ class CommandHandlerTest {
                     "valueB",
                 ),
             ),
+            constraintRules = listOf(
+                ConstraintRule(constraintId1, operation = ConstraintRuleOperation.AND),
+                ConstraintRule(constraintId2, operation = ConstraintRuleOperation.AND),
+            ),
         )
 
         repository = InMemorySegmentProcessorRepository()
@@ -214,6 +218,9 @@ class CommandHandlerTest {
                     "valueC",
                 ),
             ),
+            constraintRules = listOf(
+                ConstraintRule(constraintId3, operation = ConstraintRuleOperation.AND),
+            ),
         )
         commandHandler = CommandHandler(repository, segmentMain, segmentSecondary)
 
@@ -259,6 +266,9 @@ class CommandHandlerTest {
                     SegmentConstraintOperator.EQUAL,
                     "valueC",
                 ),
+            ),
+            constraintRules = listOf(
+                ConstraintRule(constraintId3, operation = ConstraintRuleOperation.AND),
             ),
         )
         commandHandler = CommandHandler(repository, segmentMain, segmentSecondary)
