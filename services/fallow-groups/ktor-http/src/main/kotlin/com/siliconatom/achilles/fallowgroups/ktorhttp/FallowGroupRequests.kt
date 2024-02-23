@@ -13,9 +13,8 @@ import java.util.UUID
 data class CreateFallowGroupRequest(
     val name: String,
     val description: String,
-    val segmentId: String,
 ) {
-    fun toCommand() = CreateFallowGroupCommand(name, description, UUID.fromString(segmentId))
+    fun toCommand(segmentId: UUID) = CreateFallowGroupCommand(name, description, segmentId)
 }
 
 @Serializable

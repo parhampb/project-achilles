@@ -26,7 +26,8 @@ class FallowGroupController<T>(
                     jwtAuthHandler.authenticate(call.request.authorization() ?: "")
 
                     val request = call.receive<CreateFallowGroupRequest>()
-                    val command = request.toCommand()
+                    val segmentId = UUID.randomUUID()
+                    val command = request.toCommand(segmentId)
                     val id = commandHandler.handle(command)
 
                     val response = CreateFallowGroupResponse(id.toString())
