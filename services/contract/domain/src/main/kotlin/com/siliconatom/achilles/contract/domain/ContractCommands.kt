@@ -31,3 +31,18 @@ data class ContractFieldsUpdatedCommand(
         metadata[StandardMetadata.subject] = sub
     }
 }
+
+data class CreateComputedContractFieldCommand(
+    val name: String,
+    val description: String,
+): MetadataCommand {
+    override val metadata: MutableMap<String, Any> = mutableMapOf()
+
+    init {
+        require(name.isNotBlank()) { "name cannot be blank" }
+    }
+
+    fun setSubject(sub: String) {
+        metadata[StandardMetadata.subject] = sub
+    }
+}

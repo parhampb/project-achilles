@@ -15,3 +15,14 @@ class CreateContractCommandTest {
     }
 
 }
+
+class CreateComputedContractFieldCommandTest {
+
+    @ParameterizedTest
+    @EmptySource
+    fun `given empty name, when creating command, then throw IllegalArgumentException`(name: String) {
+        val e = assertThrows<IllegalArgumentException> { CreateComputedContractFieldCommand(name, description = "") }
+        assertEquals("name cannot be blank", e.message)
+    }
+
+}
