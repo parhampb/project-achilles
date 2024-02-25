@@ -3,6 +3,7 @@ package com.siliconatom.achilles.contract.app
 import com.siliconatom.achilles.common.IdGeneratorServiceImpl
 import com.siliconatom.achilles.common.TimeServiceImpl
 import com.siliconatom.achilles.common.http.auth.FakeAuthHandler
+import com.siliconatom.achilles.contract.domain.ComputedContractFieldRepository
 import com.siliconatom.achilles.contract.domain.ContractCommandHandler
 import com.siliconatom.achilles.contract.domain.ContractQueryHandler
 import com.siliconatom.achilles.contract.domain.ContractRepository
@@ -33,8 +34,9 @@ fun main() {
     )
 
     val contractRepository = ContractRepository(eventStore, timeService)
+    val computedContractFieldRepository = ComputedContractFieldRepository(eventStore, timeService)
     val readmodel = ContractPostgresReadModel(contractDataSource)
-    val commandHandler = ContractCommandHandler(contractRepository, idGeneratorService)
+    val commandHandler = ContractCommandHandler(contractRepository, computedContractFieldRepository, idGeneratorService)
     val queryHandler = ContractQueryHandler(readmodel)
 
     val contractController = ContractController(

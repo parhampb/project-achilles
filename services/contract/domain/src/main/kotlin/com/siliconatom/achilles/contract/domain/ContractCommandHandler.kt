@@ -5,6 +5,7 @@ import java.util.UUID
 
 class ContractCommandHandler<T>(
     private val contractRepository: ContractRepository<T>,
+    private val computedContractFieldRepository: ComputedContractFieldRepository<T>,
     private val idGenerationService: IdGeneratorService,
 ) {
 
