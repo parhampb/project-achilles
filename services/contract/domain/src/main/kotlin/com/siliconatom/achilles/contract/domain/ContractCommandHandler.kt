@@ -4,7 +4,7 @@ import com.siliconatom.achilles.common.IdGeneratorService
 import java.util.UUID
 
 class ContractCommandHandler<T>(
-    private val repository: ContractRepository<T>,
+    private val contractRepository: ContractRepository<T>,
     private val idGenerationService: IdGeneratorService,
 ) {
 
@@ -15,17 +15,17 @@ class ContractCommandHandler<T>(
 
         contract.create(command)
 
-        repository.save(contract)
+        contractRepository.save(contract)
 
         return id
     }
 
     fun handle(command: ContractFieldsUpdatedCommand) {
-        val contract = repository.load(command.contractId.toString())
+        val contract = contractRepository.load(command.contractId.toString())
 
         contract.updateFields(command)
 
-        repository.save(contract)
+        contractRepository.save(contract)
     }
 
 }
