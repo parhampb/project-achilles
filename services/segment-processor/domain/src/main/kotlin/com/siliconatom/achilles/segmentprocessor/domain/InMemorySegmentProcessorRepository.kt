@@ -6,7 +6,7 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
     private val currentFields = mutableMapOf<InternalSegmentGroup, SegmentEventPayload>()
     private val currentStateFields = mutableMapOf<InternalSegmentGroup, SegmentStatePayload>()
 
-    private val segmentGroupsCurrentStatus = mutableMapOf<InternalSegmentGroup, SegmentGroupCurrentStatus>()
+    private val segmentGroupsCurrentStatus = mutableMapOf<InternalSegmentGroup, SegmentGroupStatus>()
 
     override fun progress(newFields: Map<SegmentGroup, SegmentEventPayload>, stateUpdates: Map<SegmentGroup, SegmentStatePayload>) {
         newFields.entries.forEach {
@@ -16,7 +16,7 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
             val groupingAllFields = groupingCurrentFields + it.value
             currentFields[internalSegmentGroup] = groupingAllFields
 
-            segmentGroupsCurrentStatus.putIfAbsent(internalSegmentGroup, SegmentGroupCurrentStatus.PENDING)
+            segmentGroupsCurrentStatus.putIfAbsent(internalSegmentGroup, SegmentGroupStatus.PENDING)
         }
 
         stateUpdates.entries.forEach {
@@ -26,7 +26,7 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
             val groupingAllStateFields = groupingCurrentStateFields + it.value
             currentStateFields[internalSegmentGroup] = groupingAllStateFields
 
-            segmentGroupsCurrentStatus.putIfAbsent(internalSegmentGroup, SegmentGroupCurrentStatus.PENDING)
+            segmentGroupsCurrentStatus.putIfAbsent(internalSegmentGroup, SegmentGroupStatus.PENDING)
         }
     }
 
@@ -38,7 +38,7 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
             val groupingAllFields = groupingCurrentFields + it.value
             currentFields[internalSegmentGroup] = groupingAllFields
 
-            segmentGroupsCurrentStatus[internalSegmentGroup] = SegmentGroupCurrentStatus.ENTERED
+            segmentGroupsCurrentStatus[internalSegmentGroup] = SegmentGroupStatus.ENTERED
         }
     }
 
@@ -50,7 +50,7 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
             val groupingAllFields = groupingCurrentFields + it.value
             currentFields[internalSegmentGroup] = groupingAllFields
 
-            segmentGroupsCurrentStatus[internalSegmentGroup] = SegmentGroupCurrentStatus.EXITED
+            segmentGroupsCurrentStatus[internalSegmentGroup] = SegmentGroupStatus.EXITED
         }
     }
 
@@ -61,7 +61,8 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
 
             val existingFields = currentFields[internalSegmentGroup] ?: emptyMap()
             val statePayload = currentStateFields[internalSegmentGroup] ?: emptyMap()
-            segmentGroupsResult[segmentGroup] = SegmentGroupPayloadResult(existingFields, statePayload)
+            val currentStatus = segmentGroupsCurrentStatus[internalSegmentGroup] ?: SegmentGroupStatus.PENDING
+            segmentGroupsResult[segmentGroup] = SegmentGroupPayloadResult(existingFields, statePayload, currentStatus)
         }
         return segmentGroupsResult
     }
@@ -76,7 +77,9 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
 
         if (existingPayload.isEmpty() && statePayload.isEmpty()) return null
 
-        return SegmentGroupPayloadResult(existingPayload, statePayload)
+        val currentStatus = segmentGroupsCurrentStatus[internalSegmentGroup] ?: SegmentGroupStatus.PENDING
+
+        return SegmentGroupPayloadResult(existingPayload, statePayload, currentStatus)
     }
 
     internal fun isGroupingKeyCompleted(segmentId: UUID, groupingKeys: List<Any>): Boolean {
@@ -85,18 +88,9 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
             groupingKeys,
         )
 
-        val currentStatus = segmentGroupsCurrentStatus[internalSegmentGroup] ?: SegmentGroupCurrentStatus.PENDING
+        val currentStatus = segmentGroupsCurrentStatus[internalSegmentGroup] ?: SegmentGroupStatus.PENDING
 
-        return currentStatus == SegmentGroupCurrentStatus.ENTERED
-    }
-
-    internal fun getGroupingKeyCurrentStatus(segmentId: UUID, groupingKeys: List<Any>): SegmentGroupCurrentStatus {
-        val internalSegmentGroup = InternalSegmentGroup(
-            segmentId,
-            groupingKeys,
-        )
-
-        return segmentGroupsCurrentStatus[internalSegmentGroup] ?: SegmentGroupCurrentStatus.PENDING
+        return currentStatus == SegmentGroupStatus.ENTERED
     }
 
     internal fun setGroupingKeyMap(segmentId: UUID, groupingKeys: List<Any>, data: Map<String, Any?>, state: Map<String, Any> = emptyMap()) {
@@ -109,7 +103,7 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
         currentStateFields[internalSegmentGroup] = state
     }
 
-    internal fun setGroupingKeyStatus(segmentId: UUID, groupingKeys: List<Any>, status: SegmentGroupCurrentStatus) {
+    internal fun setGroupingKeyStatus(segmentId: UUID, groupingKeys: List<Any>, status: SegmentGroupStatus) {
         val internalSegmentGroup = InternalSegmentGroup(
             segmentId,
             groupingKeys,
@@ -132,10 +126,4 @@ private data class InternalSegmentGroup(
             )
         }
     }
-}
-
-internal enum class SegmentGroupCurrentStatus {
-    PENDING,
-    ENTERED,
-    EXITED,
 }

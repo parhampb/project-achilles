@@ -13,4 +13,11 @@ data class SegmentGroup(
 data class SegmentGroupPayloadResult(
     val eventPayload: SegmentEventPayload,
     val statePayload: SegmentStatePayload,
+    val currentStatus: SegmentGroupStatus,
 )
+
+enum class SegmentGroupStatus {
+    PENDING,
+    ENTERED,
+    EXITED,
+}

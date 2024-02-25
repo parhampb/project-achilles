@@ -6,6 +6,7 @@ import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.segment.domain.*
 import com.siliconatom.achilles.segmentprocessor.domain.SegmentGroup
 import com.siliconatom.achilles.segmentprocessor.domain.SegmentGroupPayloadResult
+import com.siliconatom.achilles.segmentprocessor.domain.SegmentGroupStatus
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -86,8 +87,8 @@ class PostgresRepositoryTest {
         val data = repository.batchLoad(segmentGroups)
 
         assertEquals(mapOf(
-            SegmentGroup(segment, groupingKeysUser1) to SegmentGroupPayloadResult(eventPayload = emptyMap(), statePayload = emptyMap()),
-            SegmentGroup(segment, groupingKeysUser2) to SegmentGroupPayloadResult(eventPayload = emptyMap(), statePayload = emptyMap()),
+            SegmentGroup(segment, groupingKeysUser1) to SegmentGroupPayloadResult(eventPayload = emptyMap(), statePayload = emptyMap(), currentStatus = SegmentGroupStatus.PENDING),
+            SegmentGroup(segment, groupingKeysUser2) to SegmentGroupPayloadResult(eventPayload = emptyMap(), statePayload = emptyMap(), currentStatus = SegmentGroupStatus.PENDING),
         ), data)
     }
 
@@ -112,6 +113,7 @@ class PostgresRepositoryTest {
                     Pair("fieldB", 5L),
                 ),
                 statePayload = emptyMap(),
+                currentStatus = SegmentGroupStatus.PENDING,
             ),
             SegmentGroup(segment, groupingKeysUser2) to SegmentGroupPayloadResult(
                 eventPayload = mapOf(
@@ -119,6 +121,7 @@ class PostgresRepositoryTest {
                     Pair("fieldS", 5L),
                 ),
                 statePayload = emptyMap(),
+                currentStatus = SegmentGroupStatus.PENDING,
             ),
         )
         assertEquals(expectedData, actualData)
@@ -148,6 +151,7 @@ class PostgresRepositoryTest {
                     Pair("fieldB", 5L),
                 ),
                 statePayload = emptyMap(),
+                currentStatus = SegmentGroupStatus.PENDING,
             ),
             SegmentGroup(anotherSegment, groupingKeysUser2) to SegmentGroupPayloadResult(
                 eventPayload = mapOf(
@@ -155,6 +159,57 @@ class PostgresRepositoryTest {
                     Pair("fieldS", 5L),
                 ),
                 statePayload = emptyMap(),
+                currentStatus = SegmentGroupStatus.PENDING,
+            ),
+        )
+        assertEquals(expectedData, actualData)
+    }
+
+    @Test
+    fun `given segment data with entered timestamp, when batch loading for grouping key, then return group with entered status`() {
+        TestDataSource.executeUpdate("""
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload, state, entered_at)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb, '{}'::jsonb, '$now')
+        """.trimIndent())
+
+        val segmentGroups = listOf(
+            SegmentGroup(segment, groupingKeysUser1),
+        )
+
+        val actualData = repository.batchLoad(segmentGroups)
+        val expectedData = mapOf(
+            SegmentGroup(segment, groupingKeysUser1) to SegmentGroupPayloadResult(
+                eventPayload = mapOf(
+                    Pair("fieldA", "valueA"),
+                    Pair("fieldB", 5L),
+                ),
+                statePayload = emptyMap(),
+                currentStatus = SegmentGroupStatus.ENTERED,
+            ),
+        )
+        assertEquals(expectedData, actualData)
+    }
+
+    @Test
+    fun `given segment data with exited timestamp, when batch loading for grouping key, then return group with exited status`() {
+        TestDataSource.executeUpdate("""
+            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload, state, entered_at, exited_at)
+            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb, '{}'::jsonb, '$now', '${now.plusSeconds(10)}')
+        """.trimIndent())
+
+        val segmentGroups = listOf(
+            SegmentGroup(segment, groupingKeysUser1),
+        )
+
+        val actualData = repository.batchLoad(segmentGroups)
+        val expectedData = mapOf(
+            SegmentGroup(segment, groupingKeysUser1) to SegmentGroupPayloadResult(
+                eventPayload = mapOf(
+                    Pair("fieldA", "valueA"),
+                    Pair("fieldB", 5L),
+                ),
+                statePayload = emptyMap(),
+                currentStatus = SegmentGroupStatus.EXITED,
             ),
         )
         assertEquals(expectedData, actualData)

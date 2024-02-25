@@ -52,7 +52,7 @@ class PostgresRepository(
         }
 
         return """
-            SELECT segment_id, grouping_keys, payload, state
+            SELECT segment_id, grouping_keys, payload, state, entered_at, exited_at
             FROM $tableName
             WHERE $whereClause
         """
@@ -184,7 +184,7 @@ class PostgresRepository(
 
         val loadedSegmentGroups = mutableMapOf<SegmentGroup, SegmentGroupPayloadResult>()
         segmentGroups.forEach {
-            loadedSegmentGroups[it] = SegmentGroupPayloadResult(eventPayload = emptyMap(), statePayload = emptyMap())
+            loadedSegmentGroups[it] = SegmentGroupPayloadResult(eventPayload = emptyMap(), statePayload = emptyMap(), currentStatus = SegmentGroupStatus.PENDING)
         }
 
         dataSource.connection.use { conn ->
@@ -203,13 +203,22 @@ class PostgresRepository(
                     while(rs.next()) {
                         val payloadJsonString = rs.getString("payload")
                         val payloadJsonElement = Json.parseToJsonElement(payloadJsonString)
-
                         val payload = PayloadSerialiser.decode(payloadJsonElement)
 
                         val stateJsonString = rs.getString("state")
                         val stateJsonElement = Json.parseToJsonElement(stateJsonString)
-
                         val state = PayloadSerialiser.decode(stateJsonElement)
+
+                        val enteredAtTimestamp = rs.getTimestamp("entered_at")
+                        val exitedAtTimestamp = rs.getTimestamp("exited_at")
+
+                        val currentStatus = if (exitedAtTimestamp != null) {
+                            SegmentGroupStatus.EXITED
+                        } else if (enteredAtTimestamp != null) {
+                            SegmentGroupStatus.ENTERED
+                        } else {
+                            SegmentGroupStatus.PENDING
+                        }
 
                         val segmentId = UUID.fromString(rs.getString("segment_id"))
                         val segment = segmentGroupMapping[segmentId]!!.segment
@@ -220,7 +229,7 @@ class PostgresRepository(
 
                         val segmentGroup = SegmentGroup(segment, groupingKey)
 
-                        loadedSegmentGroups[segmentGroup] = SegmentGroupPayloadResult(payload, state)
+                        loadedSegmentGroups[segmentGroup] = SegmentGroupPayloadResult(payload, state, currentStatus)
                     }
                 }
             }

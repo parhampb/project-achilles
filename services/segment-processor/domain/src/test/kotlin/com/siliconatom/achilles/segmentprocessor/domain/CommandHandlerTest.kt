@@ -341,7 +341,8 @@ class CommandHandlerTest {
                 Pair("$constraintId1.fieldA", "valueA"),
                 Pair("$constraintId2.fieldB", "valueB"),
             ),
-            statePayload = mapOf(Pair("$constraintId3.fieldTemp", 50L))
+            statePayload = mapOf(Pair("$constraintId3.fieldTemp", 50L)),
+            currentStatus = SegmentGroupStatus.PENDING,
         )
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
@@ -386,7 +387,8 @@ class CommandHandlerTest {
                 Pair("$constraintId1.fieldA", "valueA"),
                 Pair("$constraintId2.fieldB", "valueB"),
             ),
-            statePayload = mapOf(Pair("$constraintId3.fieldTemp", 75L))
+            statePayload = mapOf(Pair("$constraintId3.fieldTemp", 75L)),
+            currentStatus = SegmentGroupStatus.PENDING,
         )
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
@@ -421,7 +423,8 @@ class CommandHandlerTest {
 
         val expected = SegmentGroupPayloadResult(
             eventPayload = emptyMap(),
-            statePayload = mapOf(Pair("$constraintId3.fieldTemp", 50L))
+            statePayload = mapOf(Pair("$constraintId3.fieldTemp", 50L)),
+            currentStatus = SegmentGroupStatus.PENDING,
         )
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
@@ -457,7 +460,8 @@ class CommandHandlerTest {
                 Pair("$constraintId1.fieldA", "valueA"),
                 Pair("$constraintId3.fieldA", "valueA"),
             ),
-            statePayload = emptyMap()
+            statePayload = emptyMap(),
+            currentStatus = SegmentGroupStatus.PENDING,
         )
         val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
 
@@ -516,12 +520,11 @@ class CommandHandlerTest {
                 statePayload = mapOf(
                     Pair("$constraintId3.fieldSumGT", 55L),
                     Pair("$constraintId4.fieldSumLT", 55L),
-                )
+                ),
+                currentStatus = SegmentGroupStatus.ENTERED,
             )
             val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
             assertEquals(expected, actual)
-
-            assertEquals(SegmentGroupCurrentStatus.ENTERED, repository.getGroupingKeyCurrentStatus(segmentId, groupingKeysUser1))
         }
 
         @Test
@@ -544,12 +547,11 @@ class CommandHandlerTest {
                 statePayload = mapOf(
                     Pair("$constraintId3.fieldSumGT", 55L),
                     Pair("$constraintId4.fieldSumLT", 55L),
-                )
+                ),
+                currentStatus = SegmentGroupStatus.PENDING,
             )
             val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
             assertEquals(expected, actual)
-
-            assertEquals(SegmentGroupCurrentStatus.PENDING, repository.getGroupingKeyCurrentStatus(segmentId, groupingKeysUser1))
         }
 
         @Test
@@ -586,12 +588,11 @@ class CommandHandlerTest {
                 statePayload = mapOf(
                     Pair("$constraintId3.fieldSumGT", 80L),
                     Pair("$constraintId4.fieldSumLT", 40L),
-                )
+                ),
+                currentStatus = SegmentGroupStatus.ENTERED,
             )
             val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
             assertEquals(expected, actual)
-
-            assertEquals(SegmentGroupCurrentStatus.ENTERED, repository.getGroupingKeyCurrentStatus(segmentId, groupingKeysUser1))
         }
 
         @Test
@@ -610,7 +611,7 @@ class CommandHandlerTest {
                     Pair("$constraintId4.fieldSumLT", 30L),
                 )
             )
-            repository.setGroupingKeyStatus(segmentId, groupingKeysUser1, SegmentGroupCurrentStatus.ENTERED)
+            repository.setGroupingKeyStatus(segmentId, groupingKeysUser1, SegmentGroupStatus.ENTERED)
 
             val command = ProcessEventCommand(contractId, mapOf(
                 Pair("fieldGK", "user1"),
@@ -630,12 +631,11 @@ class CommandHandlerTest {
                 statePayload = mapOf(
                     Pair("$constraintId3.fieldSumGT", 130L),
                     Pair("$constraintId4.fieldSumLT", 40L),
-                )
+                ),
+                currentStatus = SegmentGroupStatus.ENTERED,
             )
             val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
             assertEquals(expected, actual)
-
-            assertEquals(SegmentGroupCurrentStatus.ENTERED, repository.getGroupingKeyCurrentStatus(segmentId, groupingKeysUser1))
         }
 
         @Test
@@ -654,7 +654,7 @@ class CommandHandlerTest {
                     Pair("$constraintId4.fieldSumLT", 30L),
                 )
             )
-            repository.setGroupingKeyStatus(segmentId, groupingKeysUser1, SegmentGroupCurrentStatus.ENTERED)
+            repository.setGroupingKeyStatus(segmentId, groupingKeysUser1, SegmentGroupStatus.ENTERED)
 
             val command = ProcessEventCommand(contractId, mapOf(
                 Pair("fieldGK", "user1"),
@@ -674,12 +674,11 @@ class CommandHandlerTest {
                 statePayload = mapOf(
                     Pair("$constraintId3.fieldSumGT", 130L),
                     Pair("$constraintId4.fieldSumLT", 110L),
-                )
+                ),
+                currentStatus = SegmentGroupStatus.EXITED,
             )
             val actual = repository.getGroupingKeyMap(segmentId, groupingKeysUser1)
             assertEquals(expected, actual)
-
-            assertEquals(SegmentGroupCurrentStatus.EXITED, repository.getGroupingKeyCurrentStatus(segmentId, groupingKeysUser1))
         }
     }
 
