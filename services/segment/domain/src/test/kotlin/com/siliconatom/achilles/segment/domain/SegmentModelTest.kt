@@ -11,6 +11,7 @@ import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.ValueSource
 import java.util.*
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SegmentTest {
@@ -946,6 +947,288 @@ class ConstraintRuleTest {
 
         val expected = setOf("constraintId1", "constraintId2", "constraintId3")
         assertEquals(expected, constraint.getAllConstraintIds())
+    }
+
+    @Test
+    fun `given constraint rule with single constraint, when satisfiesRule called with set of inputs not including constraint, then return false`() {
+        val constraint = ConstraintRule(
+            constraintId = "constraintId1",
+            nestedRules = null,
+            ConstraintRuleOperation.AND,
+        )
+
+        val inputFields = setOf("constraintId2")
+
+        assertFalse(constraint.satisfiesRule(inputFields))
+    }
+
+    @Test
+    fun `given constraint rule with single constraint, when satisfiesRule called with set of inputs including constraint, then return true`() {
+        val constraint = ConstraintRule(
+            constraintId = "constraintId1",
+            nestedRules = null,
+            ConstraintRuleOperation.AND,
+        )
+
+        val inputFields = setOf("constraintId1")
+
+        assertTrue(constraint.satisfiesRule(inputFields))
+    }
+
+    @Test
+    fun `given constraint rule with nested rules, when satisfiesRule called with set of inputs not including any constraints with all AND operators, then return false`() {
+        val constraint = ConstraintRule(
+            constraintId = null,
+            nestedRules = listOf(
+                ConstraintRule(
+                    constraintId = "constraintId1",
+                    operation = ConstraintRuleOperation.AND
+                ),
+                ConstraintRule(
+                    constraintId = "constraintId2",
+                    operation = ConstraintRuleOperation.AND
+                ),
+            ),
+            operation = ConstraintRuleOperation.AND,
+        )
+
+        val inputFields = emptySet<String>()
+
+        assertFalse(constraint.satisfiesRule(inputFields))
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["constraintId1", "constraintId2"])
+    fun `given constraint rule with nested rules, when satisfiesRule called with set of inputs including some constraints with all AND operators, then return false`(inputValue: String) {
+        val constraint = ConstraintRule(
+            constraintId = null,
+            nestedRules = listOf(
+                ConstraintRule(
+                    constraintId = "constraintId1",
+                    operation = ConstraintRuleOperation.AND
+                ),
+                ConstraintRule(
+                    constraintId = "constraintId2",
+                    operation = ConstraintRuleOperation.AND
+                ),
+            ),
+            operation = ConstraintRuleOperation.AND,
+        )
+
+        val inputFields = setOf(inputValue)
+
+        assertFalse(constraint.satisfiesRule(inputFields))
+    }
+
+    @Test
+    fun `given constraint rule with nested rules, when satisfiesRule called with set of inputs not including any constraints with all OR operators, then return false`() {
+        val constraint = ConstraintRule(
+            constraintId = null,
+            nestedRules = listOf(
+                ConstraintRule(
+                    constraintId = "constraintId1",
+                    operation = ConstraintRuleOperation.OR
+                ),
+                ConstraintRule(
+                    constraintId = "constraintId2",
+                    operation = ConstraintRuleOperation.OR
+                ),
+            ),
+            operation = ConstraintRuleOperation.AND,
+        )
+
+        val inputFields = emptySet<String>()
+
+        assertFalse(constraint.satisfiesRule(inputFields))
+    }
+
+    @Test
+    fun `given constraint rule with nested rules, when satisfiesRule called with set of inputs including all constraints with all AND operators, then return true`() {
+        val constraint = ConstraintRule(
+            constraintId = null,
+            nestedRules = listOf(
+                ConstraintRule(
+                    constraintId = "constraintId1",
+                    operation = ConstraintRuleOperation.AND
+                ),
+                ConstraintRule(
+                    constraintId = "constraintId2",
+                    operation = ConstraintRuleOperation.AND
+                ),
+            ),
+            operation = ConstraintRuleOperation.AND,
+        )
+
+        val inputFields = setOf("constraintId1", "constraintId2")
+
+        assertTrue(constraint.satisfiesRule(inputFields))
+    }
+
+    @Test
+    fun `given constraint rule with nested rules, when satisfiesRule called with set of inputs including all constraints with all OR operators, then return true`() {
+        val constraint = ConstraintRule(
+            constraintId = null,
+            nestedRules = listOf(
+                ConstraintRule(
+                    constraintId = "constraintId1",
+                    operation = ConstraintRuleOperation.OR
+                ),
+                ConstraintRule(
+                    constraintId = "constraintId2",
+                    operation = ConstraintRuleOperation.OR
+                ),
+            ),
+            operation = ConstraintRuleOperation.AND,
+        )
+
+        val inputFields = setOf("constraintId1", "constraintId2")
+
+        assertTrue(constraint.satisfiesRule(inputFields))
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["constraintId1", "constraintId2"])
+    fun `given constraint rule with nested rules, when satisfiesRule called with set of inputs including some constraints with all OR operators, then return true`(inputValue: String) {
+        val constraint = ConstraintRule(
+            constraintId = null,
+            nestedRules = listOf(
+                ConstraintRule(
+                    constraintId = "constraintId1",
+                    operation = ConstraintRuleOperation.OR
+                ),
+                ConstraintRule(
+                    constraintId = "constraintId2",
+                    operation = ConstraintRuleOperation.OR
+                ),
+            ),
+            operation = ConstraintRuleOperation.AND,
+        )
+
+        val inputFields = setOf(inputValue)
+
+        assertTrue(constraint.satisfiesRule(inputFields))
+    }
+
+    @Test
+    fun `given constraint rule with nested rules, when satisfiesRule called with set of inputs including some constraints with mix of AND and OR operators, then calculate in left to right priority and return false`() {
+        val constraint = ConstraintRule(
+            constraintId = null,
+            nestedRules = listOf(
+                ConstraintRule(
+                    constraintId = "constraintId1",
+                    operation = ConstraintRuleOperation.OR
+                ),
+                ConstraintRule(
+                    constraintId = "constraintId2",
+                    operation = ConstraintRuleOperation.AND
+                ),
+                ConstraintRule(
+                    constraintId = "constraintId3",
+                    operation = ConstraintRuleOperation.OR
+                ),
+            ),
+            operation = ConstraintRuleOperation.AND,
+        )
+
+        val inputFields = setOf("constraintId1", "constraintId2")
+
+        assertFalse(constraint.satisfiesRule(inputFields))
+    }
+
+    @Test
+    fun `given constraint rule with nested rules, when satisfiesRule called with set of inputs including some constraints with mix of AND and OR operators, then calculate in left to right priority and return true`() {
+        val constraint = ConstraintRule(
+            constraintId = null,
+            nestedRules = listOf(
+                ConstraintRule(
+                    constraintId = "constraintId1",
+                    operation = ConstraintRuleOperation.OR
+                ),
+                ConstraintRule(
+                    constraintId = "constraintId2",
+                    operation = ConstraintRuleOperation.AND
+                ),
+                ConstraintRule(
+                    constraintId = "constraintId3",
+                    operation = ConstraintRuleOperation.OR
+                ),
+            ),
+            operation = ConstraintRuleOperation.AND,
+        )
+
+        val inputFields = setOf("constraintId1", "constraintId3")
+
+        assertTrue(constraint.satisfiesRule(inputFields))
+    }
+
+    @Test
+    fun `given constraint rule with multiple nested rules, when satisfiesRule called with set of inputs including some constraints with mix of AND and OR operators, then calculate in left to right priority and return false`() {
+        val constraint = ConstraintRule(
+            constraintId = null,
+            nestedRules = listOf(
+                ConstraintRule(
+                    constraintId = "constraintId1",
+                    operation = ConstraintRuleOperation.OR
+                ),
+                ConstraintRule(
+                    constraintId = "constraintId2",
+                    operation = ConstraintRuleOperation.AND
+                ),
+                ConstraintRule(
+                    nestedRules = listOf(
+                        ConstraintRule(
+                            constraintId = "constraintId3",
+                            operation = ConstraintRuleOperation.OR
+                        ),
+                        ConstraintRule(
+                            constraintId = "constraintId4",
+                            operation = ConstraintRuleOperation.OR
+                        ),
+                    ),
+                    operation = ConstraintRuleOperation.AND
+                ),
+            ),
+            operation = ConstraintRuleOperation.AND,
+        )
+
+        val inputFields = setOf("constraintId1", "constraintId2")
+
+        assertFalse(constraint.satisfiesRule(inputFields))
+    }
+
+    @Test
+    fun `given constraint rule with multiple nested rules, when satisfiesRule called with set of inputs including some constraints with mix of AND and OR operators, then calculate in left to right priority and return true`() {
+        val constraint = ConstraintRule(
+            constraintId = null,
+            nestedRules = listOf(
+                ConstraintRule(
+                    constraintId = "constraintId1",
+                    operation = ConstraintRuleOperation.OR
+                ),
+                ConstraintRule(
+                    constraintId = "constraintId2",
+                    operation = ConstraintRuleOperation.AND
+                ),
+                ConstraintRule(
+                    nestedRules = listOf(
+                        ConstraintRule(
+                            constraintId = "constraintId3",
+                            operation = ConstraintRuleOperation.OR
+                        ),
+                        ConstraintRule(
+                            constraintId = "constraintId4",
+                            operation = ConstraintRuleOperation.OR
+                        ),
+                    ),
+                    operation = ConstraintRuleOperation.AND
+                ),
+            ),
+            operation = ConstraintRuleOperation.AND,
+        )
+
+        val inputFields = setOf("constraintId1", "constraintId3")
+
+        assertTrue(constraint.satisfiesRule(inputFields))
     }
 
 }

@@ -291,6 +291,18 @@ data class Segment(
         )
     }
 
+    // TODO: this function needs some unit tests probably, all the tests are currently being done through ConstraintRule class
+    fun doesPassRulesConstraints(approvedFields: Set<String>): Boolean {
+        return constraintRules.map { it.satisfiesRule(approvedFields) }
+            .reduceIndexed { index, currentlyPassed, value ->
+                val rule = constraintRules[index - 1]
+                when (rule.operation) {
+                    ConstraintRuleOperation.AND -> currentlyPassed && value
+                    ConstraintRuleOperation.OR -> currentlyPassed || value
+                }
+            }
+    }
+
 }
 
 data class SegmentConstraintFieldsResult(
@@ -324,6 +336,25 @@ data class ConstraintRule(
         }
 
         return constraintIds
+    }
+
+    internal fun satisfiesRule(passedFields: Set<String>): Boolean {
+        constraintId?.let {
+            return passedFields.contains(constraintId)
+        }
+
+        nestedRules?.let { rules ->
+            return rules.map { it.satisfiesRule(passedFields) }
+                .reduceIndexed { index, currentlyPassed, value ->
+                val rule = rules[index - 1]
+                when (rule.operation) {
+                    ConstraintRuleOperation.AND -> currentlyPassed && value
+                    ConstraintRuleOperation.OR -> currentlyPassed || value
+                }
+            }
+        }
+
+        throw IllegalArgumentException()
     }
 }
 
