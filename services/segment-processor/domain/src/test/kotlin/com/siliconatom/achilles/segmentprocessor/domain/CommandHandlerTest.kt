@@ -322,7 +322,11 @@ class CommandHandlerTest {
                     SegmentConstraintOperator.SUM_GREATER_THAN,
                     "100",
                 ),
-            )
+            ),
+            constraintRules = listOf(
+                *segmentMain.constraintRules.toTypedArray(),
+                ConstraintRule(constraintId3, operation = ConstraintRuleOperation.AND),
+            ),
         )
         repository = InMemorySegmentProcessorRepository()
         commandHandler = CommandHandler(repository, segmentMain)
@@ -361,7 +365,11 @@ class CommandHandlerTest {
                     SegmentConstraintOperator.SUM_GREATER_THAN,
                     "100",
                 ),
-            )
+            ),
+            constraintRules = listOf(
+                *segmentMain.constraintRules.toTypedArray(),
+                ConstraintRule(constraintId3, operation = ConstraintRuleOperation.AND),
+            ),
         )
         repository = InMemorySegmentProcessorRepository()
         commandHandler = CommandHandler(repository, segmentMain)
@@ -492,6 +500,11 @@ class CommandHandlerTest {
                         SegmentConstraintOperator.SUM_LESS_THAN,
                         "100",
                     ),
+                ),
+                constraintRules = listOf(
+                    *segmentMain.constraintRules.toTypedArray(),
+                    ConstraintRule(constraintId3, operation = ConstraintRuleOperation.AND),
+                    ConstraintRule(constraintId4, operation = ConstraintRuleOperation.AND),
                 ),
             )
             repository = InMemorySegmentProcessorRepository()
