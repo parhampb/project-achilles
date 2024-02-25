@@ -29,4 +29,16 @@ class ContractCommandHandler<T>(
         contractRepository.save(contract)
     }
 
+    fun handle(command: CreateComputedContractFieldCommand): UUID {
+        val id = idGenerationService.generate()
+
+        val contract = ComputedContractFieldConfiguration(id.toString())
+
+        contract.create(command)
+
+        computedContractFieldRepository.save(contract)
+
+        return id
+    }
+
 }

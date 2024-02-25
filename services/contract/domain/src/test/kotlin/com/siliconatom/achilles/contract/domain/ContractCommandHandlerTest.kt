@@ -5,6 +5,7 @@ import com.siliconatom.achilles.common.FakeTimeService
 import com.siliconatom.achilles.eventstore.api.GenericEventEnvelope
 import com.siliconatom.achilles.eventstore.api.InMemoryEventStore
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.time.Instant
@@ -24,231 +25,252 @@ class ContractCommandHandlerTest {
     @BeforeEach
     fun setup() {
         eventStore = InMemoryEventStore()
-        val repository = ContractRepository(eventStore, timeService)
-        commandHandler = ContractCommandHandler(repository, idGeneratorService)
+        val contractRepository = ContractRepository(eventStore, timeService)
+        val computedContractFieldRepository = ComputedContractFieldRepository(eventStore, timeService)
+        commandHandler = ContractCommandHandler(contractRepository, computedContractFieldRepository, idGeneratorService)
     }
 
-    @Test
-    fun `given no events, when create command supplied, then raise ContractCreatedEvent and Id returned`() {
-        val command = CreateContractCommand("name", "description")
+    @Nested
+    inner class ContractTest {
+        @Test
+        fun `given no events, when create command supplied, then raise ContractCreatedEvent and Id returned`() {
+            val command = CreateContractCommand("name", "description")
 
-        val id = commandHandler.handle(command)
+            val id = commandHandler.handle(command)
 
-        val expectedEventPayloads = listOf(
-            ContractCreatedEvent("name", "description"),
-        )
+            val expectedEventPayloads = listOf(
+                ContractCreatedEvent("name", "description"),
+            )
 
-        assertEquals(expectedEventPayloads, eventStore.getAllPayloads())
-        assertEquals(contractId, id)
-    }
+            assertEquals(expectedEventPayloads, eventStore.getAllPayloads())
+            assertEquals(contractId, id)
+        }
 
-    @Test
-    fun `given no events, when update command supplied, then throw IllegalArgumentException`() {
-        val command = ContractFieldsUpdatedCommand(contractId, addedFields = emptySet(), removedFields = emptySet(), renamedFields = emptyMap())
+        @Test
+        fun `given no events, when update command supplied, then throw IllegalArgumentException`() {
+            val command = ContractFieldsUpdatedCommand(contractId, addedFields = emptySet(), removedFields = emptySet(), renamedFields = emptyMap())
 
-        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
-    }
+            val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+        }
 
-    @Test
-    fun `given new contract, when update command supplied with only added fields, then raise ContractFieldsAddedEvent`() {
-        eventStore.append(
-            CONTRACT_STREAM, contractId.toString(), listOf(
-            GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
-        ))
+        @Test
+        fun `given new contract, when update command supplied with only added fields, then raise ContractFieldsAddedEvent`() {
+            eventStore.append(
+                CONTRACT_STREAM, contractId.toString(), listOf(
+                    GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
+                ))
 
-        val command = ContractFieldsUpdatedCommand(
-            contractId,
-            addedFields = setOf(ContractField("field1", ContractFieldType.STRING)),
-            removedFields = emptySet(),
-            renamedFields = emptyMap(),
-        )
+            val command = ContractFieldsUpdatedCommand(
+                contractId,
+                addedFields = setOf(ContractField("field1", ContractFieldType.STRING)),
+                removedFields = emptySet(),
+                renamedFields = emptyMap(),
+            )
 
-        commandHandler.handle(command)
+            commandHandler.handle(command)
 
-        val expectedPayloads = listOf(
-            ContractCreatedEvent(contractName, contractDescription),
-            ContractFieldsAddedEvent(setOf(ContractField("field1", ContractFieldType.STRING))),
-        )
+            val expectedPayloads = listOf(
+                ContractCreatedEvent(contractName, contractDescription),
+                ContractFieldsAddedEvent(setOf(ContractField("field1", ContractFieldType.STRING))),
+            )
 
-        assertEquals(expectedPayloads, eventStore.getAllPayloads())
-    }
+            assertEquals(expectedPayloads, eventStore.getAllPayloads())
+        }
 
-    @Test
-    fun `given contract with field a, when update command supplied with removal of field a and b, then throw IllegalArgumentException`() {
-        eventStore.append(
-            CONTRACT_STREAM, contractId.toString(), listOf(
-            GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
-            GenericEventEnvelope(
-                ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
-                ContractField("fieldA", ContractFieldType.STRING),
-            )),),
-        ))
+        @Test
+        fun `given contract with field a, when update command supplied with removal of field a and b, then throw IllegalArgumentException`() {
+            eventStore.append(
+                CONTRACT_STREAM, contractId.toString(), listOf(
+                    GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
+                    GenericEventEnvelope(
+                        ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
+                            ContractField("fieldA", ContractFieldType.STRING),
+                        )),),
+                ))
 
-        val command = ContractFieldsUpdatedCommand(
-            contractId,
-            addedFields = emptySet(),
-            removedFields = setOf("fieldA", "fieldB"),
-            renamedFields = emptyMap(),
-        )
+            val command = ContractFieldsUpdatedCommand(
+                contractId,
+                addedFields = emptySet(),
+                removedFields = setOf("fieldA", "fieldB"),
+                renamedFields = emptyMap(),
+            )
 
-        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
-    }
+            val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+        }
 
-    @Test
-    fun `given contract with field a and b, when update command supplied with removal of field a, then raise ContractFieldsRemovedEvent`() {
-        eventStore.append(
-            CONTRACT_STREAM, contractId.toString(), listOf(
-            GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
-            GenericEventEnvelope(
-                ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
-                ContractField("fieldA", ContractFieldType.STRING),
-                ContractField("fieldB", ContractFieldType.STRING),
-            )),),
-        ))
+        @Test
+        fun `given contract with field a and b, when update command supplied with removal of field a, then raise ContractFieldsRemovedEvent`() {
+            eventStore.append(
+                CONTRACT_STREAM, contractId.toString(), listOf(
+                    GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
+                    GenericEventEnvelope(
+                        ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
+                            ContractField("fieldA", ContractFieldType.STRING),
+                            ContractField("fieldB", ContractFieldType.STRING),
+                        )),),
+                ))
 
-        val command = ContractFieldsUpdatedCommand(
-            contractId,
-            addedFields = emptySet(),
-            removedFields = setOf("fieldA"),
-            renamedFields = emptyMap(),
-        )
+            val command = ContractFieldsUpdatedCommand(
+                contractId,
+                addedFields = emptySet(),
+                removedFields = setOf("fieldA"),
+                renamedFields = emptyMap(),
+            )
 
-        commandHandler.handle(command)
+            commandHandler.handle(command)
 
-        val expectedPayloads = listOf(
-            ContractCreatedEvent(contractName, contractDescription),
-            ContractFieldsAddedEvent(setOf(
-                ContractField("fieldA", ContractFieldType.STRING),
-                ContractField("fieldB", ContractFieldType.STRING),
-            )),
-            ContractFieldsRemovedEvent(setOf(
-                ContractField("fieldA", ContractFieldType.STRING),
-            )),
-        )
+            val expectedPayloads = listOf(
+                ContractCreatedEvent(contractName, contractDescription),
+                ContractFieldsAddedEvent(setOf(
+                    ContractField("fieldA", ContractFieldType.STRING),
+                    ContractField("fieldB", ContractFieldType.STRING),
+                )),
+                ContractFieldsRemovedEvent(setOf(
+                    ContractField("fieldA", ContractFieldType.STRING),
+                )),
+            )
 
-        assertEquals(expectedPayloads, eventStore.getAllPayloads())
-    }
+            assertEquals(expectedPayloads, eventStore.getAllPayloads())
+        }
 
-    @Test
-    fun `given new contract, when update command supplied with add fields a and b, and a and b have the same name but different types, then throw IllegalArgumentException`() {
-        eventStore.append(
-            CONTRACT_STREAM, contractId.toString(), listOf(
-            GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
-        ))
+        @Test
+        fun `given new contract, when update command supplied with add fields a and b, and a and b have the same name but different types, then throw IllegalArgumentException`() {
+            eventStore.append(
+                CONTRACT_STREAM, contractId.toString(), listOf(
+                    GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
+                ))
 
-        val command = ContractFieldsUpdatedCommand(
-            contractId,
-            addedFields = setOf(
-                ContractField("fieldA", ContractFieldType.STRING),
-                ContractField("fieldA", ContractFieldType.INTEGER),
-            ),
-            removedFields = emptySet(),
-            renamedFields = emptyMap(),
-        )
-
-        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
-    }
-
-    @Test
-    fun `given contract with field a, when update command supplied with add field a, then throw IllegalArgumentException`() {
-        eventStore.append(
-            CONTRACT_STREAM, contractId.toString(), listOf(
-            GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
-            GenericEventEnvelope(
-                ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
-                ContractField("fieldA", ContractFieldType.STRING),
-            )),),
-        ))
-
-        val command = ContractFieldsUpdatedCommand(
-            contractId,
-            addedFields = setOf(
-                ContractField("fieldA", ContractFieldType.INTEGER),
-            ),
-            removedFields = emptySet(),
-            renamedFields = emptyMap(),
-        )
-
-        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
-    }
-
-    @Test
-    fun `given contract with field a, when update command supplied with rename of field a and b, then throw IllegalArgumentException`() {
-        eventStore.append(
-            CONTRACT_STREAM, contractId.toString(), listOf(
-            GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
-            GenericEventEnvelope(
-                ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
-                ContractField("fieldA", ContractFieldType.STRING),
-            )),),
-        ))
-
-        val command = ContractFieldsUpdatedCommand(
-            contractId,
-            addedFields = emptySet(),
-            removedFields = emptySet(),
-            renamedFields = mapOf(Pair("fieldA", "field1"), Pair("fieldB", "field2")),
-        )
-
-        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
-    }
-
-    @Test
-    fun `given contract with field a and b, when update command supplied with rename of a to b, then throw IllegalArgumentException`() {
-        eventStore.append(
-            CONTRACT_STREAM, contractId.toString(), listOf(
-            GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
-            GenericEventEnvelope(
-                ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
-                ContractField("fieldA", ContractFieldType.STRING),
-                ContractField("fieldB", ContractFieldType.STRING),
-            )),),
-        ))
-
-        val command = ContractFieldsUpdatedCommand(
-            contractId,
-            addedFields = emptySet(),
-            removedFields = emptySet(),
-            renamedFields = mapOf(Pair("fieldA", "fieldB")),
-        )
-
-        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
-    }
-
-    @Test
-    fun `given contract with field a, when update command supplied with rename of a to b, then raise ContractFieldsRenamedEvent`() {
-        eventStore.append(
-            CONTRACT_STREAM, contractId.toString(), listOf(
-            GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
-            GenericEventEnvelope(
-                ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
-                ContractField("fieldA", ContractFieldType.STRING),
-            )),),
-        ))
-
-        val command = ContractFieldsUpdatedCommand(
-            contractId,
-            addedFields = emptySet(),
-            removedFields = emptySet(),
-            renamedFields = mapOf(Pair("fieldA", "fieldB")),
-        )
-
-        commandHandler.handle(command)
-
-        val expectedPayloads = listOf(
-            ContractCreatedEvent(contractName, contractDescription),
-            ContractFieldsAddedEvent(setOf(
-                ContractField("fieldA", ContractFieldType.STRING),
-            )),
-            ContractFieldsRenamedEvent(setOf(
-                RenamedField(
-                    from = ContractField("fieldA", ContractFieldType.STRING),
-                    to = ContractField("fieldB", ContractFieldType.STRING),
+            val command = ContractFieldsUpdatedCommand(
+                contractId,
+                addedFields = setOf(
+                    ContractField("fieldA", ContractFieldType.STRING),
+                    ContractField("fieldA", ContractFieldType.INTEGER),
                 ),
-            )),
-        )
+                removedFields = emptySet(),
+                renamedFields = emptyMap(),
+            )
 
-        assertEquals(expectedPayloads, eventStore.getAllPayloads())
+            val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+        }
+
+        @Test
+        fun `given contract with field a, when update command supplied with add field a, then throw IllegalArgumentException`() {
+            eventStore.append(
+                CONTRACT_STREAM, contractId.toString(), listOf(
+                    GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
+                    GenericEventEnvelope(
+                        ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
+                            ContractField("fieldA", ContractFieldType.STRING),
+                        )),),
+                ))
+
+            val command = ContractFieldsUpdatedCommand(
+                contractId,
+                addedFields = setOf(
+                    ContractField("fieldA", ContractFieldType.INTEGER),
+                ),
+                removedFields = emptySet(),
+                renamedFields = emptyMap(),
+            )
+
+            val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+        }
+
+        @Test
+        fun `given contract with field a, when update command supplied with rename of field a and b, then throw IllegalArgumentException`() {
+            eventStore.append(
+                CONTRACT_STREAM, contractId.toString(), listOf(
+                    GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
+                    GenericEventEnvelope(
+                        ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
+                            ContractField("fieldA", ContractFieldType.STRING),
+                        )),),
+                ))
+
+            val command = ContractFieldsUpdatedCommand(
+                contractId,
+                addedFields = emptySet(),
+                removedFields = emptySet(),
+                renamedFields = mapOf(Pair("fieldA", "field1"), Pair("fieldB", "field2")),
+            )
+
+            val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+        }
+
+        @Test
+        fun `given contract with field a and b, when update command supplied with rename of a to b, then throw IllegalArgumentException`() {
+            eventStore.append(
+                CONTRACT_STREAM, contractId.toString(), listOf(
+                    GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
+                    GenericEventEnvelope(
+                        ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
+                            ContractField("fieldA", ContractFieldType.STRING),
+                            ContractField("fieldB", ContractFieldType.STRING),
+                        )),),
+                ))
+
+            val command = ContractFieldsUpdatedCommand(
+                contractId,
+                addedFields = emptySet(),
+                removedFields = emptySet(),
+                renamedFields = mapOf(Pair("fieldA", "fieldB")),
+            )
+
+            val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+        }
+
+        @Test
+        fun `given contract with field a, when update command supplied with rename of a to b, then raise ContractFieldsRenamedEvent`() {
+            eventStore.append(
+                CONTRACT_STREAM, contractId.toString(), listOf(
+                    GenericEventEnvelope(ContractEvents.CREATE_CONTRACT_EVENT.name, version = 1u, ContractCreatedEvent(contractName, contractDescription)),
+                    GenericEventEnvelope(
+                        ContractEvents.CONTRACT_FIELDS_ADDED_EVENT.name, version = 2u, ContractFieldsAddedEvent(setOf(
+                            ContractField("fieldA", ContractFieldType.STRING),
+                        )),),
+                ))
+
+            val command = ContractFieldsUpdatedCommand(
+                contractId,
+                addedFields = emptySet(),
+                removedFields = emptySet(),
+                renamedFields = mapOf(Pair("fieldA", "fieldB")),
+            )
+
+            commandHandler.handle(command)
+
+            val expectedPayloads = listOf(
+                ContractCreatedEvent(contractName, contractDescription),
+                ContractFieldsAddedEvent(setOf(
+                    ContractField("fieldA", ContractFieldType.STRING),
+                )),
+                ContractFieldsRenamedEvent(setOf(
+                    RenamedField(
+                        from = ContractField("fieldA", ContractFieldType.STRING),
+                        to = ContractField("fieldB", ContractFieldType.STRING),
+                    ),
+                )),
+            )
+
+            assertEquals(expectedPayloads, eventStore.getAllPayloads())
+        }
+    }
+
+    @Nested
+    inner class ComputedContractFieldTest {
+        @Test
+        fun `given no events, when create command supplied, then raise ComputedContractFieldCreatedEvent and Id returned`() {
+            val command = CreateComputedContractFieldCommand("name", "description")
+
+            val id = commandHandler.handle(command)
+
+            val expectedEventPayloads = listOf(
+                ComputedContractFieldCreatedEvent("name", "description"),
+            )
+
+            assertEquals(expectedEventPayloads, eventStore.getAllPayloads())
+            assertEquals(contractId, id)
+        }
     }
 
 }
