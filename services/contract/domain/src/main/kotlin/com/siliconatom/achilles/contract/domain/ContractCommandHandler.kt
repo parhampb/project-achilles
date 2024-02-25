@@ -41,4 +41,12 @@ class ContractCommandHandler<T>(
         return id
     }
 
+    fun handle(command: AssignComputedContractFieldsCommand) {
+        val contract = computedContractFieldRepository.load(command.computedContractFieldId.toString())
+
+        contract.assignFields(command)
+
+        computedContractFieldRepository.save(contract)
+    }
+
 }

@@ -45,3 +45,10 @@ data class RenamedField(
     val from: ContractField,
     val to: ContractField,
 )
+
+@Serializable
+data class ComputedContractField(
+    val contractId: String,
+    val field: ContractField,
+    val priority: UShort,
+)

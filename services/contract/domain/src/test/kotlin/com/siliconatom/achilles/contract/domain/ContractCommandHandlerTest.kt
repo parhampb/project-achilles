@@ -271,6 +271,64 @@ class ContractCommandHandlerTest {
             assertEquals(expectedEventPayloads, eventStore.getAllPayloads())
             assertEquals(contractId, id)
         }
+
+        @Test
+        fun `given no events, when assign command supplied, then throw IllegalArgumentException`() {
+            val command = AssignComputedContractFieldsCommand(
+                contractId,
+                fields = setOf(
+                    ComputedContractField(
+                        contractId.toString(),
+                        ContractField(
+                            "contractFieldId",
+                            ContractFieldType.STRING,
+                        ),
+                        priority = 100u
+                    )
+                )
+            )
+
+            val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+        }
+
+        @Test
+        fun `given computed contract field created, when assign command supplied, then raise multiple ComputedContractFieldAssignedEvents`() {
+            eventStore.append(COMPUTED_CONTRACT_FIELD_STREAM, contractId.toString(), listOf(
+                GenericEventEnvelope(ComputedContractFieldEvents.CREATE_COMPUTED_CONTRACT_FIELD_EVENT.name, version = 1u, ComputedContractFieldCreatedEvent(contractName, contractDescription)),
+            ))
+
+            val command = AssignComputedContractFieldsCommand(
+                contractId,
+                fields = setOf(
+                    ComputedContractField(
+                        contractId.toString(),
+                        ContractField(
+                            "contractFieldId1",
+                            ContractFieldType.STRING,
+                        ),
+                        priority = 100u,
+                    ),
+                    ComputedContractField(
+                        contractId.toString(),
+                        ContractField(
+                            "contractFieldId2",
+                            ContractFieldType.STRING,
+                        ),
+                        priority = 200u,
+                    ),
+                )
+            )
+
+            commandHandler.handle(command)
+
+            val expectedEventPayloads = listOf(
+                ComputedContractFieldCreatedEvent(contractName, contractDescription),
+                ComputedContractFieldAssignedEvent(contractId.toString(), ContractField("contractFieldId1", ContractFieldType.STRING), priority = 100u),
+                ComputedContractFieldAssignedEvent(contractId.toString(), ContractField("contractFieldId2", ContractFieldType.STRING), priority = 200u),
+            )
+
+            assertEquals(expectedEventPayloads, eventStore.getAllPayloads())
+        }
     }
 
 }

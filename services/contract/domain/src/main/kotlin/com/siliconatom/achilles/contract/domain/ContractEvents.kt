@@ -14,6 +14,7 @@ enum class ContractEvents {
 
 enum class ComputedContractFieldEvents {
     CREATE_COMPUTED_CONTRACT_FIELD_EVENT,
+    COMPUTED_CONTRACT_FIELD_ASSIGNED_EVENT,
 }
 
 @Serializable
@@ -41,4 +42,11 @@ data class ContractFieldsRenamedEvent(
 data class ComputedContractFieldCreatedEvent(
     val name: String,
     val description: String,
+)
+
+@Serializable
+data class ComputedContractFieldAssignedEvent(
+    val contractId: String,
+    val field: ContractField,
+    val priority: UShort,
 )

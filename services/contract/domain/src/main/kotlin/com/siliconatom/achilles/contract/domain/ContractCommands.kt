@@ -46,3 +46,18 @@ data class CreateComputedContractFieldCommand(
         metadata[StandardMetadata.subject] = sub
     }
 }
+
+data class AssignComputedContractFieldsCommand(
+    val computedContractFieldId: UUID,
+    val fields: Set<ComputedContractField>,
+): MetadataCommand {
+    override val metadata: MutableMap<String, Any> = mutableMapOf()
+
+    init {
+        require(fields.isNotEmpty()) { "fields cannot be empty" }
+    }
+
+    fun setSubject(sub: String) {
+        metadata[StandardMetadata.subject] = sub
+    }
+}
