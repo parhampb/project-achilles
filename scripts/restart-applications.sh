@@ -12,6 +12,7 @@ docker compose \
   fallow-groups-webapi \
   segment-processor-rmp \
   contract-rmp-list \
+  contract-rmp-mapped-computed-field \
   segment-rmp-list \
   sink-processor-segment-fallow-groups-pm
 
@@ -26,6 +27,7 @@ docker compose \
   fallow-groups-webapi \
   segment-processor-rmp \
   contract-rmp-list \
+  contract-rmp-mapped-computed-field \
   segment-rmp-list \
   sink-processor-segment-fallow-groups-pm
 
