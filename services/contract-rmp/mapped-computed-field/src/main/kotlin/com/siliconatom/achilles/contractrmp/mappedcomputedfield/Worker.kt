@@ -13,8 +13,8 @@ class Worker<T>(
 ) {
 
     private val MAP_COMPUTED_CONTRACT_FIELD_SQL = """
-        INSERT INTO $tableName (contract_id, contract_field, computed_contract_field_id, priority)
-        VALUES (?, ?, ?, ?)
+        INSERT INTO $tableName (contract_id, contract_field_name, contract_field_type, computed_contract_field_id, priority)
+        VALUES (?, ?, ?, ?, ?)
     """.trimIndent()
 
     fun process(event: StreamEnclosedEnvelope<T>) {
@@ -35,8 +35,9 @@ class Worker<T>(
 
                 stmt.setObject(1, contractId)
                 stmt.setString(2, event.field.name)
-                stmt.setObject(3, computedContractId)
-                stmt.setInt(4, event.priority.toInt())
+                stmt.setString(3, event.field.type.name)
+                stmt.setObject(4, computedContractId)
+                stmt.setInt(5, event.priority.toInt())
 
                 stmt.executeUpdate()
             }
