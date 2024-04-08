@@ -1,6 +1,7 @@
 package com.siliconatom.achilles.contract.domain
 
 import kotlinx.serialization.Serializable
+import java.util.UUID
 
 enum class ContractFieldType {
     STRING,
@@ -49,6 +50,13 @@ data class RenamedField(
 @Serializable
 data class ComputedContractField(
     val contractId: String,
+    val field: ContractField,
+    val priority: UShort,
+)
+
+data class MappedComputedContractField(
+    val computedContractFieldId: UUID,
+    val contractId: UUID,
     val field: ContractField,
     val priority: UShort,
 )
