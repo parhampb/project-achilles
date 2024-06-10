@@ -54,7 +54,9 @@ project(":segment-processor-postgres-repository").projectDir = File("segment-pro
 project(":segment-processor-app").projectDir = File("segment-processor/app")
 
 include("computed-contract-field-processor-domain")
+include("computed-contract-field-processor-postgres-repository")
 project(":computed-contract-field-processor-domain").projectDir = File("computed-contract-field-processor/domain")
+project(":computed-contract-field-processor-postgres-repository").projectDir = File("computed-contract-field-processor/postgres-repository")
 
 include("fallow-groups-domain")
 include("fallow-groups-ktor-http")
