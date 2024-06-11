@@ -13,6 +13,7 @@ docker compose \
   segment-processor-rmp \
   contract-rmp-list \
   contract-rmp-mapped-computed-field \
+  computed-contract-field-input-processor \
   segment-rmp-list \
   sink-processor-segment-fallow-groups-pm
 
@@ -28,6 +29,7 @@ docker compose \
   segment-processor-rmp \
   contract-rmp-list \
   contract-rmp-mapped-computed-field \
+  computed-contract-field-input-processor \
   segment-rmp-list \
   sink-processor-segment-fallow-groups-pm
 

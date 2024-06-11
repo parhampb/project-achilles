@@ -172,6 +172,29 @@ services:
       contract-rmp-migrator:
         condition: service_completed_successfully
 
+  computed-contract-field-input-processor:
+    image: computed-contract-field-input-processor:latest
+    container_name: computed_contract_field_input_processor
+    labels:
+      logging: "promtail"
+    restart: on-failure
+    environment:
+      DB_DATA_INGEST_HOST: db
+      DB_DATA_INGEST_NAME: app
+      DB_DATA_INGEST_PASSWORD: app
+      DB_DATA_INGEST_PORT: 5432
+      DB_DATA_INGEST_SSL_MODE: disable
+      DB_DATA_INGEST_USER: app
+      DB_CONTRACTS_HOST: db
+      DB_CONTRACTS_NAME: app
+      DB_CONTRACTS_PASSWORD: app
+      DB_CONTRACTS_PORT: 5432
+      DB_CONTRACTS_SSL_MODE: disable
+      DB_CONTRACTS_USER: app
+    depends_on:
+      contract-rmp-migrator:
+        condition: service_completed_successfully
+
   segment-rmp-list:
     image: segment-rmp-list:latest
     container_name: segment_rmp_list
