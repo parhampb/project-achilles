@@ -195,6 +195,27 @@ services:
       contract-rmp-migrator:
         condition: service_completed_successfully
 
+  computed-contract-field-output-processor:
+    image: computed-contract-field-output-processor:latest
+    container_name: computed_contract_field_output_processor
+    labels:
+      logging: "promtail"
+    restart: on-failure
+    environment:
+      DB_CONTRACTS_HOST: db
+      DB_CONTRACTS_NAME: app
+      DB_CONTRACTS_PASSWORD: app
+      DB_CONTRACTS_PORT: 5432
+      DB_CONTRACTS_SSL_MODE: disable
+      DB_CONTRACTS_USER: app
+      DATA_INGEST_SERVICE_URL: http://data_ingest_webapi:8080
+      DATA_INGEST_API_KEY: Fake token
+    depends_on:
+      contract-rmp-migrator:
+        condition: service_completed_successfully
+      data-ingest-webapi:
+        condition: service_started
+
   segment-rmp-list:
     image: segment-rmp-list:latest
     container_name: segment_rmp_list

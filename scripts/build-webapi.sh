@@ -36,6 +36,10 @@ docker build -f ./docker/application.dockerfile \
   ./services/computed-contract-field-processor/app-input/build/distributions
 
 docker build -f ./docker/application.dockerfile \
+  -t computed-contract-field-output-processor:latest \
+  ./services/computed-contract-field-processor/app-output/build/distributions
+
+docker build -f ./docker/application.dockerfile \
   -t segment-rmp-list:latest \
   ./services/segment-rmp/list/build/distributions
 
