@@ -4,10 +4,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import java.time.Instant
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
-import java.util.*
 
 class PostgresBookmarkRepositoryTest {
 
@@ -24,14 +20,14 @@ class PostgresBookmarkRepositoryTest {
     @Test
     fun `given no bookmark, when loading bookmark, then return empty bookmark`() {
         val bookmark = repository.load(processName)
-        assertEquals(PostgresComputedContractFieldProcessorBookmark(cdcTxId = 0L, cdcIndex = 0), bookmark)
+        assertEquals(PostgresComputedContractFieldValueBookmark(cdcTxId = 0L, cdcIndex = 0), bookmark)
     }
 
     @Test
     fun `given no bookmark, when saving bookmark, then save bookmark`() {
         val cdcTxId = 15L
         val cdcIndex = 1
-        val bookmark = PostgresComputedContractFieldProcessorBookmark(cdcTxId, cdcIndex)
+        val bookmark = PostgresComputedContractFieldValueBookmark(cdcTxId, cdcIndex)
         repository.save(processName, bookmark)
 
         TestDataSource.executeQuery("SELECT * FROM ${TestDataSource.CONTRACTS_SCHEMA}.computed_contract_field_values_bookmarks").use { rs ->
@@ -57,7 +53,7 @@ class PostgresBookmarkRepositoryTest {
         """.trimIndent())
 
         val bookmark = repository.load(processName)
-        assertEquals(PostgresComputedContractFieldProcessorBookmark(cdcTxId, cdcIndex), bookmark)
+        assertEquals(PostgresComputedContractFieldValueBookmark(cdcTxId, cdcIndex), bookmark)
     }
 
     @Test
@@ -70,7 +66,7 @@ class PostgresBookmarkRepositoryTest {
             VALUES ('$processName', 10, 1)
         """.trimIndent())
 
-        repository.save(processName, PostgresComputedContractFieldProcessorBookmark(cdcTxId, cdcIndex))
+        repository.save(processName, PostgresComputedContractFieldValueBookmark(cdcTxId, cdcIndex))
 
         TestDataSource.executeQuery("SELECT * FROM ${TestDataSource.CONTRACTS_SCHEMA}.computed_contract_field_values_bookmarks").use { rs ->
             rs.next()

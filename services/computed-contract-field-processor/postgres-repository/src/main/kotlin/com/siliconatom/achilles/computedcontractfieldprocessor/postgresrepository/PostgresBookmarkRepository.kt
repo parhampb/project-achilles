@@ -2,7 +2,7 @@ package com.siliconatom.achilles.computedcontractfieldprocessor.postgresreposito
 
 import javax.sql.DataSource
 
-data class PostgresComputedContractFieldProcessorBookmark(
+data class PostgresComputedContractFieldValueBookmark(
     val cdcTxId: Long,
     val cdcIndex: Int,
 )
@@ -26,23 +26,23 @@ class PostgresBookmarkRepository(
             SET cdc_tx_id = excluded.cdc_tx_id, cdc_index = excluded.cdc_index
     """.trimIndent()
 
-    fun load(processName: String): PostgresComputedContractFieldProcessorBookmark {
+    fun load(processName: String): PostgresComputedContractFieldValueBookmark {
         dataSource.connection.use { conn ->
             conn.prepareStatement(LOAD_BOOKMARK_SQL).use { stmt ->
                 stmt.setString(1, processName)
                 stmt.executeQuery().use { rs ->
                     if (!rs.next()) {
-                        return PostgresComputedContractFieldProcessorBookmark(cdcTxId = 0L, cdcIndex = 0)
+                        return PostgresComputedContractFieldValueBookmark(cdcTxId = 0L, cdcIndex = 0)
                     }
                     val cdcTxId = rs.getLong("cdc_tx_id")
                     val cdcIndex = rs.getInt("cdc_index")
-                    return PostgresComputedContractFieldProcessorBookmark(cdcTxId, cdcIndex)
+                    return PostgresComputedContractFieldValueBookmark(cdcTxId, cdcIndex)
                 }
             }
         }
     }
 
-    fun save(processName: String, bookmark: PostgresComputedContractFieldProcessorBookmark) {
+    fun save(processName: String, bookmark: PostgresComputedContractFieldValueBookmark) {
         dataSource.connection.use { conn ->
             conn.prepareStatement(SAVE_BOOKMARK_SQL).use { stmt ->
                 stmt.setString(1, processName)
