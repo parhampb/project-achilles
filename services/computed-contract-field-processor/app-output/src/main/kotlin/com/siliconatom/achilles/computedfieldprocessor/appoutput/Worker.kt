@@ -90,7 +90,7 @@ class Worker(
                         is String -> "\"${computedContractFieldValue.fieldValue}\""
                         else -> computedContractFieldValue.fieldValue
                     }}}""")
-                    header("Authorization", "Bearer $dataIngestServiceApiKey")
+                    header("Authorization", dataIngestServiceApiKey)
                 }
             }
         }

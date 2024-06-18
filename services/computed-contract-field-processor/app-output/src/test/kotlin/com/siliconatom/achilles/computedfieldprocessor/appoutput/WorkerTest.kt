@@ -1,6 +1,5 @@
 package com.siliconatom.achilles.computedfieldprocessor.appoutput
 
-import com.siliconatom.achilles.computedcontractfieldprocessor.domain.MappedComputedContractFieldValue
 import com.siliconatom.achilles.computedcontractfieldprocessor.postgresrepository.PostgresComputedContractFieldValueBookmark
 import com.siliconatom.achilles.contract.domain.ContractField
 import com.siliconatom.achilles.contract.domain.ContractFieldType
