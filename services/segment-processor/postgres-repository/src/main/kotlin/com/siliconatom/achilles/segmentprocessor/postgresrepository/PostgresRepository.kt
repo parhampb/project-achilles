@@ -174,6 +174,8 @@ class PostgresRepository(
     }
 
     override fun batchLoad(segmentGroups: List<SegmentGroup>): Map<SegmentGroup, SegmentGroupPayloadResult> {
+        if (segmentGroups.isEmpty()) return emptyMap()
+
         val segmentGroupMapping = segmentGroups.associateBy { it.segment.id }
         // UUID key here is the segment id
         val segmentGroupsMap = mutableMapOf<UUID, MutableSet<List<Any>>>()

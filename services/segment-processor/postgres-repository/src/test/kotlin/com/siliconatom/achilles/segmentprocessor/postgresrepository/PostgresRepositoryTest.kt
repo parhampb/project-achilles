@@ -79,6 +79,13 @@ class PostgresRepositoryTest {
     }
 
     @Test
+    fun `given no base segments, when batch loading for grouping keys, then return empty map`() {
+        val data = repository.batchLoad(emptyList())
+
+        assertEquals(emptyMap(), data)
+    }
+
+    @Test
     fun `given no segment data, when batch loading for grouping keys, then return empty map`() {
         val segmentGroups = listOf(
             SegmentGroup(segment, groupingKeysUser1),
