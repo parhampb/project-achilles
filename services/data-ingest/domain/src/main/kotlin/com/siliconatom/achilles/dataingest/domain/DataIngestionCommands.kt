@@ -14,3 +14,14 @@ data class IngestDataCommand(
         metadata[StandardMetadata.subject] = sub
     }
 }
+
+data class IngestComputedDataCommand(
+    val computedContractId: UUID,
+    val value: Any,
+): MetadataCommand {
+    override val metadata: MutableMap<String, Any> = mutableMapOf()
+
+    fun setSubject(sub: String) {
+        metadata[StandardMetadata.subject] = sub
+    }
+}

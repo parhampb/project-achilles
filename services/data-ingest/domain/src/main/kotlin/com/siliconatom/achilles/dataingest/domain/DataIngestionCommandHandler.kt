@@ -16,4 +16,12 @@ class DataIngestionCommandHandler<T>(
         )
         dataIngestionRepository.ingest(listOf(event))
     }
+
+    fun handle(command: IngestComputedDataCommand) {
+        val event = ContractEvent(
+            command.computedContractId,
+            mapOf(Pair("value", command.value)),
+        )
+        dataIngestionRepository.ingest(listOf(event))
+    }
 }

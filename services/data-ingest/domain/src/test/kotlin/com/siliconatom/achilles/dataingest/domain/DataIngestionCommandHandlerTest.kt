@@ -73,4 +73,14 @@ class DataIngestionCommandHandlerTest {
         val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
     }
 
+    @Test
+    fun `given computed contract, when data ingest computed command is supplied, then data is ingested`() {
+        val command = IngestComputedDataCommand(contractId, "some_value")
+
+        commandHandler.handle(command)
+
+        val expected = listOf(ContractEvent(contractId, mapOf(Pair("value", "some_value"))))
+        assertEquals(expected, ingestStore.getEvents())
+    }
+
 }
