@@ -2,5 +2,3 @@
 .gradle
 build
 logs
-node_modules
-.next
