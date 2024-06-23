@@ -10,6 +10,475 @@
 			"name": "Contracts",
 			"item": [
 				{
+					"name": "Computed Contract Fields",
+					"item": [
+						{
+							"name": "Values Test",
+							"item": [
+								{
+									"name": "Login Event",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													""
+												],
+												"type": "text/javascript",
+												"packages": {}
+											}
+										}
+									],
+									"request": {
+										"method": "POST",
+										"header": [],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n    \"contractId\": \"{{contractIdComputedLoginLocation}}\",\n    \"loginLocation\": \"Perth\"\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "http://localhost:9001/ingest",
+											"protocol": "http",
+											"host": [
+												"localhost"
+											],
+											"port": "9001",
+											"path": [
+												"ingest"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "SDD Event",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													""
+												],
+												"type": "text/javascript",
+												"packages": {}
+											}
+										}
+									],
+									"request": {
+										"method": "POST",
+										"header": [],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n    \"contractId\": \"{{contractIdComputedSddLocation}}\",\n    \"sddLocation\": \"Melbourne\"\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "http://localhost:9001/ingest",
+											"protocol": "http",
+											"host": [
+												"localhost"
+											],
+											"port": "9001",
+											"path": [
+												"ingest"
+											]
+										}
+									},
+									"response": []
+								},
+								{
+									"name": "CDD Event",
+									"event": [
+										{
+											"listen": "test",
+											"script": {
+												"exec": [
+													""
+												],
+												"type": "text/javascript",
+												"packages": {}
+											}
+										}
+									],
+									"request": {
+										"method": "POST",
+										"header": [],
+										"body": {
+											"mode": "raw",
+											"raw": "{\n    \"contractId\": \"{{contractIdComputedCddLocation}}\",\n    \"cddLocation\": \"Sydney\"\n}",
+											"options": {
+												"raw": {
+													"language": "json"
+												}
+											}
+										},
+										"url": {
+											"raw": "http://localhost:9001/ingest",
+											"protocol": "http",
+											"host": [
+												"localhost"
+											],
+											"port": "9001",
+											"path": [
+												"ingest"
+											]
+										}
+									},
+									"response": []
+								}
+							]
+						},
+						{
+							"name": "Create Contract Login Location",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 201) {",
+											"    const jsonData = pm.response.json();",
+											"    pm.collectionVariables.set('contractIdComputedLoginLocation', jsonData.contractId);",
+											"}"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"parham test\",\n    \"description\": \"parham test description\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:9000/contracts",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "9000",
+									"path": [
+										"contracts"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Contract SDD Location",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 201) {",
+											"    const jsonData = pm.response.json();",
+											"    pm.collectionVariables.set('contractIdComputedSddLocation', jsonData.contractId);",
+											"}"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"SDD Location Contract\",\n    \"description\": \"contract for SDD\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:9000/contracts",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "9000",
+									"path": [
+										"contracts"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Contract CDD Location",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 201) {",
+											"    const jsonData = pm.response.json();",
+											"    pm.collectionVariables.set('contractIdComputedCddLocation', jsonData.contractId);",
+											"}"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"CDD Location Contract\",\n    \"description\": \"contract for CDD\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:9000/contracts",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "9000",
+									"path": [
+										"contracts"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Add Contract Fields Login Location",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"addedFields\": [\n    {\n      \"name\": \"loginLocation\",\n      \"type\": \"STRING\"\n    }\n  ],\n  \"removedFields\": [],\n  \"renamedFields\": {}\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:9000/contracts/{{contractIdComputedLoginLocation}}/fields",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "9000",
+									"path": [
+										"contracts",
+										"{{contractIdComputedLoginLocation}}",
+										"fields"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Add Contract Fields SDD Location",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"addedFields\": [\n    {\n      \"name\": \"sddLocation\",\n      \"type\": \"STRING\"\n    }\n  ],\n  \"removedFields\": [],\n  \"renamedFields\": {}\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:9000/contracts/{{contractIdComputedSddLocation}}/fields",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "9000",
+									"path": [
+										"contracts",
+										"{{contractIdComputedSddLocation}}",
+										"fields"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Add Contract Fields CDD Location",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"addedFields\": [\n    {\n      \"name\": \"cddLocation\",\n      \"type\": \"STRING\"\n    }\n  ],\n  \"removedFields\": [],\n  \"renamedFields\": {}\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:9000/contracts/{{contractIdComputedCddLocation}}/fields",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "9000",
+									"path": [
+										"contracts",
+										"{{contractIdComputedCddLocation}}",
+										"fields"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Computed Contract Field",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"if (pm.response.code === 201) {",
+											"    const jsonData = pm.response.json();",
+											"    pm.collectionVariables.set('computedContractFieldId', jsonData.computedContractFieldId);",
+											"}"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"name\": \"parham test\",\n    \"description\": \"parham test description\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:9000/computed-contract-fields",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "9000",
+									"path": [
+										"computed-contract-fields"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Assign Computed Contract Field",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"assignedFields\": [\n        {\n            \"contractId\": \"{{contractIdComputedLoginLocation}}\",\n            \"field\": {\n                \"name\": \"loginLocation\",\n                \"type\": \"STRING\"\n            },\n            \"priority\": 1\n        },\n        {\n            \"contractId\": \"{{contractIdComputedSddLocation}}\",\n            \"field\": {\n                \"name\": \"sddLocation\",\n                \"type\": \"STRING\"\n            },\n            \"priority\": 2\n        },\n        {\n            \"contractId\": \"{{contractIdComputedCddLocation}}\",\n            \"field\": {\n                \"name\": \"cddLocation\",\n                \"type\": \"STRING\"\n            },\n            \"priority\": 3\n        }\n    ]\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:9000/computed-contract-fields/{{computedContractFieldId}}/assign",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "9000",
+									"path": [
+										"computed-contract-fields",
+										"{{computedContractFieldId}}",
+										"assign"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
 					"name": "Create Contract",
 					"event": [
 						{
@@ -586,6 +1055,22 @@
 		},
 		{
 			"key": "fallowGroupId",
+			"value": ""
+		},
+		{
+			"key": "computedContractFieldId",
+			"value": ""
+		},
+		{
+			"key": "contractIdComputedLoginLocation",
+			"value": ""
+		},
+		{
+			"key": "contractIdComputedSddLocation",
+			"value": ""
+		},
+		{
+			"key": "contractIdComputedCddLocation",
 			"value": ""
 		}
 	]
