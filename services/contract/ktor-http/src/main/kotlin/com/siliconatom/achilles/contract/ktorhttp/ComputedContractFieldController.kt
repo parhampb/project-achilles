@@ -20,27 +20,29 @@ class ComputedContractFieldController<T>(
 
     override fun startup(routing: Routing) {
         routing {
-            post("/computed-contract-fields") {
-                authHandler.authenticate(call.request.authorization() ?: "")
+            route("/api") {
+                post("/computed-contract-fields") {
+                    authHandler.authenticate(call.request.authorization() ?: "")
 
-                val request = call.receive<CreateComputedContractFieldRequest>()
-                val command = request.toCommand()
-                val computedContractFieldId = commandHandler.handle(command)
+                    val request = call.receive<CreateComputedContractFieldRequest>()
+                    val command = request.toCommand()
+                    val computedContractFieldId = commandHandler.handle(command)
 
-                call.respond(HttpStatusCode.Created, ComputedContractFieldCreatedResponse(computedContractFieldId.toString()))
-            }
+                    call.respond(HttpStatusCode.Created, ComputedContractFieldCreatedResponse(computedContractFieldId.toString()))
+                }
 
-            post("/computed-contract-fields/{computedContractFieldId}/assign") {
-                authHandler.authenticate(call.request.authorization() ?: "")
+                post("/computed-contract-fields/{computedContractFieldId}/assign") {
+                    authHandler.authenticate(call.request.authorization() ?: "")
 
-                val computedContractFieldIdString = call.parameters["computedContractFieldId"] ?: throw IllegalArgumentException()
-                val computedContractFieldId = UUID.fromString(computedContractFieldIdString)
+                    val computedContractFieldIdString = call.parameters["computedContractFieldId"] ?: throw IllegalArgumentException()
+                    val computedContractFieldId = UUID.fromString(computedContractFieldIdString)
 
-                val request = call.receive<AssignComputedContractFieldsRequest>()
-                val command = request.toCommand(computedContractFieldId)
-                commandHandler.handle(command)
+                    val request = call.receive<AssignComputedContractFieldsRequest>()
+                    val command = request.toCommand(computedContractFieldId)
+                    commandHandler.handle(command)
 
-                call.respond(HttpStatusCode.Accepted)
+                    call.respond(HttpStatusCode.Accepted)
+                }
             }
         }
     }
