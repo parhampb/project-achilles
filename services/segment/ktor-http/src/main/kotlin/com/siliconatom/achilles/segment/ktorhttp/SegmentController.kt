@@ -23,7 +23,7 @@ class SegmentController<T>(
 
     override fun startup(routing: Routing) {
         routing {
-            route("/segments") {
+            route("/api/segments") {
                 post {
                     authHandler.authenticate(call.request.authorization() ?: "")
 
