@@ -63,8 +63,8 @@ class WorkerTest {
         assertEquals(PostgresSegmentProcessorBookmark(cdcTxId = 2L, cdcIndex = 1), newBookmark)
 
         val expected = listOf(
-            Pair("$baseUrl/$fallowGroupId/add", """{"segmentId":"$segmentId","groupingKeys":[10]}"""),
-            Pair("$baseUrl/$fallowGroupId/add", """{"segmentId":"$segmentId","groupingKeys":[20,"test_user",30]}"""),
+            Pair("$baseUrl/api/$fallowGroupId/add", """{"segmentId":"$segmentId","groupingKeys":[10]}"""),
+            Pair("$baseUrl/api/$fallowGroupId/add", """{"segmentId":"$segmentId","groupingKeys":[20,"test_user",30]}"""),
         )
 
         val actual = engine.requestHistory.map { Pair(it.url.toString(), it.body.toByteArray().decodeToString()) }
@@ -91,7 +91,7 @@ class WorkerTest {
         assertEquals(PostgresSegmentProcessorBookmark(cdcTxId = 2L, cdcIndex = 1), newBookmark)
 
         val expected = listOf(
-            Pair("$baseUrl/$fallowGroupId/add", """{"segmentId":"$segmentId","groupingKeys":[20,"test_user",30]}"""),
+            Pair("$baseUrl/api/$fallowGroupId/add", """{"segmentId":"$segmentId","groupingKeys":[20,"test_user",30]}"""),
         )
 
         val actual = engine.requestHistory.map { Pair(it.url.toString(), it.body.toByteArray().decodeToString()) }
@@ -131,7 +131,7 @@ class WorkerTest {
         assertEquals(PostgresSegmentProcessorBookmark(cdcTxId = 1L, cdcIndex = 1), newBookmark)
 
         val expected = listOf(
-            Pair("$baseUrl/$fallowGroupId/add", """{"segmentId":"$segmentId","groupingKeys":[10]}"""),
+            Pair("$baseUrl/api/$fallowGroupId/add", """{"segmentId":"$segmentId","groupingKeys":[10]}"""),
         )
 
         val actual = engine.requestHistory.map { Pair(it.url.toString(), it.body.toByteArray().decodeToString()) }
