@@ -1,4 +1,24 @@
 services:
+  reverse-proxy:
+    image: nginx:1.27-alpine
+    container_name: nginx_reverse_proxy
+    labels:
+      logging: "promtail"
+    restart: on-failure
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      contract-webapi:
+        condition: service_started
+      data-ingest-webapi:
+        condition: service_started
+      segment-webapi:
+        condition: service_started
+      fallow-groups-webapi:
+        condition: service_started
+
   contract-webapi:
     image: contract-webapi:latest
     container_name: contract_webapi
