@@ -25,57 +25,59 @@ class DataIngestionController<DataIngestBookmark>(
 
     override fun startup(routing: Routing) {
         routing {
-            post("/ingest") {
-                authHandler.authenticate(call.request.authorization() ?: "")
+            route("/api") {
+                post("/ingest") {
+                    authHandler.authenticate(call.request.authorization() ?: "")
 
-                val jsonString = call.receiveText()
-                if (jsonString.isBlank()) {
-                    throw IllegalArgumentException()
+                    val jsonString = call.receiveText()
+                    if (jsonString.isBlank()) {
+                        throw IllegalArgumentException()
+                    }
+
+                    val eventJsonElement = Json.parseToJsonElement(jsonString)
+                    val event = DataIngestSerialiser.decode(eventJsonElement)
+
+                    if (!event.containsKey("contractId") || event["contractId"] !is String) {
+                        throw IllegalArgumentException()
+                    }
+
+                    val contractIdString = event["contractId"] as String
+                    val contractId = UUID.fromString(contractIdString)
+                    event.remove("contractId")
+
+                    val command = IngestDataCommand(contractId, event)
+
+                    commandHandler.handle(command)
+
+                    call.respond(HttpStatusCode.Accepted)
                 }
 
-                val eventJsonElement = Json.parseToJsonElement(jsonString)
-                val event = DataIngestSerialiser.decode(eventJsonElement)
+                post("/ingest/computed") {
+                    authHandler.authenticate(call.request.authorization() ?: "")
 
-                if (!event.containsKey("contractId") || event["contractId"] !is String) {
-                    throw IllegalArgumentException()
+                    val jsonString = call.receiveText()
+                    if (jsonString.isBlank()) {
+                        throw IllegalArgumentException()
+                    }
+
+                    val eventJsonElement = Json.parseToJsonElement(jsonString)
+                    val event = DataIngestSerialiser.decode(eventJsonElement)
+
+                    if (!event.containsKey("computedContractId") || event["computedContractId"] !is String) {
+                        throw IllegalArgumentException()
+                    }
+
+                    val contractIdString = event["computedContractId"] as String
+                    val contractId = UUID.fromString(contractIdString)
+
+                    val fieldValue = event["value"] as Any
+
+                    val command = IngestComputedDataCommand(contractId, fieldValue)
+
+                    commandHandler.handle(command)
+
+                    call.respond(HttpStatusCode.Accepted)
                 }
-
-                val contractIdString = event["contractId"] as String
-                val contractId = UUID.fromString(contractIdString)
-                event.remove("contractId")
-
-                val command = IngestDataCommand(contractId, event)
-
-                commandHandler.handle(command)
-
-                call.respond(HttpStatusCode.Accepted)
-            }
-
-            post("/ingest-computed") {
-                authHandler.authenticate(call.request.authorization() ?: "")
-
-                val jsonString = call.receiveText()
-                if (jsonString.isBlank()) {
-                    throw IllegalArgumentException()
-                }
-
-                val eventJsonElement = Json.parseToJsonElement(jsonString)
-                val event = DataIngestSerialiser.decode(eventJsonElement)
-
-                if (!event.containsKey("computedContractId") || event["computedContractId"] !is String) {
-                    throw IllegalArgumentException()
-                }
-
-                val contractIdString = event["computedContractId"] as String
-                val contractId = UUID.fromString(contractIdString)
-
-                val fieldValue = event["value"] as Any
-
-                val command = IngestComputedDataCommand(contractId, fieldValue)
-
-                commandHandler.handle(command)
-
-                call.respond(HttpStatusCode.Accepted)
             }
         }
     }

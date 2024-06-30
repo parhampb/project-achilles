@@ -84,7 +84,7 @@ class Worker(
 
         results.forEach { computedContractFieldValue ->
             runBlocking {
-                client.post("$dataIngestBaseUrl/ingest-computed") {
+                client.post("$dataIngestBaseUrl/api/ingest/computed") {
                     contentType(ContentType.Application.Json)
                     setBody("""{"computedContractId":"${computedContractFieldValue.computedContractFieldId}","value":${when (computedContractFieldValue.fieldValue) {
                         is String -> "\"${computedContractFieldValue.fieldValue}\""
