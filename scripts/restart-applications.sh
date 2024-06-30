@@ -6,6 +6,7 @@ docker compose \
   -f ./docker/docker-compose-database.yml \
   -f ./docker/docker-compose-observability.yml \
   rm -s -f \
+  reverse-proxy \
   contract-webapi \
   data-ingest-webapi \
   segment-webapi \
@@ -23,6 +24,7 @@ docker compose \
   -f ./docker/docker-compose-database.yml \
   -f ./docker/docker-compose-observability.yml \
   up -d \
+  reverse-proxy \
   contract-webapi \
   data-ingest-webapi \
   segment-webapi \
