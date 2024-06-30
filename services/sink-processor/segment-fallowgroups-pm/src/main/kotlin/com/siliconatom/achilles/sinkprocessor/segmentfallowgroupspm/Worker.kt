@@ -74,7 +74,7 @@ class Worker(
 
         results.forEach { segmentGroupingKey ->
             runBlocking {
-                client.post("$fallowGroupsBaseUrl/$fallowGroupId/add") {
+                client.post("$fallowGroupsBaseUrl/api/$fallowGroupId/add") {
                     contentType(ContentType.Application.Json)
                     setBody("""{"segmentId":"${segmentGroupingKey.segmentId}","groupingKeys":${segmentGroupingKey.groupingKeys}}""")
                     header("Authorization", "Bearer $fallowGroupsServiceApiKey")

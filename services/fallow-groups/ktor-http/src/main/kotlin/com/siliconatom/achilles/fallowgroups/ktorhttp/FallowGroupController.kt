@@ -21,7 +21,7 @@ class FallowGroupController<T>(
 
     override fun startup(routing: Routing) {
         routing {
-            route("/fallow-groups") {
+            route("/api/fallow-groups") {
                 post {
                     jwtAuthHandler.authenticate(call.request.authorization() ?: "")
 
