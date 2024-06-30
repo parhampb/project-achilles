@@ -71,8 +71,8 @@ class WorkerTest {
         assertEquals(PostgresComputedContractFieldValueBookmark(cdcTxId = 2L, cdcIndex = 1), newBookmark)
 
         val expected = listOf(
-            Pair("$baseUrl/ingest-computed", """{"computedContractId":"$computedContractFieldId","value":"value_a"}"""),
-            Pair("$baseUrl/ingest-computed", """{"computedContractId":"$computedContractFieldId","value":"value_b"}"""),
+            Pair("$baseUrl/api/ingest/computed", """{"computedContractId":"$computedContractFieldId","value":"value_a"}"""),
+            Pair("$baseUrl/api/ingest/computed", """{"computedContractId":"$computedContractFieldId","value":"value_b"}"""),
         )
 
         val actual = engine.requestHistory.map { Pair(it.url.toString(), it.body.toByteArray().decodeToString()) }
@@ -99,7 +99,7 @@ class WorkerTest {
         assertEquals(PostgresComputedContractFieldValueBookmark(cdcTxId = 2L, cdcIndex = 1), newBookmark)
 
         val expected = listOf(
-            Pair("$baseUrl/ingest-computed", """{"computedContractId":"$computedContractFieldId","value":"value_b"}"""),
+            Pair("$baseUrl/api/ingest/computed", """{"computedContractId":"$computedContractFieldId","value":"value_b"}"""),
         )
 
         val actual = engine.requestHistory.map { Pair(it.url.toString(), it.body.toByteArray().decodeToString()) }
@@ -122,7 +122,7 @@ class WorkerTest {
         assertEquals(PostgresComputedContractFieldValueBookmark(cdcTxId = 1L, cdcIndex = 1), newBookmark)
 
         val expected = listOf(
-            Pair("$baseUrl/ingest-computed", """{"computedContractId":"$computedContractFieldId","value":"value_a"}"""),
+            Pair("$baseUrl/api/ingest/computed", """{"computedContractId":"$computedContractFieldId","value":"value_a"}"""),
         )
 
         val actual = engine.requestHistory.map { Pair(it.url.toString(), it.body.toByteArray().decodeToString()) }
@@ -145,7 +145,7 @@ class WorkerTest {
         assertEquals(PostgresComputedContractFieldValueBookmark(cdcTxId = 1L, cdcIndex = 1), newBookmark)
 
         val expected = listOf(
-            Pair("$baseUrl/ingest-computed", """{"computedContractId":"$computedContractFieldId","value":100}"""),
+            Pair("$baseUrl/api/ingest/computed", """{"computedContractId":"$computedContractFieldId","value":100}"""),
         )
 
         val actual = engine.requestHistory.map { Pair(it.url.toString(), it.body.toByteArray().decodeToString()) }
@@ -168,7 +168,7 @@ class WorkerTest {
         assertEquals(PostgresComputedContractFieldValueBookmark(cdcTxId = 1L, cdcIndex = 1), newBookmark)
 
         val expected = listOf(
-            Pair("$baseUrl/ingest-computed", """{"computedContractId":"$computedContractFieldId","value":3.14}"""),
+            Pair("$baseUrl/api/ingest/computed", """{"computedContractId":"$computedContractFieldId","value":3.14}"""),
         )
 
         val actual = engine.requestHistory.map { Pair(it.url.toString(), it.body.toByteArray().decodeToString()) }
@@ -191,7 +191,7 @@ class WorkerTest {
         assertEquals(PostgresComputedContractFieldValueBookmark(cdcTxId = 1L, cdcIndex = 1), newBookmark)
 
         val expected = listOf(
-            Pair("$baseUrl/ingest-computed", """{"computedContractId":"$computedContractFieldId","value":true}"""),
+            Pair("$baseUrl/api/ingest/computed", """{"computedContractId":"$computedContractFieldId","value":true}"""),
         )
 
         val actual = engine.requestHistory.map { Pair(it.url.toString(), it.body.toByteArray().decodeToString()) }
