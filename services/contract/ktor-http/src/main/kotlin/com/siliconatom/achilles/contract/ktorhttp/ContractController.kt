@@ -37,7 +37,7 @@ class ContractController<T>(
 
                     val contractsList = contracts.map { ContractModelResponse.from(it) }
 
-                    call.respond(HttpStatusCode.OK, listOf(contractsList))
+                    call.respond(HttpStatusCode.OK, contractsList)
                 }
 
                 post("/contracts") {
