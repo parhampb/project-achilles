@@ -1,4 +1,3 @@
-import 'package:backoffice/components/global_page/global_page.dart';
 import 'package:backoffice/components/nav_bar/nav_bar.dart';
 import 'package:backoffice/pages/contracts/contracts_list/contracts_list.dart';
 import 'package:backoffice/pages/home/home.dart';
@@ -29,9 +28,15 @@ final _router = GoRouter(
           matchedRoute: state.matchedLocation,
           newRouteSelected: routeChangedHandler,
         );
-        return GlobalPage(
-          navBar: navBar,
-          pageBody: child,
+        return Scaffold(
+          body: Row(
+            children: [
+              navBar,
+              Expanded(
+                child: child,
+              ),
+            ],
+          ),
         );
       },
       routes: [
