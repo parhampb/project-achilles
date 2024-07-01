@@ -1,5 +1,3 @@
-
-import 'package:backoffice/components/standard_page/standard_page.dart';
 import 'package:backoffice/pages/contracts/contracts_list/bloc.dart';
 import 'package:backoffice/repository/contracts_repository.dart';
 import 'package:flutter/material.dart';
@@ -25,9 +23,11 @@ class ContractsListPage extends StatefulWidget {
 class _ContractsListPageState extends State<ContractsListPage> {
   @override
   Widget build(BuildContext context) {
-    return StandardPage(
-      title: "Contracts",
-      pageBody: BlocProvider(
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Contracts"),
+      ),
+      body: BlocProvider(
         create: (_) => ContractsListBloc(widget.contractsRepository)..add(ContractsListStarted()),
         child: BlocBuilder<ContractsListBloc, ContractsListState>(
           builder: (context, state) {
