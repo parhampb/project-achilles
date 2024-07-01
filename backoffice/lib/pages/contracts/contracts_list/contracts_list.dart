@@ -37,14 +37,15 @@ class _ContractsListPageState extends State<ContractsListPage> {
               return
                 ListView.builder(
                   itemBuilder: (context, index) {
+                    final contract = state.contracts[index];
                     return Card(
                       clipBehavior: Clip.antiAliasWithSaveLayer,
                       child: ListTile(
-                        title: Text(state.contracts[index].name),
-                        subtitle: Text(state.contracts[index].description),
+                        title: Text(contract.name),
+                        subtitle: Text(contract.description),
                         trailing: const Icon(Icons.arrow_forward),
                         onTap: () {
-                          widget.contractIdSelected(state.contracts[index].id);
+                          widget.contractIdSelected(contract.id);
                         },
                       ),
                     );
