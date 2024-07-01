@@ -8,3 +8,4 @@ CREATE TABLE contracts_list_rm
 );
 
 CREATE INDEX contracts_list_rm_position ON contracts_list_rm (position);
+CREATE INDEX contracts_list_rm_name_position ON contracts_list_rm (name, position);
