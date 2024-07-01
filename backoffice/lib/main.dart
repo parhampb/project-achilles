@@ -1,17 +1,22 @@
 import 'package:backoffice/components/global_page/global_page.dart';
 import 'package:backoffice/components/nav_bar/nav_bar.dart';
-import 'package:backoffice/components/standard_page/standard_page.dart';
 import 'package:backoffice/pages/contracts/contracts_list/contracts_list.dart';
 import 'package:backoffice/pages/home/home.dart';
+import 'package:backoffice/repository/contracts_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
+import 'package:fetch_client/fetch_client.dart';
 
 
 void main() {
   usePathUrlStrategy();
   runApp(const MyApp());
 }
+
+final httpClient = FetchClient(mode: RequestMode.cors);
+
+final contractsRepository = ContractsRepository(httpClient: httpClient, baseUrl: const String.fromEnvironment("API_BASE_URL"));
 
 final _router = GoRouter(
   routes: [
@@ -36,11 +41,18 @@ final _router = GoRouter(
           routes: [
             GoRoute(
               path: "contracts",
-              builder: (context, state) => ContractsListPage(),
-            ),
-            GoRoute(
-              path: "contracts/:id",
-              builder: (context, state) => ContractsListPage(),
+              builder: (context, state) => ContractsListPage(
+                contractsRepository: contractsRepository,
+                contractIdSelected: (contractId) {
+                  context.go("/contracts/$contractId");
+                },
+              ),
+              routes: [
+                GoRoute(
+                  path: ":id",
+                  builder: (context, state) => HomePage(),
+                ),
+              ]
             ),
           ]
         ),
