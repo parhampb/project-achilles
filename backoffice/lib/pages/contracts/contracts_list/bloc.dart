@@ -29,7 +29,7 @@ final class ContractsState {
 
   ContractsState copy({
     bool? contractsListLoading,
-    List<Contract>? contracts,
+    List<ContractListing>? contracts,
     bool? contractCreating,
     String? contractIdCreated,
   }) {
@@ -43,15 +43,15 @@ final class ContractsState {
   }
 
   final bool contractsListLoading;
-  final List<Contract> contracts;
+  final List<ContractListing> contracts;
 
   final bool contractCreating;
   final String contractIdCreated;
 }
 
 @immutable
-final class Contract {
-  const Contract({
+final class ContractListing {
+  const ContractListing({
     required this.id,
     required this.name,
     required this.description,
@@ -76,8 +76,8 @@ class ContractsBloc extends Bloc<ContractListEvent, ContractsState> {
     on<ContractsListPageInitiated>((event, emit) async {
       final contractsRes = await contractsRepository.getContracts();
 
-      final contracts = contractsRes.map<Contract>((item) {
-        return Contract(
+      final contracts = contractsRes.map<ContractListing>((item) {
+        return ContractListing(
           id: item.id,
           name: item.name,
           description: item.description,
