@@ -3,22 +3,50 @@ import 'package:backoffice/repository/contracts_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-sealed class ContractsListEvent { }
+sealed class ContractEvent { }
 
-final class ContractsListStarted extends ContractsListEvent {}
-final class ContractsListLoadNextPage extends ContractsListEvent {}
+final class ContractsListPageInitiated extends ContractEvent {}
+final class ContractCreationRequest extends ContractEvent {
 
-@immutable
-final class ContractsListState {
-  const ContractsListState({
-    required this.loading,
-    required this.currentCursor,
-    required this.contracts,
+  ContractCreationRequest({
+    required this.contractName,
+    required this.contractDescription,
   });
 
-  final bool loading;
-  final int currentCursor;
+  final String contractName;
+  final String contractDescription;
+}
+
+@immutable
+final class ContractsState {
+  const ContractsState({
+    required this.contractsListLoading,
+    required this.contracts,
+
+    required this.contractCreating,
+    required this.contractIdCreated,
+  });
+
+  ContractsState copy({
+    bool? contractsListLoading,
+    List<Contract>? contracts,
+    bool? contractCreating,
+    String? contractIdCreated,
+  }) {
+    return ContractsState(
+      contractsListLoading: contractsListLoading ?? this.contractsListLoading,
+      contracts: contracts ?? this.contracts,
+
+      contractCreating: contractCreating ?? this.contractCreating,
+      contractIdCreated: contractIdCreated ?? this.contractIdCreated,
+    );
+  }
+
+  final bool contractsListLoading;
   final List<Contract> contracts;
+
+  final bool contractCreating;
+  final String contractIdCreated;
 }
 
 @immutable
@@ -35,17 +63,17 @@ final class Contract {
 
 }
 
-class ContractsListBloc extends Bloc<ContractsListEvent, ContractsListState> {
+class ContractsBloc extends Bloc<ContractEvent, ContractsState> {
 
-  ContractsListBloc(
+  ContractsBloc(
     ContractsRepository contractsRepository,
-  ): super(ContractsListState(
-    loading: true,
-    currentCursor: 0,
+  ): super(ContractsState(
+    contractsListLoading: true,
     contracts: List.empty(),
+    contractCreating: false,
+    contractIdCreated: "",
   )) {
-    on<ContractsListStarted>((event, emit) async {
-      print(event);
+    on<ContractsListPageInitiated>((event, emit) async {
       final contractsRes = await contractsRepository.getContracts();
 
       final contracts = contractsRes.map<Contract>((item) {
@@ -56,10 +84,24 @@ class ContractsListBloc extends Bloc<ContractsListEvent, ContractsListState> {
         );
       }).toList();
 
-      emit(ContractsListState(loading: false, currentCursor: 0, contracts: contracts));
+      emit(state.copy(
+        contractsListLoading: false,
+        contracts: contracts,
+      ));
     });
-    on<ContractsListLoadNextPage>((event, emit) async {
-      print(event);
+    on<ContractCreationRequest>((event, emit) async {
+      emit(state.copy(
+        contractCreating: true,
+      ));
+      final contractId = await contractsRepository.createContract(
+        name: event.contractName,
+        description: event.contractDescription,
+      );
+
+      emit(state.copy(
+        contractCreating: false,
+        contractIdCreated: contractId,
+      ));
     });
   }
 
