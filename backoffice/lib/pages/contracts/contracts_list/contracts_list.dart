@@ -1,3 +1,4 @@
+import 'package:backoffice/components/create_contract/create_contract.dart';
 import 'package:backoffice/pages/contracts/contracts_list/bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,9 +22,6 @@ class ContractsListPage extends StatefulWidget {
 
 class _ContractsListPageState extends State<ContractsListPage> {
 
-  final TextEditingController singleLineController = TextEditingController();
-  final TextEditingController multiLineController = TextEditingController();
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -36,56 +34,14 @@ class _ContractsListPageState extends State<ContractsListPage> {
             context: context,
             builder: (context) {
               return Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  children: [
-                    const Text("Create Contract",
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: singleLineController,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(
-                        labelText: 'Name',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: multiLineController,
-                      textCapitalization: TextCapitalization.sentences,
-                      maxLines: null,
-                      decoration: const InputDecoration(
-                        labelText: 'Description',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 16,),
-                    ElevatedButton(
-                      onPressed: () {
-                        widget.contractsBloc.add(ContractCreationRequest(
-                          contractName: singleLineController.text,
-                          contractDescription: multiLineController.text,
-                        ));
-                        // context.pop();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        textStyle: const TextStyle(
-                          fontSize: 16, // Text size
-                          fontWeight: FontWeight.bold, // Text weight
-                          color: Colors.white,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10), // Rounded corners
-                        ),
-                      ),
-                      child: const Text("Create"),
-                    ),
-                  ],
+                padding: const EdgeInsets.all(16),
+                child: CreateContract(
+                  onCreatePressed: (data) {
+                    widget.contractsBloc.add(ContractCreationRequest(
+                      contractName: data.name,
+                      contractDescription: data.description,
+                    ));
+                  },
                 ),
               );
             },
