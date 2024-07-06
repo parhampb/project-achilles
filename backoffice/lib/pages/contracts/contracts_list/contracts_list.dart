@@ -6,11 +6,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class ContractsListPage extends StatefulWidget {
 
   const ContractsListPage({
-    required this.contractsRepository,
+    required this.contractsBloc,
     required this.contractIdSelected,
   });
 
-  final ContractsRepository contractsRepository;
+  final ContractsBloc contractsBloc;
   final ValueChanged<String> contractIdSelected;
 
   @override
@@ -28,8 +28,8 @@ class _ContractsListPageState extends State<ContractsListPage> {
         title: const Text("Contracts"),
       ),
       body: BlocProvider(
-        create: (_) => ContractsListBloc(widget.contractsRepository)..add(ContractsListStarted()),
-        child: BlocBuilder<ContractsListBloc, ContractsListState>(
+        create: (_) => widget.contractsBloc..add(ContractsListPageInitiated()),
+        child: BlocBuilder<ContractsBloc, ContractsState>(
           builder: (context, state) {
             final List<Widget> widgets = [];
 

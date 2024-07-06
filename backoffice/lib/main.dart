@@ -1,4 +1,5 @@
 import 'package:backoffice/components/nav_bar/nav_bar.dart';
+import 'package:backoffice/pages/contracts/contracts_list/bloc.dart';
 import 'package:backoffice/pages/contracts/contracts_list/contracts_list.dart';
 import 'package:backoffice/pages/home/home.dart';
 import 'package:backoffice/repository/contracts_repository.dart';
@@ -16,6 +17,7 @@ void main() {
 final httpClient = FetchClient(mode: RequestMode.cors);
 
 final contractsRepository = ContractsRepository(httpClient: httpClient, baseUrl: const String.fromEnvironment("API_BASE_URL"));
+final contractsBloc = ContractsBloc(contractsRepository);
 
 final _router = GoRouter(
   routes: [
@@ -47,7 +49,7 @@ final _router = GoRouter(
             GoRoute(
               path: "contracts",
               builder: (context, state) => ContractsListPage(
-                contractsRepository: contractsRepository,
+                contractsBloc: contractsBloc,
                 contractIdSelected: (contractId) {
                   context.go("/contracts/$contractId");
                 },
