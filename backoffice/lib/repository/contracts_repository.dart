@@ -33,4 +33,30 @@ class ContractsRepository {
     return results;
   }
 
+  Future<String> createContract({
+    required String name,
+    required String description,
+  }) async {
+    final res = await httpClient.post(Uri.parse("$baseUrl/api/contracts"),
+      headers: {
+        "Authorization": "Fake token",
+        "Content-Type": "application/json"
+      },
+      body: jsonEncode({
+        'name': name,
+        'description': description,
+      }),
+    );
+
+    if (res.statusCode != 201) {
+      throw Exception("something");
+    }
+
+    final body = jsonDecode(res.body);
+
+    final contractId = body["contractId"] as String;
+
+    return contractId;
+  }
+
 }
