@@ -3,10 +3,10 @@ import 'package:backoffice/repository/contracts_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-sealed class ContractEvent { }
+sealed class ContractListEvent { }
 
-final class ContractsListPageInitiated extends ContractEvent {}
-final class ContractCreationRequest extends ContractEvent {
+final class ContractsListPageInitiated extends ContractListEvent {}
+final class ContractCreationRequest extends ContractListEvent {
 
   ContractCreationRequest({
     required this.contractName,
@@ -63,7 +63,7 @@ final class Contract {
 
 }
 
-class ContractsBloc extends Bloc<ContractEvent, ContractsState> {
+class ContractsBloc extends Bloc<ContractListEvent, ContractsState> {
 
   ContractsBloc(
     ContractsRepository contractsRepository,
