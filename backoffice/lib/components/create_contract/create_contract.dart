@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
-import 'create_contract.desktop.dart' as desktop;
+import 'create_contract.desktop.dart';
 
 @immutable
 class CreateContractData extends Equatable {
@@ -30,6 +30,6 @@ class CreateContract extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    return desktop.CreateContract(onCreatePressed: onCreatePressed,);
+    return CreateContractDesktop(onCreatePressed: onCreatePressed,);
   }
 }

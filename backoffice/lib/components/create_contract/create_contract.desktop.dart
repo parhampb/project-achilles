@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'create_contract.dart';
 
-class CreateContract extends StatefulWidget {
+class CreateContractDesktop extends StatefulWidget {
 
-  const CreateContract({
+  const CreateContractDesktop({
     super.key,
     required this.onCreatePressed,
   });
@@ -16,7 +16,7 @@ class CreateContract extends StatefulWidget {
 
 }
 
-class _CreateContractState extends State<CreateContract> {
+class _CreateContractState extends State<CreateContractDesktop> {
 
   final _formKey = GlobalKey<FormState>();
 

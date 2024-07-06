@@ -1,5 +1,5 @@
 import 'package:backoffice/components/create_contract/create_contract.dart';
-import 'package:backoffice/components/create_contract/create_contract.desktop.dart' as desktop;
+import 'package:backoffice/components/create_contract/create_contract.desktop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,7 +17,7 @@ void main() {
   });
 
   testWidgets("Given no inputs, when component shows up, 2 inputs and a button are present", (tester) async {
-    final widget = desktop.CreateContract(
+    final widget = CreateContractDesktop(
       onCreatePressed: onCreatePressedHandler,
     );
 
@@ -30,7 +30,7 @@ void main() {
   });
 
   testWidgets("Given empty name, when create button pressed, then show validation error for name input", (tester) async {
-    final widget = desktop.CreateContract(
+    final widget = CreateContractDesktop(
       onCreatePressed: onCreatePressedHandler,
     );
 
@@ -44,7 +44,7 @@ void main() {
   });
 
   testWidgets("Given name and description, when create button pressed, then call on create pressed successfully", (tester) async {
-    final widget = desktop.CreateContract(
+    final widget = CreateContractDesktop(
       onCreatePressed: onCreatePressedHandler,
     );
 
@@ -61,7 +61,7 @@ void main() {
   });
 
   testWidgets("Given name and no description, when create button pressed, then call on create pressed successfully", (tester) async {
-    final widget = desktop.CreateContract(
+    final widget = CreateContractDesktop(
       onCreatePressed: onCreatePressedHandler,
     );
 
