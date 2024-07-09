@@ -1,11 +1,15 @@
 
 import 'package:backoffice/repository/contracts_repository.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-sealed class ContractListEvent { }
+sealed class ContractListEvent extends Equatable { }
 
-final class ContractsListPageInitiated extends ContractListEvent {}
+final class ContractsListPageInitiated extends ContractListEvent {
+  @override
+  List<Object?> get props => [];
+}
 final class ContractCreationRequest extends ContractListEvent {
 
   ContractCreationRequest({
@@ -15,10 +19,13 @@ final class ContractCreationRequest extends ContractListEvent {
 
   final String contractName;
   final String contractDescription;
+
+  @override
+  List<Object?> get props => [contractName, contractDescription];
 }
 
 @immutable
-final class ContractsState {
+final class ContractsState extends Equatable {
   const ContractsState({
     required this.contractsListLoading,
     required this.contracts,
@@ -47,10 +54,13 @@ final class ContractsState {
 
   final bool contractCreating;
   final String contractIdCreated;
+
+  @override
+  List<Object?> get props => [contractsListLoading, contracts, contractCreating, contractIdCreated];
 }
 
 @immutable
-final class ContractListing {
+final class ContractListing extends Equatable {
   const ContractListing({
     required this.id,
     required this.name,
@@ -61,6 +71,8 @@ final class ContractListing {
   final String name;
   final String description;
 
+  @override
+  List<Object?> get props => [id, name, description];
 }
 
 class ContractsBloc extends Bloc<ContractListEvent, ContractsState> {
