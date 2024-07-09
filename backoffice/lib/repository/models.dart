@@ -1,7 +1,9 @@
+import 'package:backoffice/models/contract_field_type.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
 @immutable
-class ContractModel {
+class ContractModel extends Equatable {
   const ContractModel({
     required this.id,
     required this.name,
@@ -26,10 +28,13 @@ class ContractModel {
       fields: fields,
     );
   }
+
+  @override
+  List<Object?> get props => [id, name, description, fields];
 }
 
 @immutable
-class ContractFieldModel {
+class ContractFieldModel extends Equatable {
 
   const ContractFieldModel({
     required this.name,
@@ -37,12 +42,20 @@ class ContractFieldModel {
   });
 
   final String name;
-  final String type;
+  final ContractFieldType type;
 
   factory ContractFieldModel.fromJson(Map<String, dynamic> input) {
     return ContractFieldModel(
       name: input["name"] as String,
-      type: input["type"] as String,
+      type: ContractFieldType.values.byName(input["type"] as String),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    "name": name,
+    "type": type.name,
+  };
+
+  @override
+  List<Object?> get props => [name, type];
 }
