@@ -13,6 +13,38 @@ class ContractsRepository {
   final http.Client httpClient;
   final String baseUrl;
 
+  Future<ContractModel> getContract(String contractId) async {
+    final res = await httpClient.get(Uri.parse("$baseUrl/api/contracts/$contractId"), headers: {
+      "Authorization": "Fake token",
+    });
+
+    final body = jsonDecode(res.body);
+
+    final contract = ContractModel.fromJson(body as Map<String, dynamic>);
+
+    return contract;
+  }
+
+  Future<void> updateContractFields(String contractId, {
+    List<ContractFieldModel> addedFields = const [],
+    List<String> removedFields = const [],
+    Map<String, String> renamedFields = const <String, String>{},
+  }) async {
+    assert(addedFields.isNotEmpty || removedFields.isNotEmpty || renamedFields.isNotEmpty);
+
+    await httpClient.patch(Uri.parse("$baseUrl/api/contracts/$contractId/fields"),
+      headers: {
+        "Authorization": "Fake token",
+        "Content-Type": "application/json"
+      },
+      body: jsonEncode({
+        'addedFields': addedFields,
+        'removedFields': removedFields,
+        'renamedFields': renamedFields,
+      }),
+    );
+  }
+
   Future<List<ContractModel>> getContracts() async {
     final res = await httpClient.get(Uri.parse("$baseUrl/api/contracts"), headers: {
       "Authorization": "Fake token",
