@@ -57,7 +57,13 @@ final _router = GoRouter(
               routes: [
                 GoRoute(
                   path: ":id",
-                  builder: (context, state) => HomePage(),
+                  builder: (context, state) {
+                    final contractId = state.pathParameters['id'] as String;
+                    final bloc = ContractViewBloc(contractId: contractId, repository: contractsRepository);
+                    return ContractViewPage(
+                      bloc: bloc,
+                    );
+                  }
                 ),
               ]
             ),
@@ -72,7 +78,6 @@ final _router = GoRouter(
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
