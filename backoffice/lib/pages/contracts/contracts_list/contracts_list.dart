@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class ContractsListPage extends StatefulWidget {
 
   const ContractsListPage({
+    super.key,
     required this.contractsBloc,
     required this.contractIdSelected,
   });
