@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:backoffice/auth/auth_provider.dart';
 import 'package:backoffice/repository/models.dart';
 import 'package:http/http.dart' as http;
 
@@ -8,14 +9,16 @@ class ContractsRepository {
   const ContractsRepository({
     required this.httpClient,
     required this.baseUrl,
+    required this.authProvider,
   });
 
   final http.Client httpClient;
   final String baseUrl;
+  final AuthProvider authProvider;
 
   Future<ContractModel> getContract(String contractId) async {
     final res = await httpClient.get(Uri.parse("$baseUrl/api/contracts/$contractId"), headers: {
-      "Authorization": "Fake token",
+      "Authorization": authProvider.getAuthToken(),
     });
 
     final body = jsonDecode(res.body);
@@ -34,7 +37,7 @@ class ContractsRepository {
 
     await httpClient.patch(Uri.parse("$baseUrl/api/contracts/$contractId/fields"),
       headers: {
-        "Authorization": "Fake token",
+        "Authorization": authProvider.getAuthToken(),
         "Content-Type": "application/json"
       },
       body: jsonEncode({
@@ -47,7 +50,7 @@ class ContractsRepository {
 
   Future<List<ContractModel>> getContracts() async {
     final res = await httpClient.get(Uri.parse("$baseUrl/api/contracts"), headers: {
-      "Authorization": "Fake token",
+      "Authorization": authProvider.getAuthToken(),
     });
 
     if (res.statusCode != 200) {
@@ -71,7 +74,7 @@ class ContractsRepository {
   }) async {
     final res = await httpClient.post(Uri.parse("$baseUrl/api/contracts"),
       headers: {
-        "Authorization": "Fake token",
+        "Authorization": authProvider.getAuthToken(),
         "Content-Type": "application/json"
       },
       body: jsonEncode({

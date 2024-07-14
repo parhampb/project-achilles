@@ -1,3 +1,4 @@
+import 'package:backoffice/auth/fake_auth_provider.dart';
 import 'package:backoffice/components/nav_bar/nav_bar.dart';
 import 'package:backoffice/pages/contracts/contract_view/bloc.dart';
 import 'package:backoffice/pages/contracts/contract_view/contract_view.dart';
@@ -18,7 +19,11 @@ void main() {
 
 final httpClient = FetchClient(mode: RequestMode.cors);
 
-final contractsRepository = ContractsRepository(httpClient: httpClient, baseUrl: const String.fromEnvironment("API_BASE_URL"));
+final authProvider = FakeAuthProvider();
+
+const apiBaseUrl = String.fromEnvironment("API_BASE_URL");
+
+final contractsRepository = ContractsRepository(httpClient: httpClient, baseUrl: apiBaseUrl, authProvider: authProvider);
 final contractsBloc = ContractsBloc(contractsRepository);
 
 final _router = GoRouter(
