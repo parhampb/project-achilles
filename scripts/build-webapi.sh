@@ -28,6 +28,10 @@ docker build -f ./docker/application.dockerfile \
   ./services/contract-rmp/list/build/distributions
 
 docker build -f ./docker/application.dockerfile \
+  -t contract-rmp-list-contract-computed-field:latest \
+  ./services/contract-rmp/list-contract-computed-field/build/distributions
+
+docker build -f ./docker/application.dockerfile \
   -t contract-rmp-mapped-computed-field:latest \
   ./services/contract-rmp/mapped-computed-field/build/distributions
 
