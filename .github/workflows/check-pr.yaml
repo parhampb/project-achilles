@@ -6,20 +6,6 @@ jobs:
   build-and-run-tests:
     name: Build and run tests
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:15.0-alpine
-        env:
-          POSTGRES_USER: app
-          POSTGRES_PASSWORD: app
-          POSTGRES_DB: app
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
     steps:
       - name: Check out code
         uses: actions/checkout@v3
@@ -40,10 +26,3 @@ jobs:
       - name: Build code
         run: ./gradlew --build-cache build
         working-directory: services
-        env:
-          DB_PROVIDED: true
-          DB_HOST: localhost
-          DB_PORT: 5432
-          DB_INSTANCE: app
-          DB_USER: app
-          DB_PASSWORD: app

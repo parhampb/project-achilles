@@ -18,7 +18,7 @@ object TestDataSource {
 
     fun prepare(): DataSource {
         if (dataSource == null) {
-            dataSource = getDataSource()
+            dataSource = getTestContainerDataSource()
 
             flyways.add(getFlyway(SEGMENT_SCHEMA, "/"))
         }
@@ -75,23 +75,6 @@ object TestDataSource {
         config.locations(location)
         config.cleanDisabled(false)
         return Flyway(config)
-    }
-
-    private fun getDataSource(): DataSource {
-        return if (System.getenv("DB_PROVIDED")?.toBooleanStrictOrNull() != null)
-            getDatabaseDataSource()
-        else getTestContainerDataSource()
-    }
-
-    private fun getDatabaseDataSource(): DataSource {
-        val dataSource = PGSimpleDataSource()
-        dataSource.setURL("jdbc:postgresql://${System.getenv("DB_HOST")}/")
-        dataSource.databaseName = System.getenv("DB_INSTANCE")
-        dataSource.portNumbers = intArrayOf(System.getenv("DB_PORT").toInt())
-        dataSource.user = System.getenv("DB_USER")
-        dataSource.password = System.getenv("DB_PASSWORD")
-
-        return dataSource
     }
 
     private fun getTestContainerDataSource(): DataSource {
