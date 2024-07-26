@@ -16,7 +16,7 @@ class CreateContractCommandTest {
 
 }
 
-class CreateComputedContractFieldCommandTest {
+class CreateContractComputedFieldsCommandTest {
 
     @ParameterizedTest
     @EmptySource

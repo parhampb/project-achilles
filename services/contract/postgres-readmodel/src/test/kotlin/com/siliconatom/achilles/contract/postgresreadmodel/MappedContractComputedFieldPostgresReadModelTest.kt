@@ -9,7 +9,7 @@ import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-class MappedComputedContractFieldPostgresReadModelTest {
+class MappedContractComputedFieldPostgresReadModelTest {
 
     private lateinit var readModel: MappedComputedContractFieldPostgresReadModel
 

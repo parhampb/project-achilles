@@ -257,7 +257,7 @@ class ContractCommandHandlerTest {
     }
 
     @Nested
-    inner class ComputedContractFieldTest {
+    inner class ContractComputedFieldsFieldTest {
         @Test
         fun `given no events, when create command supplied, then raise ComputedContractFieldCreatedEvent and Id returned`() {
             val command = CreateComputedContractFieldCommand("name", "description")
