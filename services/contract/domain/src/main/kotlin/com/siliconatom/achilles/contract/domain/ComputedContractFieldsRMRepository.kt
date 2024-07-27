@@ -6,8 +6,8 @@ interface MappedComputedContractFieldRMRepository {
     fun getFields(contractFields: Set<UUID>): Set<MappedComputedContractField>
 }
 
-interface ComputedContractFieldsRMRepository {
-    fun getComputedContractField(computedContractFieldId: UUID): ContractComputedFields
+interface ContractComputedFieldsRMRepository {
+    fun getContractComputedFields(computedContractFieldId: UUID): ContractComputedFields
 
-    fun listComputedContractFields(filter: ListComputedContractFieldsQuery): List<ContractComputedFields>
+    fun listContractComputedFields(filter: ListContractComputedFieldsQuery): List<ContractComputedFields>
 }

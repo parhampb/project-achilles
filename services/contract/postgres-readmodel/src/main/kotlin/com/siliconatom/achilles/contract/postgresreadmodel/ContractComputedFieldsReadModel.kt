@@ -10,7 +10,7 @@ import javax.sql.DataSource
 class ContractComputedFieldsReadModel(
     private val readerDataSource: DataSource,
     tableName: String = "contracts.contract_computed_fields_list_rm"
-): ComputedContractFieldsRMRepository {
+): ContractComputedFieldsRMRepository {
 
     private val GET_CONTRACT_COMPUTED_FIELDS_SQL = """
         SELECT name, description, mapped_contract_fields
@@ -27,7 +27,7 @@ class ContractComputedFieldsReadModel(
         LIMIT ?
     """.trimIndent()
 
-    override fun getComputedContractField(computedContractFieldId: UUID): ContractComputedFields {
+    override fun getContractComputedFields(computedContractFieldId: UUID): ContractComputedFields {
         readerDataSource.connection.use { conn ->
             conn.prepareStatement(GET_CONTRACT_COMPUTED_FIELDS_SQL).use { stmt ->
                 stmt.setObject(1, computedContractFieldId)
@@ -50,7 +50,7 @@ class ContractComputedFieldsReadModel(
         }
     }
 
-    override fun listComputedContractFields(filter: ListComputedContractFieldsQuery): List<ContractComputedFields> {
+    override fun listContractComputedFields(filter: ListContractComputedFieldsQuery): List<ContractComputedFields> {
         val contractComputedFields = mutableListOf<ContractComputedFields>()
         readerDataSource.connection.use { conn ->
             conn.prepareStatement(LIST_CONTRACT_COMPUTED_FIELDS_SQL).use { stmt ->

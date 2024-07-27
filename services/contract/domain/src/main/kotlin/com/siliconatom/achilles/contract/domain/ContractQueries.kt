@@ -20,7 +20,7 @@ data class GetComputedContractFieldsQuery(
     val computedContractFieldId: UUID,
 )
 
-data class ListComputedContractFieldsQuery(
+data class ListContractComputedFieldsQuery(
     val page: UInt,
     val pageSize: UInt,
 ) {

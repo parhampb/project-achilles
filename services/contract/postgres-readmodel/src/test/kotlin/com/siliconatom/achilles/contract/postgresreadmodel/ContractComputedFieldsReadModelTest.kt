@@ -52,7 +52,7 @@ class ContractComputedFieldsReadModelTest {
     @Test
     fun `given contract computed fields does not exist, when getContractComputedField is called, then throw IllegalArgumentException`() {
         assertThrows<IllegalArgumentException> {
-            readModel.getComputedContractField(contractComputedFieldsId)
+            readModel.getContractComputedFields(contractComputedFieldsId)
         }
     }
 
@@ -60,7 +60,7 @@ class ContractComputedFieldsReadModelTest {
     fun `given contract computed field does exist, when getContractComputedField is called, then return contract computed field`() {
         addContractComputedFields(contractComputedFields)
 
-        val actual = readModel.getComputedContractField(contractComputedFieldsId)
+        val actual = readModel.getContractComputedFields(contractComputedFieldsId)
 
         assertEquals(contractComputedFields, actual)
     }
@@ -70,14 +70,14 @@ class ContractComputedFieldsReadModelTest {
         addContractComputedFields(contractComputedFields2)
         addContractComputedFields(contractComputedFields)
 
-        val actual = readModel.getComputedContractField(contractComputedFieldsId)
+        val actual = readModel.getContractComputedFields(contractComputedFieldsId)
 
         assertEquals(contractComputedFields, actual)
     }
 
     @Test
     fun `given contract computed fields do not exist, when listComputedContractFields is called, then return an empty list`() {
-        val list = readModel.listComputedContractFields(ListComputedContractFieldsQuery(page = 1u, pageSize = 1u))
+        val list = readModel.listContractComputedFields(ListContractComputedFieldsQuery(page = 1u, pageSize = 1u))
 
         assertTrue(list.isEmpty())
     }
@@ -86,7 +86,7 @@ class ContractComputedFieldsReadModelTest {
     fun `given contract computed fields exist, when listComputedContractFields is called, then return all items in list`() {
         addContractComputedFields(contractComputedFields)
 
-        val list = readModel.listComputedContractFields(ListComputedContractFieldsQuery(page = 1u, pageSize = 1u))
+        val list = readModel.listContractComputedFields(ListContractComputedFieldsQuery(page = 1u, pageSize = 1u))
 
         assertEquals(listOf(contractComputedFields), list)
     }
@@ -96,7 +96,7 @@ class ContractComputedFieldsReadModelTest {
         addContractComputedFields(contractComputedFields)
         addContractComputedFields(contractComputedFields2)
 
-        val list = readModel.listComputedContractFields(ListComputedContractFieldsQuery(page = 1u, pageSize = 1u))
+        val list = readModel.listContractComputedFields(ListContractComputedFieldsQuery(page = 1u, pageSize = 1u))
 
         assertEquals(listOf(contractComputedFields), list)
     }
@@ -106,7 +106,7 @@ class ContractComputedFieldsReadModelTest {
         addContractComputedFields(contractComputedFields)
         addContractComputedFields(contractComputedFields2)
 
-        val list = readModel.listComputedContractFields(ListComputedContractFieldsQuery(page = 2u, pageSize = 1u))
+        val list = readModel.listContractComputedFields(ListContractComputedFieldsQuery(page = 2u, pageSize = 1u))
 
         assertEquals(listOf(contractComputedFields2), list)
     }
