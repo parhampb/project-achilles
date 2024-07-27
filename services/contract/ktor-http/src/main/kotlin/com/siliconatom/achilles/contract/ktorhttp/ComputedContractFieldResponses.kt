@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class ComputedContractFieldCreatedResponse(
-    val computedContractFieldId: String,
+    val contractComputedFieldId: String,
 )
 
 @Serializable
