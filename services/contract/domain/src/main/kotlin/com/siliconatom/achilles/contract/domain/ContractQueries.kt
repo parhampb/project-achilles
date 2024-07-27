@@ -16,7 +16,7 @@ data class ListContractQuery(
     }
 }
 
-data class GetComputedContractFieldsQuery(
+data class GetContractComputedFieldsQuery(
     val computedContractFieldId: UUID,
 )
 
