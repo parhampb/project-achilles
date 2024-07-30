@@ -5,6 +5,8 @@ import 'package:backoffice/pages/contracts/contract_view/contract_view.dart';
 import 'package:backoffice/pages/contracts/contracts_list/bloc.dart';
 import 'package:backoffice/pages/contracts/contracts_list/contracts_list.dart';
 import 'package:backoffice/pages/home/home.dart';
+import 'package:backoffice/pages/virtual_contracts/list/bloc.dart';
+import 'package:backoffice/pages/virtual_contracts/list/page.dart';
 import 'package:backoffice/repository/contracts_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -25,6 +27,7 @@ const apiBaseUrl = String.fromEnvironment("API_BASE_URL");
 
 final contractsRepository = ContractsRepository(httpClient: httpClient, baseUrl: apiBaseUrl, authProvider: authProvider);
 final contractsBloc = ContractsBloc(contractsRepository);
+final virtualContractsBloc = VirtualContractsBloc(contractsRepository);
 
 final _router = GoRouter(
   routes: [
@@ -73,6 +76,27 @@ final _router = GoRouter(
                   }
                 ),
               ]
+            ),
+            GoRoute(
+                path: "computed-contract-fields",
+                builder: (context, state) => VirtualContractsListPage(
+                  bloc: virtualContractsBloc,
+                  virtualContractIdSelected: (virtualContractId) {
+                    context.go("/computed-contract-fields/$virtualContractId");
+                  },
+                ),
+                routes: [
+                  GoRoute(
+                      path: ":id",
+                      builder: (context, state) {
+                        final contractId = state.pathParameters['id'] as String;
+                        final bloc = ContractViewBloc(contractId: contractId, repository: contractsRepository);
+                        return ContractViewPage(
+                          bloc: bloc,
+                        );
+                      }
+                  ),
+                ]
             ),
           ]
         ),
