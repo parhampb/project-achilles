@@ -15,6 +15,7 @@ class NavBar extends StatelessWidget {
     return NavigationRail(destinations: const [
         NavigationRailDestination(icon: Icon(Icons.home_rounded), label: Text("Home")),
         NavigationRailDestination(icon: Icon(Icons.input_rounded), label: Text("Contracts")),
+        NavigationRailDestination(icon: Icon(Icons.headphones), label: Text("CFS")),
       ],
       selectedIndex: _calculateSelectedIndex(),
       labelType: NavigationRailLabelType.all,
@@ -25,6 +26,8 @@ class NavBar extends StatelessWidget {
             newRoute = "/";
           case 1:
             newRoute = "/contracts";
+          case 2:
+            newRoute = "/computed-contract-fields";
           default:
             throw Exception("index[$index] is not a valid option");
         }
@@ -35,7 +38,9 @@ class NavBar extends StatelessWidget {
   }
 
   int _calculateSelectedIndex() {
-    if (matchedRoute.startsWith("/contracts")) {
+    if (matchedRoute.startsWith("/computed-contract-fields")) {
+      return 2;
+    } else if (matchedRoute.startsWith("/contracts")) {
       return 1;
     } else {
       return 0;
