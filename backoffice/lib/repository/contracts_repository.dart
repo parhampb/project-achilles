@@ -94,4 +94,58 @@ class ContractsRepository {
     return contractId;
   }
 
+  Future<List<VirtualContractModel>> getVirtualContracts() async {
+    final res = await httpClient.get(Uri.parse("$baseUrl/api/computed-contract-fields"), headers: {
+      "Authorization": authProvider.getAuthToken(),
+    });
+
+    final List<VirtualContractModel> results = [];
+
+    final body = jsonDecode(res.body);
+
+    (body as List<dynamic>).forEach((item) {
+      results.add(VirtualContractModel.fromJson(item as Map<String, dynamic>));
+    });
+
+    return results;
+  }
+
+  Future<String> createVirtualContract({
+    required String name,
+    required String description,
+  }) async {
+    final res = await httpClient.post(Uri.parse("$baseUrl/api/computed-contract-fields"),
+      headers: {
+        "Authorization": authProvider.getAuthToken(),
+        "Content-Type": "application/json"
+      },
+      body: jsonEncode({
+        'name': name,
+        'description': description,
+      }),
+    );
+
+    if (res.statusCode != 201) {
+      throw Exception("something");
+    }
+
+    final body = jsonDecode(res.body);
+
+    final contractId = body["contractComputedFieldId"] as String;
+
+    return contractId;
+  }
+
+  Future<VirtualContractModel> getVirtualContract(String virtualContractId) async {
+    final res = await httpClient.get(Uri.parse("$baseUrl/api/computed-contract-fields/$virtualContractId"), headers: {
+      "Authorization": authProvider.getAuthToken(),
+    });
+
+    final body = jsonDecode(res.body);
+
+    final contract = VirtualContractModel.fromJson(body as Map<String, dynamic>);
+
+    return contract;
+  }
+
 }
