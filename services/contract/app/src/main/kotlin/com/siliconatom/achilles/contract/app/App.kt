@@ -8,6 +8,7 @@ import com.siliconatom.achilles.contract.domain.*
 import com.siliconatom.achilles.contract.ktorhttp.ComputedContractFieldController
 import com.siliconatom.achilles.contract.ktorhttp.ContractController
 import com.siliconatom.achilles.contract.ktorhttp.Server
+import com.siliconatom.achilles.contract.postgresreadmodel.ContractComputedFieldsReadModel
 import com.siliconatom.achilles.contract.postgresreadmodel.ContractPostgresReadModel
 import com.siliconatom.achilles.contract.serialiser.ComputedContractFieldMetadataSerialiser
 import com.siliconatom.achilles.contract.serialiser.ComputedContractFieldPayloadSerialiser
@@ -51,9 +52,10 @@ fun main() {
 
     val contractRepository = ContractRepository(eventStore, timeService)
     val computedContractFieldRepository = ComputedContractFieldRepository(eventStore, timeService)
-    val readmodel = ContractPostgresReadModel(contractDataSource)
+    val contractsReadModel = ContractPostgresReadModel(contractDataSource)
+    val contractComputedFieldsReadModel = ContractComputedFieldsReadModel(contractDataSource)
     val commandHandler = ContractCommandHandler(contractRepository, computedContractFieldRepository, idGeneratorService)
-    val queryHandler = ContractQueryHandler(readmodel)
+    val queryHandler = ContractQueryHandler(contractsReadModel, contractComputedFieldsReadModel)
 
     val authHandler = FakeAuthHandler()
 
@@ -66,6 +68,7 @@ fun main() {
     val computedContractFieldController = ComputedContractFieldController(
         authHandler,
         commandHandler,
+        queryHandler,
     )
 
     val server = Server(
