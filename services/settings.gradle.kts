@@ -8,7 +8,9 @@ project(":eventstore-api").projectDir = File("eventstore/api")
 project(":eventstore-postgres").projectDir = File("eventstore/postgres")
 
 include("authentication-common")
+include("authentication-fake-auth")
 project(":authentication-common").projectDir = File("authentication/common")
+project(":authentication-fake-auth").projectDir = File("authentication/fake-auth")
 
 include("contract-domain")
 include("contract-serialiser")
