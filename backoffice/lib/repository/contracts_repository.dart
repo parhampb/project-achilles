@@ -4,9 +4,29 @@ import 'package:backoffice/auth/auth_provider.dart';
 import 'package:backoffice/repository/models.dart';
 import 'package:http/http.dart' as http;
 
-class ContractsRepository {
+abstract class ContractsRepository {
+  Future<ContractModel> getContract(String contractId);
+  Future<void> updateContractFields(String contractId, {
+    List<ContractFieldModel> addedFields = const [],
+    List<String> removedFields = const [],
+    Map<String, String> renamedFields = const <String, String>{},
+  });
+  Future<List<ContractModel>> getContracts();
+  Future<String> createContract({
+    required String name,
+    required String description,
+  });
+  Future<List<VirtualContractModel>> getVirtualContracts();
+  Future<String> createVirtualContract({
+    required String name,
+    required String description,
+  });
+  Future<VirtualContractModel> getVirtualContract(String virtualContractId);
+}
 
-  const ContractsRepository({
+class ContractsRepositoryImpl extends ContractsRepository {
+
+  ContractsRepositoryImpl({
     required this.httpClient,
     required this.baseUrl,
     required this.authProvider,
@@ -16,6 +36,7 @@ class ContractsRepository {
   final String baseUrl;
   final AuthProvider authProvider;
 
+  @override
   Future<ContractModel> getContract(String contractId) async {
     final res = await httpClient.get(Uri.parse("$baseUrl/api/contracts/$contractId"), headers: {
       "Authorization": authProvider.getAuthToken(),
@@ -28,6 +49,7 @@ class ContractsRepository {
     return contract;
   }
 
+  @override
   Future<void> updateContractFields(String contractId, {
     List<ContractFieldModel> addedFields = const [],
     List<String> removedFields = const [],
@@ -48,6 +70,7 @@ class ContractsRepository {
     );
   }
 
+  @override
   Future<List<ContractModel>> getContracts() async {
     final res = await httpClient.get(Uri.parse("$baseUrl/api/contracts"), headers: {
       "Authorization": authProvider.getAuthToken(),
@@ -68,6 +91,7 @@ class ContractsRepository {
     return results;
   }
 
+  @override
   Future<String> createContract({
     required String name,
     required String description,
@@ -94,6 +118,7 @@ class ContractsRepository {
     return contractId;
   }
 
+  @override
   Future<List<VirtualContractModel>> getVirtualContracts() async {
     final res = await httpClient.get(Uri.parse("$baseUrl/api/computed-contract-fields"), headers: {
       "Authorization": authProvider.getAuthToken(),
@@ -110,6 +135,7 @@ class ContractsRepository {
     return results;
   }
 
+  @override
   Future<String> createVirtualContract({
     required String name,
     required String description,
@@ -136,6 +162,7 @@ class ContractsRepository {
     return contractId;
   }
 
+  @override
   Future<VirtualContractModel> getVirtualContract(String virtualContractId) async {
     final res = await httpClient.get(Uri.parse("$baseUrl/api/computed-contract-fields/$virtualContractId"), headers: {
       "Authorization": authProvider.getAuthToken(),
