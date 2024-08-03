@@ -1,7 +1,7 @@
 package com.siliconatom.achilles.dataingest.app
 
 import com.siliconatom.achilles.common.TimeServiceImpl
-import com.siliconatom.achilles.common.http.auth.FakeAuthHandler
+import com.siliconatom.achilles.authentication.fakeauth.FakeAuthHandler
 import com.siliconatom.achilles.contract.postgresreadmodel.ContractPostgresReadModel
 import com.siliconatom.achilles.dataingest.domain.ContractValidationService
 import com.siliconatom.achilles.dataingest.domain.DataIngestionCommandHandler
