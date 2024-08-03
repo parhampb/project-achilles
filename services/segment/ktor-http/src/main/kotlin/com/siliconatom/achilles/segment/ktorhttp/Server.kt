@@ -1,6 +1,6 @@
 package com.siliconatom.achilles.segment.ktorhttp
 
-import com.siliconatom.achilles.common.http.auth.UnauthenticatedException
+import com.siliconatom.achilles.authentication.common.UnauthenticatedException
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*

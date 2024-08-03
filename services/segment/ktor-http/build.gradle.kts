@@ -5,6 +5,7 @@ plugins {
 
 dependencies {
     implementation(project(":common"))
+    implementation(project(":authentication-common"))
     implementation(project(":segment-domain"))
     implementation(project(":contract-domain"))
     implementation(libs.bundles.ktor.server)

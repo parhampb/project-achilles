@@ -1,7 +1,7 @@
 package com.siliconatom.achilles.segment.ktorhttp
 
 import com.siliconatom.achilles.common.IdGeneratorService
-import com.siliconatom.achilles.common.http.auth.Auth
+import com.siliconatom.achilles.authentication.common.Auth
 import com.siliconatom.achilles.segment.domain.*
 import io.ktor.http.*
 import io.ktor.server.application.*
