@@ -7,7 +7,7 @@ set -eox pipefail
     --dart-define=USE_FAKE_AUTH='false' \
     --dart-define=AUTH0_DOMAIN='your-tenant.auth0.com' \
     --dart-define=AUTH0_CLIENT_ID='your-auth0-client-id' \
-    --dart-define=AUTH0_REDIRECT_URL='https://example.com/backoffice' \
+    --dart-define=AUTH0_REDIRECT_URL='https://example.com/backoffice/' \
     --base-href='/backoffice/' \
     --release \
 )
