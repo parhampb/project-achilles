@@ -23,11 +23,11 @@ class NavBar extends StatelessWidget {
         String newRoute;
         switch (index) {
           case 0:
-            newRoute = "/";
+            newRoute = "/backoffice";
           case 1:
-            newRoute = "/contracts";
+            newRoute = "/backoffice/contracts";
           case 2:
-            newRoute = "/computed-contract-fields";
+            newRoute = "/backoffice/computed-contract-fields";
           default:
             throw Exception("index[$index] is not a valid option");
         }
@@ -38,9 +38,9 @@ class NavBar extends StatelessWidget {
   }
 
   int _calculateSelectedIndex() {
-    if (matchedRoute.startsWith("/computed-contract-fields")) {
+    if (matchedRoute.startsWith("/backoffice/computed-contract-fields")) {
       return 2;
-    } else if (matchedRoute.startsWith("/contracts")) {
+    } else if (matchedRoute.startsWith("/backoffice/contracts")) {
       return 1;
     } else {
       return 0;
