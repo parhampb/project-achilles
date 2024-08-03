@@ -37,7 +37,6 @@ GoRouter createRouter({
   final virtualContractsBloc = VirtualContractsBloc(contractsRepository);
 
   return GoRouter(
-    initialLocation: "/backoffice",
     routes: [
       ShellRoute(
         builder: (BuildContext context, GoRouterState state, Widget child) {
@@ -61,7 +60,7 @@ GoRouter createRouter({
         },
         routes: [
           GoRoute(
-              path: "/backoffice",
+              path: "/",
               builder: (context, state) => HomePage(),
               routes: [
                 GoRoute(
@@ -69,7 +68,7 @@ GoRouter createRouter({
                     builder: (context, state) => ContractsListPage(
                       contractsBloc: contractsBloc,
                       contractIdSelected: (contractId) {
-                        context.go("/backoffice/contracts/$contractId");
+                        context.go("/contracts/$contractId");
                       },
                     ),
                     routes: [
@@ -90,7 +89,7 @@ GoRouter createRouter({
                     builder: (context, state) => VirtualContractsListPage(
                       bloc: virtualContractsBloc,
                       virtualContractIdSelected: (virtualContractId) {
-                        context.go("/backoffice/computed-contract-fields/$virtualContractId");
+                        context.go("/computed-contract-fields/$virtualContractId");
                       },
                     ),
                     routes: [
