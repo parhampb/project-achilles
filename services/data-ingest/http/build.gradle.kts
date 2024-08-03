@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":common"))
+    implementation(project(":authentication-common"))
     implementation(project(":data-ingest-domain"))
     implementation(project(":data-ingest-serialiser"))
     implementation(libs.bundles.ktor.server)

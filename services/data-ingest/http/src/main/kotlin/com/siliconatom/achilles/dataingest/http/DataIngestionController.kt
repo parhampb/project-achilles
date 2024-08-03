@@ -1,6 +1,6 @@
 package com.siliconatom.achilles.dataingest.http
 
-import com.siliconatom.achilles.common.http.auth.Auth
+import com.siliconatom.achilles.authentication.common.Auth
 import com.siliconatom.achilles.dataingest.domain.DataIngestionCommandHandler
 import com.siliconatom.achilles.dataingest.domain.IngestComputedDataCommand
 import com.siliconatom.achilles.dataingest.domain.IngestDataCommand
