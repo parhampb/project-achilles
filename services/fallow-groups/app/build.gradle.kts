@@ -7,6 +7,7 @@ dependencies {
     implementation(project(":eventstore-api"))
     implementation(project(":eventstore-postgres"))
     implementation(project(":common"))
+    implementation(project(":authentication-api-auth"))
     implementation(project(":authentication-fake-auth"))
     implementation(project(":fallow-groups-domain"))
     implementation(project(":fallow-groups-ktor-http"))

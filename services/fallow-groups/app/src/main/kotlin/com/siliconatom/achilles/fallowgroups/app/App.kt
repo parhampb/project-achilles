@@ -2,7 +2,7 @@ package com.siliconatom.achilles.fallowgroups.app
 
 import com.siliconatom.achilles.common.IdGeneratorServiceImpl
 import com.siliconatom.achilles.common.TimeServiceImpl
-import com.siliconatom.achilles.common.http.auth.ApiAuthHandler
+import com.siliconatom.achilles.authentication.apiauth.ApiAuthHandler
 import com.siliconatom.achilles.authentication.fakeauth.FakeAuthHandler
 import com.siliconatom.achilles.eventstore.postgres.PostgresEventStore
 import com.siliconatom.achilles.fallowgroups.domain.FallowGroupCommandHandler
