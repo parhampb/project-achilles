@@ -2,7 +2,7 @@ package com.siliconatom.achilles.contract.app
 
 import com.siliconatom.achilles.common.IdGeneratorServiceImpl
 import com.siliconatom.achilles.common.TimeServiceImpl
-import com.siliconatom.achilles.common.http.auth.FakeAuthHandler
+import com.siliconatom.achilles.authentication.fakeauth.FakeAuthHandler
 import com.siliconatom.achilles.common.serialiser.GlobalESSerialiser
 import com.siliconatom.achilles.contract.domain.*
 import com.siliconatom.achilles.contract.ktorhttp.ComputedContractFieldController
