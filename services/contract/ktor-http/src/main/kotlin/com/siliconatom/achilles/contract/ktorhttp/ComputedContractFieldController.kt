@@ -1,6 +1,6 @@
 package com.siliconatom.achilles.contract.ktorhttp
 
-import com.siliconatom.achilles.common.http.auth.Auth
+import com.siliconatom.achilles.authentication.common.Auth
 import com.siliconatom.achilles.contract.domain.*
 import io.ktor.http.*
 import io.ktor.server.application.*
