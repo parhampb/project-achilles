@@ -19,3 +19,11 @@ jobs:
           flutter-version: 3.22.2
 
       - run: ./scripts/build-backoffice.sh
+
+      - name: Deploy
+        uses: s0/git-publish-subdir-action@develop
+        env:
+          REPO: self
+          BRANCH: flutter-static-backoffice
+          FOLDER: backoffice/build/web
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
