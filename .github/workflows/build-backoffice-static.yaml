@@ -1,0 +1,21 @@
+name: Build Static Backoffice Website
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build Website
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v3
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.22.2
+
+      - run: ./scripts/build-backoffice.sh
