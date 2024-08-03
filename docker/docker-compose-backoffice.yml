@@ -1,0 +1,9 @@
+services:
+  backoffice:
+    image: backoffice:latest
+    container_name: backoffice
+    labels:
+      logging: "promtail"
+    restart: on-failure
+    ports:
+      - "3000:80"
