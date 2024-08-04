@@ -39,4 +39,7 @@ class Auth0AuthProvider extends AuthProvider {
     return "Bearer ${_credentials!.idToken}";
   }
 
+  @override
+  bool isLoggedIn() => _credentials != null;
+
 }
