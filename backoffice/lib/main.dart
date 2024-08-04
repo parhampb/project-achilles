@@ -1,4 +1,5 @@
 import 'package:backoffice/auth/auth0_auth_provider.dart';
+import 'package:backoffice/auth/auth_provider.dart';
 import 'package:backoffice/auth/fake_auth_provider.dart';
 import 'package:backoffice/components/authed_scaffold/authed_scaffold.dart';
 import 'package:backoffice/components/nav_bar/nav_bar.dart';
@@ -32,16 +33,27 @@ const auth0ClientId = String.fromEnvironment("AUTH0_CLIENT_ID");
 const auth0RedirectUrl = String.fromEnvironment("AUTH0_REDIRECT_URL");
 
 final httpClient = FetchClient(mode: RequestMode.cors);
-final authProvider = Auth0AuthProvider(
-    domain: auth0Domain,
-    clientId: auth0ClientId,
-    redirectUrl: auth0RedirectUrl,
-    onAuthProviderLoaded: (provider, credentials) {
-      if (credentials == null) {
-        provider.login();
-      }
-    }
-)..init();
+
+AuthProvider getAuthProvider() {
+  AuthProvider provider;
+  if (useFakeAuth) {
+    provider = FakeAuthProvider();
+  } else {
+    provider = Auth0AuthProvider(
+        domain: auth0Domain,
+        clientId: auth0ClientId,
+        redirectUrl: auth0RedirectUrl,
+        onAuthProviderLoaded: (provider, credentials) {
+          if (credentials == null) {
+            provider.login();
+          }
+        }
+    )..init();
+  }
+  return provider;
+}
+
+final authProvider = getAuthProvider();
 
 final contractsRepository = ContractsRepositoryImpl(
   httpClient: httpClient,
