@@ -30,8 +30,8 @@ class Auth0AuthProvider extends AuthProvider {
     }
   }
 
-  void login() {
-    _auth0.loginWithRedirect(redirectUrl: redirectUrl);
+  void login() async {
+    _credentials = await _auth0.loginWithPopup();
   }
 
   @override
