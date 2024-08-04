@@ -3,5 +3,5 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":authentication-common"))
+    api(project(":authentication-common"))
 }
