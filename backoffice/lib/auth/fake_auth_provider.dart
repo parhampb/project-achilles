@@ -5,4 +5,7 @@ class FakeAuthProvider extends AuthProvider {
   @override
   String getAuthToken() => "Fake Token";
 
+  @override
+  bool isLoggedIn() => true;
+
 }
