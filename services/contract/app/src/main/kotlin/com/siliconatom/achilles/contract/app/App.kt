@@ -1,5 +1,7 @@
 package com.siliconatom.achilles.contract.app
 
+import com.siliconatom.achilles.authentication.auth0auth.Auth0DefaultAuthHandler
+import com.siliconatom.achilles.authentication.common.Auth
 import com.siliconatom.achilles.common.IdGeneratorServiceImpl
 import com.siliconatom.achilles.common.TimeServiceImpl
 import com.siliconatom.achilles.authentication.fakeauth.FakeAuthHandler
@@ -57,7 +59,7 @@ fun main() {
     val commandHandler = ContractCommandHandler(contractRepository, computedContractFieldRepository, idGeneratorService)
     val queryHandler = ContractQueryHandler(contractsReadModel, contractComputedFieldsReadModel)
 
-    val authHandler = FakeAuthHandler()
+    val authHandler = createAuthHandler()
 
     val contractController = ContractController(
         authHandler,
@@ -80,6 +82,13 @@ fun main() {
     )
 
     server.startup(true)
+}
+
+private fun createAuthHandler(): Auth {
+    return if (Environment.useFakeAuth) FakeAuthHandler() else {
+        Environment.auth0Config.validate()
+        Auth0DefaultAuthHandler(Environment.auth0Config.signingCertificate, Environment.auth0Config.issuer)
+    }
 }
 
 private fun createDataSource(databaseConnection: PostgresConnection): DataSource {
