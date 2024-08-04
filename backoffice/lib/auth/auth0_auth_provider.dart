@@ -36,13 +36,7 @@ class Auth0AuthProvider extends AuthProvider {
 
   @override
   String getAuthToken() {
-    print("access token");
-    print(_credentials?.accessToken);
-    print("id token");
-    print(_credentials?.idToken);
-    print("id token type");
-    print(_credentials?.tokenType);
-    return "Fake token";
+    return "Bearer ${_credentials!.idToken}";
   }
 
 }
