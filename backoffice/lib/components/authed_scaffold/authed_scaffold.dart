@@ -25,14 +25,17 @@ class _AuthedScaffoldState extends State<AuthedScaffold> {
   @override
   void initState() {
     super.initState();
-    Timer.periodic(const Duration(milliseconds: 500), (timer) {
-      if (widget.authProvider.isLoggedIn()) {
-        timer.cancel();
-        setState(() {
-          _isAuthed = true;
-        });
-      }
-    });
+    _isAuthed = widget.authProvider.isLoggedIn();
+    if (!_isAuthed) {
+      Timer.periodic(const Duration(milliseconds: 500), (timer) {
+        if (widget.authProvider.isLoggedIn()) {
+          timer.cancel();
+          setState(() {
+            _isAuthed = true;
+          });
+        }
+      });
+    }
   }
 
   @override
