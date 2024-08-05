@@ -150,7 +150,7 @@ class WorkerTest {
             assertEquals(computedContractFieldName, rs.getString("name"))
             assertEquals(computedContractFieldDescription, rs.getString("description"))
             assertEquals(buildJsonObject {
-                put("${contractId}_${contractField.name}", json.encodeToJsonElement(contractField))
+                put("${contractId}_${contractField.name}", json.encodeToJsonElement(ComputedContractField(contractId, contractField, priority = 10u)))
             }, json.parseToJsonElement(rs.getString("mapped_contract_fields")))
 
             assertFalse(rs.next())
@@ -191,7 +191,7 @@ class WorkerTest {
             assertEquals(computedContractFieldName, rs.getString("name"))
             assertEquals(computedContractFieldDescription, rs.getString("description"))
             assertEquals(buildJsonObject {
-                put("${contractId}_${contractField.name}", json.encodeToJsonElement(contractField))
+                put("${contractId}_${contractField.name}", json.encodeToJsonElement(ComputedContractField(contractId, contractField, priority = 10u)))
             }, json.parseToJsonElement(rs.getString("mapped_contract_fields")))
 
             assertFalse(rs.next())
@@ -232,8 +232,8 @@ class WorkerTest {
             assertEquals(computedContractFieldName, rs.getString("name"))
             assertEquals(computedContractFieldDescription, rs.getString("description"))
             assertEquals(buildJsonObject {
-                put("${contractId}_${contractField.name}", json.encodeToJsonElement(contractField))
-                put("${contractId2}_${contractField2.name}", json.encodeToJsonElement(contractField2))
+                put("${contractId}_${contractField.name}", json.encodeToJsonElement(ComputedContractField(contractId, contractField, priority = 10u)))
+                put("${contractId2}_${contractField2.name}", json.encodeToJsonElement(ComputedContractField(contractId2, contractField2, priority = 20u)))
             }, json.parseToJsonElement(rs.getString("mapped_contract_fields")))
 
             assertFalse(rs.next())
@@ -274,8 +274,8 @@ class WorkerTest {
             assertEquals(computedContractFieldName, rs.getString("name"))
             assertEquals(computedContractFieldDescription, rs.getString("description"))
             assertEquals(buildJsonObject {
-                put("${contractId}_${contractField.name}", json.encodeToJsonElement(contractField))
-                put("${contractId}_${contractField2.name}", json.encodeToJsonElement(contractField2))
+                put("${contractId}_${contractField.name}", json.encodeToJsonElement(ComputedContractField(contractId, contractField, priority = 10u)))
+                put("${contractId}_${contractField2.name}", json.encodeToJsonElement(ComputedContractField(contractId, contractField2, priority = 20u)))
             }, json.parseToJsonElement(rs.getString("mapped_contract_fields")))
 
             assertFalse(rs.next())
@@ -288,11 +288,12 @@ class WorkerTest {
         computedContractFieldDescription: String,
         mappedContractId: String? = null,
         mappedContractField: ContractField? = null,
+        mappedContractFieldPriority: UShort? = 10u,
     ) {
         TestDataSource.executeUpdate("""
             INSERT INTO ${TestDataSource.CONTRACTS_SCHEMA}.contract_computed_fields_list_rm (contract_computed_field_id, name, description, mapped_contract_fields)
             VALUES ('$computedContractFieldId', '$computedContractFieldName', '$computedContractFieldDescription', ${
-                if (mappedContractId != null) """'{"${mappedContractId}_${mappedContractField!!.name}":${json.encodeToString(mappedContractField)}}'""" else "'{}'::jsonb"
+                if (mappedContractId != null) """'{"${mappedContractId}_${mappedContractField!!.name}":${json.encodeToString(ComputedContractField(mappedContractId, mappedContractField, mappedContractFieldPriority!!))}}'""" else "'{}'::jsonb"
             })
         """.trimIndent())
     }

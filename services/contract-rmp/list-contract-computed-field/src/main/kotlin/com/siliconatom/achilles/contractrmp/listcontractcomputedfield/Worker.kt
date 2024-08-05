@@ -59,7 +59,9 @@ class Worker<T>(
                 val assignedFieldJson = PGobject()
                 assignedFieldJson.type = "jsonb"
                 assignedFieldJson.value = buildJsonObject {
-                    put("${event.contractId}_${event.field.name}", json.encodeToJsonElement(event.field))
+                    put("${event.contractId}_${event.field.name}", json.encodeToJsonElement(
+                        ComputedContractField(event.contractId, event.field, event.priority)
+                    ))
                 }.toString()
 
                 stmt.setObject(1, assignedFieldJson)
