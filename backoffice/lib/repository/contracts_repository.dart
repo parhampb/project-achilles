@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:backoffice/auth/auth_provider.dart';
-import 'package:backoffice/repository/models.dart';
+import 'package:backoffice/repository/contract_models.dart';
 import 'package:http/http.dart' as http;
 
 abstract class ContractsRepository {
