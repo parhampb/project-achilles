@@ -10,6 +10,8 @@ import 'package:backoffice/pages/contracts/contracts_list/contracts_list.dart';
 import 'package:backoffice/pages/home/home.dart';
 import 'package:backoffice/pages/virtual_contracts/list/bloc.dart';
 import 'package:backoffice/pages/virtual_contracts/list/page.dart';
+import 'package:backoffice/pages/virtual_contracts/view/bloc.dart';
+import 'package:backoffice/pages/virtual_contracts/view/page.dart';
 import 'package:backoffice/repository/contracts_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -120,9 +122,9 @@ final router = GoRouter(
                     GoRoute(
                         path: ":id",
                         builder: (context, state) {
-                          final contractId = state.pathParameters['id'] as String;
-                          final bloc = ContractViewBloc(contractId: contractId, repository: contractsRepository);
-                          return ContractViewPage(
+                          final virtualContractId = state.pathParameters['id'] as String;
+                          final bloc = VirtualContractViewBloc(virtualContractId: virtualContractId, repository: contractsRepository);
+                          return VirtualContractViewPage(
                             bloc: bloc,
                           );
                         }
