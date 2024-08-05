@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-class ContractViewPage extends StatefulWidget {
+class ContractViewPage extends StatelessWidget {
 
   const ContractViewPage({
     super.key,
@@ -14,15 +14,9 @@ class ContractViewPage extends StatefulWidget {
   final ContractViewBloc bloc;
 
   @override
-  State<StatefulWidget> createState() => _ContractViewPageState();
-}
-
-class _ContractViewPageState extends State<ContractViewPage> {
-
-  @override
   Widget build(BuildContext context) {
     return BlocBuilder<ContractViewBloc, ContractViewState>(
-      bloc: widget.bloc..add(ContractViewPageInitiated()),
+      bloc: bloc..add(ContractViewPageInitiated()),
       builder: (context, state) {
         return Scaffold(
           appBar: AppBar(
@@ -37,7 +31,7 @@ class _ContractViewPageState extends State<ContractViewPage> {
                     padding: const EdgeInsets.all(16),
                     child: CreateContractField(
                       onCreatePressed: (data) {
-                        widget.bloc.add(ContractViewAddNewField(fieldName: data.name, fieldType: data.type));
+                        bloc.add(ContractViewAddNewField(fieldName: data.name, fieldType: data.type));
                         context.pop();
                       },
                     ),
