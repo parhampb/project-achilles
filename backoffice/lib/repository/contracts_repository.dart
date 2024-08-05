@@ -16,12 +16,16 @@ abstract class ContractsRepository {
     required String name,
     required String description,
   });
+
   Future<List<VirtualContractModel>> getVirtualContracts();
   Future<String> createVirtualContract({
     required String name,
     required String description,
   });
   Future<VirtualContractModel> getVirtualContract(String virtualContractId);
+  Future<void> assignVirtualContractField(String virtualContractId, {
+    required List<VirtualContractFieldModel> assignedFields,
+  });
 }
 
 class ContractsRepositoryImpl extends ContractsRepository {
@@ -173,6 +177,21 @@ class ContractsRepositoryImpl extends ContractsRepository {
     final contract = VirtualContractModel.fromJson(body as Map<String, dynamic>);
 
     return contract;
+  }
+
+  @override
+  Future<void> assignVirtualContractField(String virtualContractId, {required List<VirtualContractFieldModel> assignedFields}) async {
+    assert(assignedFields.isNotEmpty);
+
+    await httpClient.post(Uri.parse("$baseUrl/api/computed-contract-fields/$virtualContractId/assign"),
+      headers: {
+        "Authorization": authProvider.getAuthToken(),
+        "Content-Type": "application/json"
+      },
+      body: jsonEncode({
+        'assignedFields': assignedFields,
+      }),
+    );
   }
 
 }
