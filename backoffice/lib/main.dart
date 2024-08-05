@@ -4,7 +4,7 @@ import 'package:backoffice/auth/fake_auth_provider.dart';
 import 'package:backoffice/components/authed_scaffold/authed_scaffold.dart';
 import 'package:backoffice/components/nav_bar/nav_bar.dart';
 import 'package:backoffice/pages/contracts/contract_view/bloc.dart';
-import 'package:backoffice/pages/contracts/contract_view/contract_view.dart';
+import 'package:backoffice/pages/contracts/contract_view/page.dart';
 import 'package:backoffice/pages/contracts/contracts_list/bloc.dart';
 import 'package:backoffice/pages/contracts/contracts_list/contracts_list.dart';
 import 'package:backoffice/pages/home/home.dart';
