@@ -12,7 +12,7 @@ data class CreateSegmentResponse(
 
 @Serializable
 data class SegmentModelResponse(
-    val contractId: String,
+    val segmentId: String,
     val name: String,
     val description: String,
     val groupingKeys: List<SegmentGroupingKey>,
