@@ -1,5 +1,6 @@
 package com.siliconatom.achilles.segment.ktorhttp
 
+import com.siliconatom.achilles.segment.domain.ConstraintRule
 import com.siliconatom.achilles.segment.domain.Segment
 import com.siliconatom.achilles.segment.domain.SegmentConstraint
 import com.siliconatom.achilles.segment.domain.SegmentGroupingKey
@@ -17,6 +18,7 @@ data class SegmentModelResponse(
     val description: String,
     val groupingKeys: List<SegmentGroupingKey>,
     val constraintFields: Set<SegmentConstraint>,
+    val constraintRules: List<ConstraintRule>,
 ) {
     companion object {
         fun from(segment: Segment): SegmentModelResponse {
@@ -26,6 +28,7 @@ data class SegmentModelResponse(
                 segment.description,
                 segment.groupingKeys,
                 segment.constraintFields,
+                segment.constraintRules,
             )
         }
     }
