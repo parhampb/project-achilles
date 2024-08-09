@@ -24,6 +24,21 @@ class SegmentController<T>(
     override fun startup(routing: Routing) {
         routing {
             route("/api/segments") {
+                get {
+                    authHandler.authenticate(call.request.authorization() ?: "")
+
+                    val page = call.request.queryParameters["page"]?.toUInt() ?: 1u
+                    val pageSize = call.request.queryParameters["pageSize"]?.toUInt() ?: 20u
+
+                    val query = ListSegmentsQuery(page, pageSize)
+
+                    val segments = queryHandler.handle(query)
+
+                    val segmentsList = segments.map { SegmentModelResponse.from(it) }
+
+                    call.respond(HttpStatusCode.OK, segmentsList)
+                }
+
                 post {
                     authHandler.authenticate(call.request.authorization() ?: "")
 
