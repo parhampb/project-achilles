@@ -8,11 +8,14 @@ import 'package:backoffice/pages/contracts/contract_view/page.dart';
 import 'package:backoffice/pages/contracts/contracts_list/bloc.dart';
 import 'package:backoffice/pages/contracts/contracts_list/contracts_list.dart';
 import 'package:backoffice/pages/home/home.dart';
+import 'package:backoffice/pages/segments/list/bloc.dart';
+import 'package:backoffice/pages/segments/list/page.dart';
 import 'package:backoffice/pages/virtual_contracts/list/bloc.dart';
 import 'package:backoffice/pages/virtual_contracts/list/page.dart';
 import 'package:backoffice/pages/virtual_contracts/view/bloc.dart';
 import 'package:backoffice/pages/virtual_contracts/view/page.dart';
 import 'package:backoffice/repository/contracts_repository.dart';
+import 'package:backoffice/repository/segments_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
@@ -63,9 +66,16 @@ final contractsRepository = ContractsRepositoryImpl(
   authProvider: authProvider,
 );
 
+final segmentsRepository = SegmentsRepositoryImpl(
+  httpClient: httpClient,
+  baseUrl: apiBaseUrl,
+  authProvider: authProvider,
+);
+
 
 final contractsBloc = ContractsBloc(contractsRepository);
 final virtualContractsBloc = VirtualContractsBloc(contractsRepository);
+final segmentsBloc = SegmentsListBloc(segmentsRepository);
 
 final router = GoRouter(
   routes: [
