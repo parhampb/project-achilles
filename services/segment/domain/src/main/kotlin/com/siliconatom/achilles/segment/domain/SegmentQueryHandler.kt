@@ -8,4 +8,8 @@ class SegmentQueryHandler(
         return readModel.getSegment(query.segmentId)
     }
 
+    fun handle(query: ListSegmentsQuery): List<Segment> {
+        return readModel.getAll().toList()
+    }
+
 }
