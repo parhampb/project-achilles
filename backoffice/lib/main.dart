@@ -86,52 +86,61 @@ final router = GoRouter(
       },
       routes: [
         GoRoute(
-            path: "/",
-            builder: (context, state) => HomePage(),
-            routes: [
-              GoRoute(
-                  path: "contracts",
-                  builder: (context, state) => ContractsListPage(
-                    contractsBloc: contractsBloc,
-                    contractIdSelected: (contractId) {
-                      context.go("/contracts/$contractId");
-                    },
-                  ),
-                  routes: [
-                    GoRoute(
-                        path: ":id",
-                        builder: (context, state) {
-                          final contractId = state.pathParameters['id'] as String;
-                          final bloc = ContractViewBloc(contractId: contractId, repository: contractsRepository);
-                          return ContractViewPage(
-                            bloc: bloc,
-                          );
-                        }
-                    ),
-                  ]
+          path: "/",
+          builder: (context, state) => HomePage(),
+          routes: [
+            GoRoute(
+              path: "contracts",
+              builder: (context, state) => ContractsListPage(
+                contractsBloc: contractsBloc,
+                contractIdSelected: (contractId) {
+                  context.go("/contracts/$contractId");
+                },
               ),
-              GoRoute(
-                  path: "computed-contract-fields",
-                  builder: (context, state) => VirtualContractsListPage(
-                    bloc: virtualContractsBloc,
-                    virtualContractIdSelected: (virtualContractId) {
-                      context.go("/computed-contract-fields/$virtualContractId");
-                    },
-                  ),
-                  routes: [
-                    GoRoute(
-                        path: ":id",
-                        builder: (context, state) {
-                          final virtualContractId = state.pathParameters['id'] as String;
-                          final bloc = VirtualContractViewBloc(virtualContractId: virtualContractId, repository: contractsRepository);
-                          return VirtualContractViewPage(
-                            bloc: bloc,
-                          );
-                        }
-                    ),
-                  ]
+              routes: [
+                GoRoute(
+                  path: ":id",
+                  builder: (context, state) {
+                    final contractId = state.pathParameters['id'] as String;
+                    final bloc = ContractViewBloc(contractId: contractId, repository: contractsRepository);
+                    return ContractViewPage(
+                      bloc: bloc,
+                    );
+                  }
+                ),
+              ],
+            ),
+            GoRoute(
+              path: "computed-contract-fields",
+              builder: (context, state) => VirtualContractsListPage(
+                bloc: virtualContractsBloc,
+                virtualContractIdSelected: (virtualContractId) {
+                  context.go("/computed-contract-fields/$virtualContractId");
+                },
               ),
-            ]
+              routes: [
+                GoRoute(
+                  path: ":id",
+                  builder: (context, state) {
+                    final virtualContractId = state.pathParameters['id'] as String;
+                    final bloc = VirtualContractViewBloc(virtualContractId: virtualContractId, repository: contractsRepository);
+                    return VirtualContractViewPage(
+                      bloc: bloc,
+                    );
+                  }
+                ),
+              ],
+            ),
+            GoRoute(
+              path: "segments",
+              builder: (context, state) => SegmentsListPage(
+                bloc: segmentsBloc,
+                segmentIdSelected: (segmentId) {
+                  context.go("/segments/$segmentId");
+                },
+              ),
+            ),
+          ],
         ),
       ],
     ),
