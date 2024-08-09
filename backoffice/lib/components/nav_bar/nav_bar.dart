@@ -5,6 +5,7 @@ enum NavBarSelectedItem {
   home,
   contracts,
   virtualContracts,
+  segments
 }
 
 class NavBar extends StatelessWidget {
@@ -20,6 +21,8 @@ class NavBar extends StatelessWidget {
       matchedNavBarItem = NavBarSelectedItem.virtualContracts;
     } else if (matchedLocation.startsWith("/contracts")) {
       matchedNavBarItem = NavBarSelectedItem.contracts;
+    } else if (matchedLocation.startsWith("/segments")) {
+      matchedNavBarItem = NavBarSelectedItem.segments;
     } else {
       matchedNavBarItem = NavBarSelectedItem.home;
     }
@@ -36,6 +39,9 @@ class NavBar extends StatelessWidget {
           case NavBarSelectedItem.virtualContracts:
             GoRouter.of(context).go("/computed-contract-fields");
             break;
+          case NavBarSelectedItem.segments:
+            GoRouter.of(context).go("/segments");
+            break;
         }
       },
     );
@@ -50,36 +56,15 @@ class NavBar extends StatelessWidget {
         NavigationRailDestination(icon: Icon(Icons.home_rounded), label: Text("Home")),
         NavigationRailDestination(icon: Icon(Icons.input_rounded), label: Text("Contracts")),
         NavigationRailDestination(icon: Icon(Icons.headphones), label: Text("CFS")),
+        NavigationRailDestination(icon: Icon(Icons.group), label: Text("Segments")),
       ],
-      selectedIndex: _calculateSelectedIndex(),
+      selectedIndex: NavBarSelectedItem.values.indexOf(matchedNavBarItem),
       labelType: NavigationRailLabelType.all,
       onDestinationSelected: (index) {
-        NavBarSelectedItem newItem;
-        switch (index) {
-          case 0:
-            newItem = NavBarSelectedItem.home;
-          case 1:
-            newItem = NavBarSelectedItem.contracts;
-          case 2:
-            newItem = NavBarSelectedItem.virtualContracts;
-          default:
-            throw Exception("index[$index] is not a valid option");
-        }
-        newItemSelected(newItem);
+        newItemSelected(NavBarSelectedItem.values[index]);
       },
       // extended: true,
     );
-  }
-
-  int _calculateSelectedIndex() {
-    switch (matchedNavBarItem) {
-      case NavBarSelectedItem.home:
-        return 0;
-      case NavBarSelectedItem.contracts:
-        return 1;
-      case NavBarSelectedItem.virtualContracts:
-        return 2;
-    }
   }
 
 }
