@@ -55,19 +55,6 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
         }
     }
 
-    override fun batchLoad(segmentGroups: List<SegmentGroup>): Map<SegmentGroup, SegmentGroupPayloadResult> {
-        val segmentGroupsResult = mutableMapOf<SegmentGroup, SegmentGroupPayloadResult>()
-        segmentGroups.forEach { segmentGroup ->
-            val internalSegmentGroup = InternalSegmentGroup.from(segmentGroup)
-
-            val existingFields = currentFields[internalSegmentGroup] ?: emptyMap()
-            val statePayload = currentStateFields[internalSegmentGroup] ?: emptyMap()
-            val currentStatus = segmentGroupsCurrentStatus[internalSegmentGroup] ?: SegmentGroupStatus.PENDING
-            segmentGroupsResult[segmentGroup] = SegmentGroupPayloadResult(existingFields, statePayload, currentStatus)
-        }
-        return segmentGroupsResult
-    }
-
     override fun batchLoad(segment: Segment, groupingKeys: Set<List<Any>>): Map<List<Any>, SegmentGroupPayloadResult> {
         val results = mutableMapOf<List<Any>, SegmentGroupPayloadResult>()
         groupingKeys.forEach { groupingKey ->

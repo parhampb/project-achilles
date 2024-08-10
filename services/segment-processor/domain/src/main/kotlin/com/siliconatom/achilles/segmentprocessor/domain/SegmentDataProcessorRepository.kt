@@ -7,7 +7,5 @@ interface SegmentDataProcessorRepository {
     fun saveEntry(fields: Map<SegmentGroup, SegmentEventPayload>)
     fun saveExit(fields: Map<SegmentGroup, SegmentEventPayload>)
 
-    fun batchLoad(segmentGroups: List<SegmentGroup>): Map<SegmentGroup, SegmentGroupPayloadResult>
-
     fun batchLoad(segment: Segment, groupingKeys: Set<List<Any>>): Map<List<Any>, SegmentGroupPayloadResult>
 }
