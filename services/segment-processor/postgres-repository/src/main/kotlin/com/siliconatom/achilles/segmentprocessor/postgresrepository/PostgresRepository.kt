@@ -55,18 +55,6 @@ class PostgresRepository(
         """.trimIndent()
     }
 
-    private fun createBatchLoadSql(segmentGroupsMap: Map<UUID, MutableSet<List<Any>>>): String {
-        val whereClause = segmentGroupsMap.entries.joinToString(separator = " OR ") {
-            "(segment_id = ? AND (${it.value.joinToString(separator = " OR ") { "grouping_keys = ?" }}))"
-        }
-
-        return """
-            SELECT segment_id, grouping_keys, payload, state, entered_at, exited_at
-            FROM $tableName
-            WHERE $whereClause
-        """
-    }
-
     override fun progress(newFields: Map<SegmentGroup, SegmentEventPayload>, stateUpdates: Map<SegmentGroup, SegmentStatePayload>) {
         if (newFields.isEmpty() && stateUpdates.isEmpty()) return
 
