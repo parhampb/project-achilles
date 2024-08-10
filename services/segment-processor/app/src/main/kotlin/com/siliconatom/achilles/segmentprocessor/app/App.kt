@@ -3,14 +3,24 @@ package com.siliconatom.achilles.segmentprocessor.app
 import com.siliconatom.achilles.common.TimeServiceImpl
 import com.siliconatom.achilles.dataingest.postgresrepository.PostgresDataIngestBookmarkRepository
 import com.siliconatom.achilles.dataingest.postgresrepository.PostgresDataIngestRepository
+import com.siliconatom.achilles.eventstore.api.StreamEnclosedEnvelope
+import com.siliconatom.achilles.eventstore.postgres.PostgresBookmark
+import com.siliconatom.achilles.eventstore.postgres.PostgresBookmarkRepository
+import com.siliconatom.achilles.eventstore.postgres.PostgresEventStore
+import com.siliconatom.achilles.segment.domain.SEGMENT_STREAM
+import com.siliconatom.achilles.segment.domain.SegmentEvents
 import com.siliconatom.achilles.segment.postgresreadmodel.SegmentPostgresReadModel
+import com.siliconatom.achilles.segment.serialiser.SegmentMetadataSerialiser
+import com.siliconatom.achilles.segment.serialiser.SegmentPayloadSerialiser
 import com.siliconatom.achilles.segmentprocessor.domain.BatchProcessEventsCommand
 import com.siliconatom.achilles.segmentprocessor.domain.ContractEventPayload
+import com.siliconatom.achilles.segmentprocessor.domain.ResetSegmentDataCommand
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import com.siliconatom.achilles.segmentprocessor.domain.CommandHandler as SegmentProcessorCommandHandler
 import com.siliconatom.achilles.segmentprocessor.postgresrepository.PostgresRepository as SegmentProcessorPostgresRepository
 import org.slf4j.LoggerFactory
+import java.util.UUID
 import javax.sql.DataSource
 
 const val PROCESS_NAME = "segment_processor_app"
@@ -19,13 +29,21 @@ fun main() {
     val dataSourceDataIngest = createDataSource(Environment.databaseConnectionDataIngest)
     val dataSourceSegment = createDataSource(Environment.databaseConnectionSegment)
     val dataSourceSegmentProcessor = createDataSource(Environment.databaseConnectionSegmentProcessor)
-
+    val dataSourceEventStore = createDataSource(Environment.databaseConnectionEventStore)
 
     val dataIngestRepository = PostgresDataIngestRepository(
         writerDataSource = dataSourceDataIngest,
         readerDataSource = dataSourceDataIngest,
         TimeServiceImpl(),
     )
+
+    val eventStore = PostgresEventStore(
+        dataSourceEventStore,
+        SegmentPayloadSerialiser(),
+        SegmentMetadataSerialiser(),
+    )
+    val bookmarkRepository = PostgresBookmarkRepository(dataSourceEventStore)
+    var eventstoreBookmark = bookmarkRepository.load(PROCESS_NAME)
     LOGGER.info("starting Segment Processor")
 
     val timeService = TimeServiceImpl()
@@ -39,11 +57,22 @@ fun main() {
 
     val segmentReadModel = SegmentPostgresReadModel(dataSourceSegment)
     while (true) {
-        val segments = segmentReadModel.getAll().filter {
+        val segments = segmentReadModel.getAll()
+
+        val eventStoreEvents = eventStore.batchReadStream(SEGMENT_STREAM, eventstoreBookmark.get(), limit = 1000u)
+        val segmentIdsToReset = segmentsToReset(eventStoreEvents)
+        segments.filter { segmentIdsToReset.contains(it.id) }
+            .forEach {
+                val command = ResetSegmentDataCommand(it)
+                commandHandler.handle(command)
+                LOGGER.info("data reset for segmentId[${it.id}]")
+            }
+
+        val usableSegments = segments.filter {
             it.groupingKeys.isNotEmpty() && it.constraintFields.isNotEmpty()
         }
 
-        segments.forEach { segment ->
+        usableSegments.forEach { segment ->
             val segmentProcessName = "$PROCESS_NAME-${segment.id}"
 
             val currentBookmark = dataIngestBookmarkRepo.load(segmentProcessName)
@@ -76,6 +105,12 @@ fun main() {
             }
         }
     }
+}
+
+private fun segmentsToReset(events: List<StreamEnclosedEnvelope<PostgresBookmark>>): Set<UUID> {
+    return events.filter { it.bookmarkedEventEnvelope.getType() == SegmentEvents.REQUEST_SEGMENT_DATA_RESET_EVENT.name }
+        .map { UUID.fromString(it.streamId) }
+        .toSet()
 }
 
 private fun createDataSource(databaseConnection: PostgresConnection): DataSource {
