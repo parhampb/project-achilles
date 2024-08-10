@@ -4,7 +4,8 @@ import com.siliconatom.achilles.common.TimeServiceImpl
 import com.siliconatom.achilles.dataingest.postgresrepository.PostgresDataIngestBookmarkRepository
 import com.siliconatom.achilles.dataingest.postgresrepository.PostgresDataIngestRepository
 import com.siliconatom.achilles.segment.postgresreadmodel.SegmentPostgresReadModel
-import com.siliconatom.achilles.segmentprocessor.domain.ProcessEventCommand
+import com.siliconatom.achilles.segmentprocessor.domain.BatchProcessEventsCommand
+import com.siliconatom.achilles.segmentprocessor.domain.ContractEventPayload
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import com.siliconatom.achilles.segmentprocessor.domain.CommandHandler as SegmentProcessorCommandHandler
@@ -39,18 +40,40 @@ fun main() {
     val commandHandler = SegmentProcessorCommandHandler(segmentProcessorRepository, *segments.toTypedArray())
 
     val dataIngestBookmarkRepo = PostgresDataIngestBookmarkRepository(dataSourceDataIngest)
-    val currentBookmark = dataIngestBookmarkRepo.load(PROCESS_NAME)
 
-    LOGGER.info("starting at bookmark: txId[${currentBookmark.txId}] eventPosition[${currentBookmark.eventPosition}]")
+    var emptyReads = 0
 
-    dataIngestRepository.streamFrom(currentBookmark).forEach { eventEnvelope ->
-        val command = ProcessEventCommand(eventEnvelope.contractId, eventEnvelope.event)
-        commandHandler.handle(command)
+    segments.forEach { segment ->
+        val segmentProcessName = "$PROCESS_NAME-${segment.id}"
 
-        val newBookmark = eventEnvelope.bookmark.get()
-        dataIngestBookmarkRepo.save(PROCESS_NAME, newBookmark)
+        val currentBookmark = dataIngestBookmarkRepo.load(segmentProcessName)
+        LOGGER.info("batch start segmentId[${segment.id}] at bookmark: txId[${currentBookmark.txId}] eventPosition[${currentBookmark.eventPosition}]")
 
-        LOGGER.info("processed bookmark: txId[${newBookmark.txId}] eventPosition[${newBookmark.eventPosition}]")
+        val events = dataIngestRepository.batchRead(currentBookmark, limit = 500u)
+
+        if (events.isEmpty()) {
+            emptyReads++
+        }
+
+        if (events.isNotEmpty()) {
+            val command = BatchProcessEventsCommand(segment, events.map {
+                ContractEventPayload(it.contractId, it.event)
+            })
+
+            commandHandler.handle(command)
+
+            val newBookmark = events.last().bookmark.get()
+            dataIngestBookmarkRepo.save(segmentProcessName, newBookmark)
+
+            LOGGER.info("batch processed segmentId[${segment.id}] up to new bookmark: txId[${newBookmark.txId}] eventPosition[${newBookmark.eventPosition}]")
+
+            emptyReads = 0
+        }
+
+        if (emptyReads > 100) {
+            LOGGER.info("100 empty reads - sleeping for 500ms")
+            Thread.sleep(500)
+        }
     }
 }
 
