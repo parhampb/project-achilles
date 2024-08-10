@@ -14,3 +14,4 @@ CREATE TABLE grouping_key_segments
 );
 
 CREATE INDEX ON grouping_key_segments (cdc_tx_id, cdc_index);
+CREATE INDEX ON grouping_key_segments (segment_id);
