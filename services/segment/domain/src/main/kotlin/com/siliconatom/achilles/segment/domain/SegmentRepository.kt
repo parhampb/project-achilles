@@ -15,7 +15,7 @@ class SegmentRepository<T> (
             throw IllegalArgumentException()
         }
 
-        val aggregate = SegmentConfiguration(id)
+        val aggregate = SegmentConfiguration(id, timeService)
         aggregate.load(events)
         return aggregate
     }

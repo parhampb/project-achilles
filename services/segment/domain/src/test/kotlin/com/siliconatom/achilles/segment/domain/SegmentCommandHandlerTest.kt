@@ -29,7 +29,7 @@ class SegmentCommandHandlerTest {
     fun setup() {
         eventStore = InMemoryEventStore()
         val repository = SegmentRepository(eventStore, timeService)
-        commandHandler = SegmentCommandHandler(repository, idGeneratorService)
+        commandHandler = SegmentCommandHandler(repository, idGeneratorService, timeService)
     }
 
     @Test
@@ -242,6 +242,33 @@ class SegmentCommandHandlerTest {
         val badConstraintRules = ConstraintRule("badConstraintId", operation = ConstraintRuleOperation.AND)
 
         val command = SetConstraintRulesEngineCommand(segmentId, rules = listOf(constraintRules, badConstraintRules))
+
+        val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
+    }
+
+    @Test
+    fun `given segment exists, when reset request command provided, then raise request data reset event`() {
+        eventStore.append(
+            SEGMENT_STREAM, segmentId.toString(), listOf(
+                GenericEventEnvelope(SegmentEvents.CREATE_SEGMENT_EVENT.name, version = 1u, SegmentCreatedEvent(segmentName, segmentDescription)),
+            )
+        )
+
+        val command = ResetSegmentDataCommand(segmentId)
+
+        commandHandler.handle(command)
+
+        val expectedEventPayloads = listOf(
+            SegmentCreatedEvent(segmentName, segmentDescription),
+            SegmentResetRequestEvent(timeService.now()),
+        )
+
+        assertEquals(expectedEventPayloads, eventStore.getAllPayloads())
+    }
+
+    @Test
+    fun `given segment does not exist, when reset request command provided, then throw IllegalArgumentException`() {
+        val command = ResetSegmentDataCommand(segmentId)
 
         val e = assertThrows<IllegalArgumentException> { commandHandler.handle(command) }
     }

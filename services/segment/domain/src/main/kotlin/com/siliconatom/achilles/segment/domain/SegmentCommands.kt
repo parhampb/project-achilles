@@ -63,3 +63,13 @@ data class SetConstraintRulesEngineCommand(
         metadata[StandardMetadata.subject] = sub
     }
 }
+
+data class ResetSegmentDataCommand(
+    val segmentId: UUID,
+): MetadataCommand {
+    override val metadata: MutableMap<String, Any> = mutableMapOf()
+
+    fun setSubject(sub: String) {
+        metadata[StandardMetadata.subject] = sub
+    }
+}

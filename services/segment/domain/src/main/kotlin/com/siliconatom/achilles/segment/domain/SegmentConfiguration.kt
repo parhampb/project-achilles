@@ -1,8 +1,9 @@
 package com.siliconatom.achilles.segment.domain
 
+import com.siliconatom.achilles.common.TimeService
 import com.siliconatom.achilles.eventstore.api.AggregateRoot
 
-class SegmentConfiguration(id: String): AggregateRoot(id) {
+class SegmentConfiguration(id: String, private val timeService: TimeService): AggregateRoot(id) {
 
     private var name = ""
     private var description = ""
@@ -24,6 +25,7 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
         registerHandler<SegmentSetConstraintRulesEngineEvent>(SegmentEvents.SET_CONSTRAINT_RULES_ENGINE_EVENT.name) {
             rulesEngine = it.rules
         }
+        registerHandler<SegmentResetRequestEvent>(SegmentEvents.REQUEST_SEGMENT_DATA_RESET_EVENT.name) {}
     }
 
     fun create(command: CreateSegmentCommand) {
@@ -67,6 +69,10 @@ class SegmentConfiguration(id: String): AggregateRoot(id) {
             }
 
         add(SegmentEvents.SET_CONSTRAINT_RULES_ENGINE_EVENT.name, SegmentSetConstraintRulesEngineEvent(command.rules))
+    }
+
+    fun requestDataReset() {
+        add(SegmentEvents.REQUEST_SEGMENT_DATA_RESET_EVENT.name, SegmentResetRequestEvent(timeService.now()))
     }
 
 }
