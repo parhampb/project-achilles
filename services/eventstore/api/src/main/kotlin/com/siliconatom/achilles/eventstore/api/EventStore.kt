@@ -7,6 +7,10 @@ interface Reader<T> {
     fun streamFrom(bookmark: Bookmark<T>, delayFunction: DelayFunction = StandardDelayFunction.delay): Iterable<StreamEnclosedEnvelope<T>>
 }
 
+interface BatchReader<T> {
+    fun batchReadStream(streamType: String, bookmark: Bookmark<T>, limit: UInt): List<StreamEnclosedEnvelope<T>>
+}
+
 interface Writer<T> {
     fun append(streamType: String, streamId: String, events: List<EventEnvelope>)
 }

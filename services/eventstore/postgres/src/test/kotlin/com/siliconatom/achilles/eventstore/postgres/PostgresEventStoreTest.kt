@@ -354,6 +354,145 @@ class PostgresEventStoreTest {
         assertEquals(expectedEvents, eventsRead.map { it.bookmarkedEventEnvelope.getPayload() as BasicEvent })
     }
 
+    @Test
+    fun `given no events, when batchReadStream, then return no results`() {
+        val events = eventStore.batchReadStream(streamType, PostgresBookmark(txId = 0, version = 0), limit = 1000u)
+
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
+    fun `given events with streamType, when batchReadStream, then return items`() {
+        val nextTxId = TestDataSource.getCurrentMaxTxId() + 1
+        eventStore.append(streamType, streamId, listOf(envelope))
+
+        val events = eventStore.batchReadStream(streamType, PostgresBookmark(txId = 0, version = 0), limit = 1000u)
+
+        val expectedData = listOf(
+            StreamEnclosedEnvelope(
+                streamType,
+                streamId,
+                PersistedEventEnvelope(
+                    PostgresBookmark(txId = nextTxId, version = 1),
+                    envelope.getType(),
+                    envelope.getVersion(),
+                    envelope.getPayload(),
+                    envelope.getMetadata(),
+                ),
+            ),
+        )
+
+        assertEquals(expectedData, events)
+    }
+
+    @Test
+    fun `given 2 events with streamType, when batchReadStream with limit of 1, then return first item`() {
+        val nextTxId = TestDataSource.getCurrentMaxTxId() + 1
+        eventStore.append(streamType, streamId, listOf(envelope, envelope.copy(version = 2u)))
+
+        val events = eventStore.batchReadStream(streamType, PostgresBookmark(txId = 0, version = 0), limit = 1000u)
+
+        val expectedData = listOf(
+            StreamEnclosedEnvelope(
+                streamType,
+                streamId,
+                PersistedEventEnvelope(
+                    PostgresBookmark(txId = nextTxId, version = 1),
+                    envelope.getType(),
+                    envelope.getVersion(),
+                    envelope.getPayload(),
+                    envelope.getMetadata(),
+                )
+            ),
+            StreamEnclosedEnvelope(
+                streamType,
+                streamId,
+                PersistedEventEnvelope(
+                    PostgresBookmark(txId = nextTxId, version = 2),
+                    envelope.getType(),
+                    version = 2u,
+                    envelope.getPayload(),
+                    envelope.getMetadata(),
+                ),
+            ),
+        )
+
+        assertEquals(expectedData, events)
+    }
+
+    @Test
+    fun `given 2 events with streamType, when batchReadStream with limit of 1 and bookmark of 1, then return second item`() {
+        val nextTxId = TestDataSource.getCurrentMaxTxId() + 1
+        eventStore.append(streamType, streamId, listOf(envelope, envelope.copy(version = 2u)))
+
+        val events = eventStore.batchReadStream(streamType, PostgresBookmark(txId = 0, version = 0), limit = 1u)
+
+        val expectedData = listOf(
+            StreamEnclosedEnvelope(
+                streamType,
+                streamId,
+                PersistedEventEnvelope(
+                    PostgresBookmark(txId = nextTxId, version = 1),
+                    envelope.getType(),
+                    envelope.getVersion(),
+                    envelope.getPayload(),
+                    envelope.getMetadata(),
+                )
+            ),
+        )
+
+        assertEquals(expectedData, events)
+    }
+
+    @Test
+    fun `given 2 events with streamType, when batchReadStream with bookmark of 2, then return no results`() {
+        val nextTxId = TestDataSource.getCurrentMaxTxId() + 1
+        eventStore.append(streamType, streamId, listOf(envelope, envelope.copy(version = 2u)))
+
+        val events = eventStore.batchReadStream(streamType, PostgresBookmark(txId = nextTxId, version = 1), limit = 1u)
+
+        val expectedData = listOf(
+            StreamEnclosedEnvelope(
+                streamType,
+                streamId,
+                PersistedEventEnvelope(
+                    PostgresBookmark(txId = nextTxId, version = 2),
+                    envelope.getType(),
+                    version = 2u,
+                    envelope.getPayload(),
+                    envelope.getMetadata(),
+                ),
+            ),
+        )
+
+        assertEquals(expectedData, events)
+    }
+
+    @Test
+    fun `given events with different streamType, when batchReadStream, then return no results`() {
+        val nextTxId = TestDataSource.getCurrentMaxTxId() + 1
+        eventStore.append(streamType, streamId, listOf(envelope))
+        eventStore.append("streamType2", streamId, listOf(envelope))
+
+        val events = eventStore.batchReadStream(streamType, PostgresBookmark(txId = 0, version = 0), limit = 1000u)
+
+        val expectedData = listOf(
+            StreamEnclosedEnvelope(
+                streamType,
+                streamId,
+                PersistedEventEnvelope(
+                    PostgresBookmark(txId = nextTxId, version = 1),
+                    envelope.getType(),
+                    envelope.getVersion(),
+                    envelope.getPayload(),
+                    envelope.getMetadata(),
+                )
+            ),
+        )
+
+        assertEquals(expectedData, events)
+    }
+
     @Nested
     inner class DifferentTableName {
 

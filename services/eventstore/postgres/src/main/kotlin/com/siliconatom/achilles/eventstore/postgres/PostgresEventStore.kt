@@ -12,7 +12,7 @@ class PostgresEventStore(
     private val payloadSerialiser: SerialiserPayload,
     private val metadataSerialiser: SerialiserMetadata,
     tableName: String = "event_store.events",
-): EventStore<PostgresBookmark> {
+): EventStore<PostgresBookmark>, BatchReader<PostgresBookmark> {
 
     private val READ_STREAM_SQL = """
         SELECT tx_id, version, event_type, payload, metadata
@@ -36,6 +36,16 @@ class PostgresEventStore(
             AND (tx_id > ? OR (tx_id = ? AND version > ?))
         ORDER BY tx_id, version
         LIMIT 1000
+    """.trimIndent()
+
+    private val BATCH_READ_STREAM_SQL = """
+        SELECT tx_id, version, stream_id, event_type, payload, metadata
+        FROM $tableName
+        WHERE tx_id < txid_snapshot_xmin(txid_current_snapshot())
+            AND (tx_id > ? OR (tx_id = ? AND version > ?))
+            AND stream_type = ?
+        ORDER BY tx_id, version
+        LIMIT ?
     """.trimIndent()
 
     private val READ_EVENT_STORE_PAGE_SQL = """
@@ -181,6 +191,49 @@ class PostgresEventStore(
         delayFunction: DelayFunction,
     ): Iterable<StreamEnclosedEnvelope<PostgresBookmark>> {
         return EventIterable(this::readPageEvents, bookmark.get(), 1000, delayFunction)
+    }
+
+    override fun batchReadStream(
+        streamType: String,
+        bookmark: Bookmark<PostgresBookmark>,
+        limit: UInt
+    ): List<StreamEnclosedEnvelope<PostgresBookmark>> {
+        val events = mutableListOf<StreamEnclosedEnvelope<PostgresBookmark>>()
+        dataSource.connection.use { conn ->
+            val bookmarkInternal = bookmark.get()
+            conn.prepareStatement(BATCH_READ_STREAM_SQL).use { stmt ->
+                stmt.setLong(1, bookmarkInternal.txId)
+                stmt.setLong(2, bookmarkInternal.txId)
+                stmt.setInt(3, bookmarkInternal.version)
+                stmt.setString(4, streamType)
+                stmt.setInt(5, limit.toInt())
+                stmt.executeQuery().use { rs ->
+                    while (rs.next()) {
+                        val txId = rs.getLong("tx_id")
+                        val version = rs.getInt("version")
+                        val streamId = rs.getString("stream_id")
+                        val eventType = rs.getString("event_type")
+                        val payload = payloadSerialiser.decode(streamType, eventType, rs.getString("payload"))
+                        val metadata = metadataSerialiser.decodeMap(streamType, rs.getString("metadata"))
+
+                        events.add(
+                            StreamEnclosedEnvelope(
+                                streamType,
+                                streamId,
+                                PersistedEventEnvelope(
+                                    PostgresBookmark(txId, version),
+                                    eventType,
+                                    version.toUInt(),
+                                    payload,
+                                    metadata.toMutableMap(),
+                                )
+                            )
+                        )
+                    }
+                }
+            }
+        }
+        return events
     }
 
     private fun readPageEvents(bookmark: PostgresBookmark, limit: Int): List<StreamEnclosedEnvelope<PostgresBookmark>> {

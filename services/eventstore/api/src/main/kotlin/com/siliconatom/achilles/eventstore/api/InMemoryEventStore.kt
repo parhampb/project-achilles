@@ -2,7 +2,7 @@ package com.siliconatom.achilles.eventstore.api
 
 import org.jetbrains.annotations.TestOnly
 
-class InMemoryEventStore: EventStore<Int> {
+class InMemoryEventStore: EventStore<Int>, BatchReader<Int> {
 
     private var position = 0
     private val events = mutableListOf<StreamEnclosedEnvelope<Int>>()
@@ -36,6 +36,12 @@ class InMemoryEventStore: EventStore<Int> {
             )
             this.events.add(StreamEnclosedEnvelope(streamType, streamId, bookmarked))
         }
+    }
+
+    override fun batchReadStream(streamType: String, bookmark: Bookmark<Int>, limit: UInt): List<StreamEnclosedEnvelope<Int>> {
+        return events.filter { it.bookmarkedEventEnvelope.getBookmark().get() > bookmark.get() }
+            .filter { it.streamType == streamType }
+            .take(limit.toInt())
     }
 
     private fun readPageEvents(bookmark: Int, limit: Int): List<StreamEnclosedEnvelope<Int>> {
