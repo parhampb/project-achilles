@@ -64,6 +64,18 @@ class SegmentController<T>(
                         call.respond(HttpStatusCode.OK, SegmentModelResponse.from(segment))
                     }
 
+                    post("/request-data-reset") {
+                        authHandler.authenticate(call.request.authorization() ?: "")
+
+                        val segmentIdString = call.parameters["segmentId"] ?: throw IllegalArgumentException()
+                        val segmentId = UUID.fromString(segmentIdString)
+
+                        val command = ResetSegmentDataCommand(segmentId)
+                        commandHandler.handle(command)
+
+                        call.respond(HttpStatusCode.Accepted)
+                    }
+
                     post("/grouping-keys") {
                         authHandler.authenticate(call.request.authorization() ?: "")
 
