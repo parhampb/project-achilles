@@ -80,23 +80,16 @@ class PostgresRepositoryTest {
 
     @Test
     fun `given no base segments, when batch loading for grouping keys, then return empty map`() {
-        val data = repository.batchLoad(emptyList())
+        val data = repository.batchLoad(segment, emptySet())
 
         assertEquals(emptyMap(), data)
     }
 
     @Test
     fun `given no segment data, when batch loading for grouping keys, then return empty map`() {
-        val segmentGroups = listOf(
-            SegmentGroup(segment, groupingKeysUser1),
-            SegmentGroup(segment, groupingKeysUser2),
-        )
-        val data = repository.batchLoad(segmentGroups)
+        val data = repository.batchLoad(segment, setOf(groupingKeysUser1, groupingKeysUser2))
 
-        assertEquals(mapOf(
-            SegmentGroup(segment, groupingKeysUser1) to SegmentGroupPayloadResult(eventPayload = emptyMap(), statePayload = emptyMap(), currentStatus = SegmentGroupStatus.PENDING),
-            SegmentGroup(segment, groupingKeysUser2) to SegmentGroupPayloadResult(eventPayload = emptyMap(), statePayload = emptyMap(), currentStatus = SegmentGroupStatus.PENDING),
-        ), data)
+        assertEquals(emptyMap(), data)
     }
 
     @Test
@@ -107,14 +100,9 @@ class PostgresRepositoryTest {
                 ('${segment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT", "fieldS": 5}'::jsonb, '{}'::jsonb)
         """.trimIndent())
 
-        val segmentGroups = listOf(
-            SegmentGroup(segment, groupingKeysUser1),
-            SegmentGroup(segment, groupingKeysUser2),
-        )
-
-        val actualData = repository.batchLoad(segmentGroups)
+        val actualData = repository.batchLoad(segment, setOf(groupingKeysUser1, groupingKeysUser2))
         val expectedData = mapOf(
-            SegmentGroup(segment, groupingKeysUser1) to SegmentGroupPayloadResult(
+            groupingKeysUser1 to SegmentGroupPayloadResult(
                 eventPayload = mapOf(
                     Pair("fieldA", "valueA"),
                     Pair("fieldB", 5L),
@@ -122,45 +110,7 @@ class PostgresRepositoryTest {
                 statePayload = emptyMap(),
                 currentStatus = SegmentGroupStatus.PENDING,
             ),
-            SegmentGroup(segment, groupingKeysUser2) to SegmentGroupPayloadResult(
-                eventPayload = mapOf(
-                    Pair("fieldT", "valueT"),
-                    Pair("fieldS", 5L),
-                ),
-                statePayload = emptyMap(),
-                currentStatus = SegmentGroupStatus.PENDING,
-            ),
-        )
-        assertEquals(expectedData, actualData)
-    }
-
-    @Test
-    fun `given different segment data, when batch loading for grouping key, then return both values`() {
-        val anotherSegmentId = UUID.randomUUID()
-        val anotherSegment = segment.copy(id = anotherSegmentId) // the other fields are not used so does not really matter
-
-        TestDataSource.executeUpdate("""
-            INSERT INTO $tableName (segment_id, grouping_keys, metadata, payload, state)
-            VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb, '{}'::jsonb),
-                ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldT": "valueT", "fieldS": 5}'::jsonb, '{}'::jsonb)
-        """.trimIndent())
-
-        val segmentGroups = listOf(
-            SegmentGroup(segment, groupingKeysUser1),
-            SegmentGroup(anotherSegment, groupingKeysUser2),
-        )
-
-        val actualData = repository.batchLoad(segmentGroups)
-        val expectedData = mapOf(
-            SegmentGroup(segment, groupingKeysUser1) to SegmentGroupPayloadResult(
-                eventPayload = mapOf(
-                    Pair("fieldA", "valueA"),
-                    Pair("fieldB", 5L),
-                ),
-                statePayload = emptyMap(),
-                currentStatus = SegmentGroupStatus.PENDING,
-            ),
-            SegmentGroup(anotherSegment, groupingKeysUser2) to SegmentGroupPayloadResult(
+            groupingKeysUser2 to SegmentGroupPayloadResult(
                 eventPayload = mapOf(
                     Pair("fieldT", "valueT"),
                     Pair("fieldS", 5L),
@@ -179,13 +129,9 @@ class PostgresRepositoryTest {
             VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb, '{}'::jsonb, '$now')
         """.trimIndent())
 
-        val segmentGroups = listOf(
-            SegmentGroup(segment, groupingKeysUser1),
-        )
-
-        val actualData = repository.batchLoad(segmentGroups)
-        val expectedData = mapOf(
-            SegmentGroup(segment, groupingKeysUser1) to SegmentGroupPayloadResult(
+        val actualData = repository.batchLoad(segment, setOf(groupingKeysUser1))
+        val expectedData = mapOf<List<Any>, SegmentGroupPayloadResult>(
+            groupingKeysUser1 to SegmentGroupPayloadResult(
                 eventPayload = mapOf(
                     Pair("fieldA", "valueA"),
                     Pair("fieldB", 5L),
@@ -204,13 +150,9 @@ class PostgresRepositoryTest {
             VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA", "fieldB": 5}'::jsonb, '{}'::jsonb, '$now', '${now.plusSeconds(10)}')
         """.trimIndent())
 
-        val segmentGroups = listOf(
-            SegmentGroup(segment, groupingKeysUser1),
-        )
-
-        val actualData = repository.batchLoad(segmentGroups)
-        val expectedData = mapOf(
-            SegmentGroup(segment, groupingKeysUser1) to SegmentGroupPayloadResult(
+        val actualData = repository.batchLoad(segment, setOf(groupingKeysUser1))
+        val expectedData = mapOf<List<Any>, SegmentGroupPayloadResult>(
+            groupingKeysUser1 to SegmentGroupPayloadResult(
                 eventPayload = mapOf(
                     Pair("fieldA", "valueA"),
                     Pair("fieldB", 5L),
