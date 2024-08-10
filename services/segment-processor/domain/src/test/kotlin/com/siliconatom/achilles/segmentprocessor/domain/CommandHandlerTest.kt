@@ -16,7 +16,6 @@ class CommandHandlerTest {
     private lateinit var commandHandler: CommandHandler
 
     private lateinit var segmentProcessorRepository: InMemorySegmentProcessorRepository
-    private lateinit var segmentsRMRepository: InMemorySegmentRMRepository
 
     private val segmentId = UUID.randomUUID()
     private val groupingKeysConstraints = listOf(SegmentGroupingKey(ContractField("fieldGK", ContractFieldType.STRING)))
@@ -55,22 +54,16 @@ class CommandHandlerTest {
         ),
     )
 
-    private lateinit var segments: MutableList<Segment>
-
     @BeforeEach
     fun setup() {
         segmentProcessorRepository = InMemorySegmentProcessorRepository()
-        segments = mutableListOf(segmentMain)
 
-        segmentsRMRepository = InMemorySegmentRMRepository()
-        commandHandler = CommandHandler(segmentsRMRepository, segmentProcessorRepository)
+        commandHandler = CommandHandler(segmentProcessorRepository)
     }
 
     @Test
     fun `given no field events, when event progresses, then save the new fields in repository`() {
-        segmentsRMRepository.injectSegment(segmentMain)
-
-        val command = BatchProcessEventsCommand(segmentId, listOf(
+        val command = BatchProcessEventsCommand(segmentMain, listOf(
             ContractEventPayload(
                 contractId,
                 mapOf(
@@ -90,9 +83,7 @@ class CommandHandlerTest {
 
     @Test
     fun `given no field events, when event does not match any constraints, then do not save any progress`() {
-        segmentsRMRepository.injectSegment(segmentMain)
-
-        val command = BatchProcessEventsCommand(segmentId, listOf(
+        val command = BatchProcessEventsCommand(segmentMain, listOf(
             ContractEventPayload(
                 contractId,
                 mapOf(
@@ -125,9 +116,8 @@ class CommandHandlerTest {
                 ),
             )
         )
-        segmentsRMRepository.injectSegment(segment)
 
-        val command = BatchProcessEventsCommand(segmentId, listOf(
+        val command = BatchProcessEventsCommand(segment, listOf(
             ContractEventPayload(
                 contractId,
                 mapOf(
@@ -164,9 +154,8 @@ class CommandHandlerTest {
                 ),
             )
         )
-        segmentsRMRepository.injectSegment(segment)
 
-        val command = BatchProcessEventsCommand(segmentId, listOf(
+        val command = BatchProcessEventsCommand(segment, listOf(
             ContractEventPayload(
                 contractId,
                 mapOf(
@@ -190,9 +179,7 @@ class CommandHandlerTest {
 
     @Test
     fun `given no events, when event is saved, then fields are saved in repository and completed is set to true`() {
-        segmentsRMRepository.injectSegment(segmentMain)
-
-        val command = BatchProcessEventsCommand(segmentId, listOf(
+        val command = BatchProcessEventsCommand(segmentMain, listOf(
             ContractEventPayload(
                 contractId,
                 mapOf(
@@ -217,11 +204,9 @@ class CommandHandlerTest {
 
     @Test
     fun `given field events, when event is saved, then old field values are retained and new fields are saved in repository and completed is set to true`() {
-        segmentsRMRepository.injectSegment(segmentMain)
-
         segmentProcessorRepository.setGroupingKeyMap(segmentId, groupingKeysUser1, mapOf(Pair("$constraintId1.fieldA", "valueA")))
 
-        val command = BatchProcessEventsCommand(segmentId, listOf(
+        val command = BatchProcessEventsCommand(segmentMain, listOf(
             ContractEventPayload(
                 contractId,
                 mapOf(
@@ -246,10 +231,8 @@ class CommandHandlerTest {
 
     @Test
     fun `given segment exists with contractId constraint, when another contractId is provided with same fields, then do nothing`() {
-        segmentsRMRepository.injectSegment(segmentMain)
-
         val anotherContractId = UUID.randomUUID()
-        val command = BatchProcessEventsCommand(segmentId, listOf(
+        val command = BatchProcessEventsCommand(segmentMain, listOf(
             ContractEventPayload(
                 anotherContractId,
                 mapOf(
@@ -284,9 +267,8 @@ class CommandHandlerTest {
                 ConstraintRule(constraintId3, operation = ConstraintRuleOperation.AND),
             ),
         )
-        segmentsRMRepository.injectSegment(segment)
 
-        val command = BatchProcessEventsCommand(segmentId, listOf(
+        val command = BatchProcessEventsCommand(segment, listOf(
             ContractEventPayload(
                 contractId,
                 mapOf(
@@ -331,7 +313,6 @@ class CommandHandlerTest {
                 ConstraintRule(constraintId3, operation = ConstraintRuleOperation.AND),
             ),
         )
-        segmentsRMRepository.injectSegment(segment)
 
         segmentProcessorRepository.setGroupingKeyMap(
             segmentId,
@@ -340,7 +321,7 @@ class CommandHandlerTest {
             state = mapOf(Pair("$constraintId3.fieldTemp", 25L))
         )
 
-        val command = BatchProcessEventsCommand(segmentId, listOf(
+        val command = BatchProcessEventsCommand(segment, listOf(
             ContractEventPayload(
                 contractId,
                 mapOf(
@@ -381,9 +362,8 @@ class CommandHandlerTest {
                 ),
             )
         )
-        segmentsRMRepository.injectSegment(segment)
 
-        val command = BatchProcessEventsCommand(segmentId, listOf(
+        val command = BatchProcessEventsCommand(segment, listOf(
             ContractEventPayload(
                 contractId,
                 mapOf(
@@ -421,9 +401,8 @@ class CommandHandlerTest {
                 ),
             )
         )
-        segmentsRMRepository.injectSegment(segment)
 
-        val command = BatchProcessEventsCommand(segmentId, listOf(
+        val command = BatchProcessEventsCommand(segment, listOf(
             ContractEventPayload(
                 contractId,
                 mapOf(
@@ -452,40 +431,34 @@ class CommandHandlerTest {
     inner class WithMixedEntryAndExitOperators {
 
         private val constraintId4 = UUID.randomUUID().toString()
-
-        @BeforeEach
-        fun setup() {
-            val segment = segmentMain.copy(
-                constraintFields = setOf(
-                    *segmentMain.constraintFields.toTypedArray(),
-                    SegmentConstraint(
-                        constraintId3,
-                        contractId.toString(),
-                        ContractField("fieldSumGT", ContractFieldType.INTEGER),
-                        SegmentConstraintOperator.SUM_GREATER_THAN,
-                        "50",
-                    ),
-                    SegmentConstraint(
-                        constraintId4,
-                        contractId.toString(),
-                        ContractField("fieldSumLT", ContractFieldType.INTEGER),
-                        SegmentConstraintOperator.SUM_LESS_THAN,
-                        "100",
-                    ),
+        private val segmentMixed = segmentMain.copy(
+            constraintFields = setOf(
+                *segmentMain.constraintFields.toTypedArray(),
+                SegmentConstraint(
+                    constraintId3,
+                    contractId.toString(),
+                    ContractField("fieldSumGT", ContractFieldType.INTEGER),
+                    SegmentConstraintOperator.SUM_GREATER_THAN,
+                    "50",
                 ),
-                constraintRules = listOf(
-                    *segmentMain.constraintRules.toTypedArray(),
-                    ConstraintRule(constraintId3, operation = ConstraintRuleOperation.AND),
-                    ConstraintRule(constraintId4, operation = ConstraintRuleOperation.AND),
+                SegmentConstraint(
+                    constraintId4,
+                    contractId.toString(),
+                    ContractField("fieldSumLT", ContractFieldType.INTEGER),
+                    SegmentConstraintOperator.SUM_LESS_THAN,
+                    "100",
                 ),
-            )
-
-            segmentsRMRepository.injectSegment(segment)
-        }
+            ),
+            constraintRules = listOf(
+                *segmentMain.constraintRules.toTypedArray(),
+                ConstraintRule(constraintId3, operation = ConstraintRuleOperation.AND),
+                ConstraintRule(constraintId4, operation = ConstraintRuleOperation.AND),
+            ),
+        )
 
         @Test
         fun `given segment does not exist, when mixed stateful and stateless fields are calculate and all enter, then save fields and progress fields and set ENTERED status for the grouping key`() {
-            val command = BatchProcessEventsCommand(segmentId, listOf(
+            val command = BatchProcessEventsCommand(segmentMixed, listOf(
                 ContractEventPayload(
                     contractId,
                     mapOf(
@@ -519,7 +492,7 @@ class CommandHandlerTest {
 
         @Test
         fun `given segment does not exist, when mixed stateful and stateless fields are calculate and some enter, then progress field and set PENDING status for the grouping key`() {
-            val command = BatchProcessEventsCommand(segmentId, listOf(
+            val command = BatchProcessEventsCommand(segmentMixed, listOf(
                 ContractEventPayload(
                     contractId,
                     mapOf(
@@ -564,7 +537,7 @@ class CommandHandlerTest {
                 )
             )
 
-            val command = BatchProcessEventsCommand(segmentId, listOf(
+            val command = BatchProcessEventsCommand(segmentMixed, listOf(
                 ContractEventPayload(
                     contractId,
                     mapOf(
@@ -613,7 +586,7 @@ class CommandHandlerTest {
             )
             segmentProcessorRepository.setGroupingKeyStatus(segmentId, groupingKeysUser1, SegmentGroupStatus.ENTERED)
 
-            val command = BatchProcessEventsCommand(segmentId, listOf(
+            val command = BatchProcessEventsCommand(segmentMixed, listOf(
                 ContractEventPayload(
                     contractId,
                     mapOf(
@@ -661,7 +634,7 @@ class CommandHandlerTest {
             )
             segmentProcessorRepository.setGroupingKeyStatus(segmentId, groupingKeysUser1, SegmentGroupStatus.ENTERED)
 
-            val command = BatchProcessEventsCommand(segmentId, listOf(
+            val command = BatchProcessEventsCommand(segmentMixed, listOf(
                 ContractEventPayload(
                     contractId,
                     mapOf(

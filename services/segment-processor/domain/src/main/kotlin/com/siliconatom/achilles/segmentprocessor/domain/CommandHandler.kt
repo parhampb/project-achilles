@@ -9,20 +9,7 @@ class CommandHandler(
     private vararg val segments: Segment,
 ) {
 
-    private var segmentsRMRepository: SegmentRMRepository? = null
-
-    constructor(
-        segmentsRMRepository: SegmentRMRepository,
-        segmentDataProcessorRepository: SegmentDataProcessorRepository,
-    ) : this(segmentDataProcessorRepository, *emptyArray()) {
-        this.segmentsRMRepository = segmentsRMRepository
-    }
-
     fun handle(command: ProcessEventCommand) {
-        if (segmentsRMRepository != null) {
-            throw IllegalArgumentException()
-        }
-
         val segmentToGroupingMapping = mutableMapOf<Segment, List<Any>>()
         val segmentGroups = mutableListOf<SegmentGroup>()
 
@@ -90,7 +77,7 @@ class CommandHandler(
     }
 
     fun handle(command: BatchProcessEventsCommand) {
-        val segment = segmentsRMRepository!!.getSegment(command.segmentId)
+        val segment = command.segment
 
         val processableEvents = command.events.filter { event ->
             segment.isContractIdPartOfSegment(event.contractId.toString())

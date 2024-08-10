@@ -1,5 +1,6 @@
 package com.siliconatom.achilles.segmentprocessor.domain
 
+import com.siliconatom.achilles.segment.domain.Segment
 import java.util.UUID
 
 data class ProcessEventCommand(
@@ -8,6 +9,6 @@ data class ProcessEventCommand(
 )
 
 data class BatchProcessEventsCommand(
-    val segmentId: UUID,
+    val segment: Segment,
     val events: List<ContractEventPayload>,
 )
