@@ -47,6 +47,10 @@ class PostgresRepository(
             payload = excluded.payload || $tableName.payload
     """.trimIndent()
 
+    private val RESET_SEGMENT_SQL = """
+        DELETE FROM $tableName WHERE segment_id = ?
+    """.trimIndent()
+
     private fun createBatchLoadSql(groupingKeysCount: Int): String {
         return """
             SELECT grouping_keys, payload, state, entered_at, exited_at
@@ -217,6 +221,15 @@ class PostgresRepository(
         }
 
         return results
+    }
+
+    override fun reset(segment: Segment) {
+        dataSource.connection.use { conn ->
+            conn.prepareStatement(RESET_SEGMENT_SQL).use { stmt ->
+                stmt.setObject(1, segment.id)
+                stmt.executeUpdate()
+            }
+        }
     }
 
     private data class PayloadStatePair(

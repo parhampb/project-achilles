@@ -17,6 +17,7 @@ import java.time.temporal.ChronoUnit
 import java.util.*
 import javax.sql.DataSource
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class PostgresRepositoryTest {
 
@@ -608,6 +609,90 @@ class PostgresRepositoryTest {
         assertEquals(expectedData, loadAllData())
     }
 
+    @Test
+    fun `given no segment data, when reset for segment, then nothing happens`() {
+        repository.reset(segment)
+
+        assertTrue(loadAllData().isEmpty())
+    }
+
+    @Test
+    fun `given segment data, when reset for segment, then delete the data`() {
+        writeData(
+            SegmentGroupingKeyData(
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser1,
+                payload = mapOf<String, Any>(Pair("fieldA", "valueA")),
+                state = mapOf<String, Any>(Pair("fieldD", 50L)),
+            ),
+        )
+
+        repository.reset(segment)
+
+        assertTrue(loadAllData().isEmpty())
+    }
+
+    @Test
+    fun `given multiple segment data for same segment, when reset for segment, then delete all data`() {
+        writeData(
+            SegmentGroupingKeyData(
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser1,
+                payload = mapOf<String, Any>(Pair("fieldA", "valueA")),
+                state = mapOf<String, Any>(Pair("fieldD", 50L)),
+            ),
+        )
+
+        writeData(
+            SegmentGroupingKeyData(
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser2,
+                payload = mapOf<String, Any>(Pair("fieldB", "valueB")),
+                state = mapOf<String, Any>(Pair("fieldC", 1L)),
+            ),
+        )
+
+        repository.reset(segment)
+
+        assertTrue(loadAllData().isEmpty())
+    }
+
+    @Test
+    fun `given segment data for different segment, when reset for segment, then do nothing`() {
+        val anotherSegmentId = UUID.randomUUID()
+
+        writeData(
+            SegmentGroupingKeyData(
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser1,
+                payload = mapOf<String, Any>(Pair("fieldA", "valueA")),
+                state = mapOf<String, Any>(Pair("fieldD", 50L)),
+            ),
+        )
+
+        writeData(
+            SegmentGroupingKeyData(
+                segmentId = anotherSegmentId,
+                groupingKeys = groupingKeysUser2,
+                payload = mapOf<String, Any>(Pair("fieldB", "valueB")),
+                state = mapOf<String, Any>(Pair("fieldC", 1L)),
+            ),
+        )
+
+        repository.reset(segment)
+
+        val expectedData = listOf(
+            SegmentGroupingKeyData(
+                segmentId = anotherSegmentId,
+                groupingKeys = groupingKeysUser2,
+                payload = mapOf<String, Any>(Pair("fieldB", "valueB")),
+                state = mapOf<String, Any>(Pair("fieldC", 1L)),
+            )
+        )
+
+        assertEquals(expectedData, loadAllData())
+    }
+
     private fun loadAllData(): List<SegmentGroupingKeyData> {
         val dataSet = mutableListOf<SegmentGroupingKeyData>()
 
@@ -647,6 +732,17 @@ class PostgresRepositoryTest {
         }
 
         return dataSet
+    }
+
+    private fun writeData(data: SegmentGroupingKeyData) {
+        val groupingKeyEncoded = GroupingKeysSerialiser.encode(data.groupingKeys)
+        val payloadEncoded = PayloadSerialiser.encode(data.payload)
+        val stateEncoded = PayloadSerialiser.encode(data.state)
+
+        TestDataSource.executeUpdate("""
+            INSERT INTO $tableName (cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, exited_at, metadata, payload, state)
+            VALUES (${data.txId ?: "null"}, ${data.index ?: "null"}, '${data.segmentId}', '$groupingKeyEncoded', ${data.enteredAt ?: "null"}, ${data.exitedAt ?: "null"}, '{}'::jsonb, '$payloadEncoded'::jsonb, '$stateEncoded'::jsonb)
+        """.trimIndent())
     }
 
     private data class SegmentGroupingKeyData(

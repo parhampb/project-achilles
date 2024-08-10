@@ -71,6 +71,26 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
         return results
     }
 
+    override fun reset(segment: Segment) {
+        currentFields.keys.filter {
+            it.segmentId == segment.id
+        }.forEach {
+            currentFields.remove(it)
+        }
+
+        currentStateFields.keys.filter {
+            it.segmentId == segment.id
+        }.forEach {
+            currentStateFields.remove(it)
+        }
+
+        segmentGroupsCurrentStatus.keys.filter {
+            it.segmentId == segment.id
+        }.forEach {
+            currentStateFields.remove(it)
+        }
+    }
+
     internal fun getGroupingKeyMap(segmentId: UUID, groupingKeys: List<Any>): SegmentGroupPayloadResult? {
         val internalSegmentGroup = InternalSegmentGroup(
             segmentId,
