@@ -50,6 +50,7 @@ class Worker<T>(
             SegmentEvents.GROUPING_KEY_ADDED_EVENT -> addGroupingKeys(segmentId, event.bookmarkedEventEnvelope.getPayload())
             SegmentEvents.ADD_CONSTRAINT_EVENT -> addFieldEntryConstraint(segmentId, event.bookmarkedEventEnvelope.getPayload())
             SegmentEvents.SET_CONSTRAINT_RULES_ENGINE_EVENT -> setConstraintRules(segmentId, event.bookmarkedEventEnvelope.getPayload())
+            SegmentEvents.REQUEST_SEGMENT_DATA_RESET_EVENT -> {}
         }
     }
 
