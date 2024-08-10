@@ -83,4 +83,8 @@ class CommandHandler(
         segmentDataProcessorRepository.progress(segmentGroupsToProgress.mapKeys { SegmentGroup(segment, it.key) }, segmentStateProgressedUpdates.mapKeys { SegmentGroup(segment, it.key) })
     }
 
+    fun handle(command: ResetSegmentDataCommand) {
+        segmentDataProcessorRepository.reset(command.segment)
+    }
+
 }

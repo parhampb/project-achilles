@@ -6,3 +6,7 @@ data class BatchProcessEventsCommand(
     val segment: Segment,
     val events: List<ContractEventPayload>,
 )
+
+data class ResetSegmentDataCommand(
+    val segment: Segment,
+)
