@@ -1,6 +1,7 @@
 package com.siliconatom.achilles.segmentprocessor.postgresrepository
 
 import com.siliconatom.achilles.common.FakeTimeService
+import com.siliconatom.achilles.common.serialiser.GroupingKeysSerialiser
 import com.siliconatom.achilles.contract.domain.ContractField
 import com.siliconatom.achilles.contract.domain.ContractFieldType
 import com.siliconatom.achilles.segment.domain.*
@@ -16,9 +17,6 @@ import java.time.temporal.ChronoUnit
 import java.util.*
 import javax.sql.DataSource
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class PostgresRepositoryTest {
 
@@ -173,40 +171,20 @@ class PostgresRepositoryTest {
 
         repository.progress(newFields, stateUpdates = emptyMap())
 
-        TestDataSource.executeQuery("""
-            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload
-            FROM $tableName
-        """.trimIndent()).use { rs ->
-            rs.next()
+        val expectedData = listOf(
+            SegmentGroupingKeyData(
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser1,
+                payload = mapOf<String, Any>(Pair("fieldA", "valueA")),
+            ),
+            SegmentGroupingKeyData(
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser2,
+                payload = mapOf<String, Any>(Pair("fieldT", "valueT")),
+            ),
+        )
 
-            assertEquals(segment.id.toString(), rs.getString("segment_id"))
-            assertEquals("[10]", rs.getString("grouping_keys"))
-            assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(
-                mapOf<String, Any>(Pair("fieldA", "valueA")),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-
-            rs.next()
-
-            assertEquals(segment.id.toString(), rs.getString("segment_id"))
-            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
-            assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(
-                mapOf<String, Any>(Pair("fieldT", "valueT")),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-
-            assertFalse(rs.next())
-        }
+        assertEquals(expectedData, loadAllData())
     }
 
     @Test
@@ -227,47 +205,26 @@ class PostgresRepositoryTest {
 
         repository.progress(newFields, stateUpdates = emptyMap())
 
-        TestDataSource.executeQuery("""
-            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload
-            FROM $tableName
-            ORDER BY grouping_keys
-        """.trimIndent()).use { rs ->
-            rs.next()
-
-            assertEquals(segment.id.toString(), rs.getString("segment_id"))
-            assertEquals("[10]", rs.getString("grouping_keys"))
-            assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(
-                mapOf<String, Any>(
+        val expectedData = listOf(
+            SegmentGroupingKeyData(
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser1,
+                payload = mapOf<String, Any>(
                     Pair("fieldA", "valueA"),
                     Pair("fieldB", 10L),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-
-            rs.next()
-
-            assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
-            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
-            assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(
-                mapOf<String, Any>(
+            ),
+            SegmentGroupingKeyData(
+                segmentId = anotherSegmentId,
+                groupingKeys = groupingKeysUser2,
+                payload = mapOf<String, Any>(
                     Pair("fieldT", "valueT"),
                     Pair("fieldS", 50L),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
+            ),
+        )
 
-            assertFalse(rs.next())
-        }
+        assertEquals(expectedData, loadAllData())
     }
 
     @Test
@@ -294,47 +251,26 @@ class PostgresRepositoryTest {
 
         repository.progress(newFields, stateUpdates = emptyMap())
 
-        TestDataSource.executeQuery("""
-            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload
-            FROM $tableName
-            ORDER BY grouping_keys
-        """.trimIndent()).use { rs ->
-            rs.next()
-
-            assertEquals(segment.id.toString(), rs.getString("segment_id"))
-            assertEquals("[10]", rs.getString("grouping_keys"))
-            assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(
-                mapOf<String, Any>(
+        val expectedData = listOf(
+            SegmentGroupingKeyData(
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser1,
+                payload = mapOf<String, Any>(
                     Pair("fieldA", "valueA"),
                     Pair("fieldB", 10L),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-
-            rs.next()
-
-            assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
-            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
-            assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(
-                mapOf<String, Any>(
+            ),
+            SegmentGroupingKeyData(
+                segmentId = anotherSegmentId,
+                groupingKeys = groupingKeysUser2,
+                payload = mapOf<String, Any>(
                     Pair("fieldT", "valueT"),
                     Pair("fieldS", 50L),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
+            ),
+        )
 
-            assertFalse(rs.next())
-        }
+        assertEquals(expectedData, loadAllData())
     }
 
     @Test
@@ -357,45 +293,34 @@ class PostgresRepositoryTest {
             ),
         ))
 
-        TestDataSource.executeQuery("""
-            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload
-            FROM $tableName
-            ORDER BY cdc_tx_id, cdc_index
-        """.trimIndent()).use { rs ->
-            rs.next()
-
-            assertEquals(segment.id.toString(), rs.getString("segment_id"))
-            assertEquals("[10]", rs.getString("grouping_keys"))
-            assertEquals(now, rs.getTimestamp("entered_at", utc).toInstant())
-            assertEquals(nextMaxCurrentID, rs.getLong("cdc_tx_id"))
-            assertEquals(1, rs.getLong("cdc_index"))
-            assertEquals(
-                mapOf<String, Any>(
+        val expectedData = listOf(
+            SegmentGroupingKeyData(
+                txId = nextMaxCurrentID,
+                index = 1,
+                enteredAt = now,
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser1,
+                payload = mapOf<String, Any>(
                     Pair("fieldA", "valueA"),
                     Pair("fieldB", 10L),
                     Pair("fieldC", 3.14),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-
-            rs.next()
-
-            assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
-            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
-            assertEquals(now, rs.getTimestamp("entered_at", utc).toInstant())
-            assertEquals(nextMaxCurrentID, rs.getLong("cdc_tx_id"))
-            assertEquals(2, rs.getLong("cdc_index"))
-            assertEquals(
-                mapOf<String, Any>(
+            ),
+            SegmentGroupingKeyData(
+                txId = nextMaxCurrentID,
+                index = 2,
+                enteredAt = now,
+                segmentId = anotherSegmentId,
+                groupingKeys = groupingKeysUser2,
+                payload = mapOf<String, Any>(
                     Pair("fieldD", "valueD"),
                     Pair("fieldE", 20L),
                     Pair("fieldF", 6.14),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
+            ),
+        )
 
-            assertFalse(rs.next())
-        }
+        assertEquals(expectedData, loadAllData())
     }
 
     @Test
@@ -408,6 +333,8 @@ class PostgresRepositoryTest {
             VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb, '{}'::jsonb),
                 ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldD": "valueD"}'::jsonb, '{}'::jsonb)
         """.trimIndent())
+
+        val nextMaxCurrentID = TestDataSource.getCurrentMaxTxId() + 1
 
         repository.saveEntry(mapOf(
             SegmentGroup(segment, groupingKeysUser1) to mapOf(
@@ -422,41 +349,34 @@ class PostgresRepositoryTest {
             ),
         ))
 
-        TestDataSource.executeQuery("""
-            SELECT segment_id, grouping_keys, entered_at, metadata, payload
-            FROM $tableName
-            ORDER BY grouping_keys
-        """.trimIndent()).use { rs ->
-            rs.next()
-
-            assertEquals(segment.id.toString(), rs.getString("segment_id"))
-            assertEquals("[10]", rs.getString("grouping_keys"))
-            assertEquals(now, rs.getTimestamp("entered_at", utc).toInstant())
-            assertEquals(
-                mapOf<String, Any>(
+        val expectedData = listOf(
+            SegmentGroupingKeyData(
+                txId = nextMaxCurrentID,
+                index = 1,
+                enteredAt = now,
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser1,
+                payload = mapOf<String, Any>(
                     Pair("fieldA", "valueA"),
                     Pair("fieldB", 10L),
                     Pair("fieldC", 3.14),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-
-            rs.next()
-
-            assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
-            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
-            assertEquals(now, rs.getTimestamp("entered_at", utc).toInstant())
-            assertEquals(
-                mapOf<String, Any>(
+            ),
+            SegmentGroupingKeyData(
+                txId = nextMaxCurrentID,
+                index = 2,
+                enteredAt = now,
+                segmentId = anotherSegmentId,
+                groupingKeys = groupingKeysUser2,
+                payload = mapOf<String, Any>(
                     Pair("fieldD", "valueD"),
                     Pair("fieldE", 20L),
                     Pair("fieldF", 6.14),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
+            ),
+        )
 
-            assertFalse(rs.next())
-        }
+        assertEquals(expectedData, loadAllData())
     }
 
     @Test
@@ -469,6 +389,8 @@ class PostgresRepositoryTest {
             VALUES ('${segment.id}', '[10]', '{}'::jsonb, '{"fieldA": "valueA"}'::jsonb, '{}'::jsonb),
                 ('${anotherSegment.id}', '[20,"test_user",30]', '{}'::jsonb, '{"fieldD": "valueD"}'::jsonb, '{}'::jsonb)
         """.trimIndent())
+
+        val nextMaxCurrentID = TestDataSource.getCurrentMaxTxId() + 1
 
         repository.saveExit(mapOf(
             SegmentGroup(segment, groupingKeysUser1) to mapOf(
@@ -483,41 +405,34 @@ class PostgresRepositoryTest {
             ),
         ))
 
-        TestDataSource.executeQuery("""
-            SELECT segment_id, grouping_keys, exited_at, metadata, payload
-            FROM $tableName
-            ORDER BY grouping_keys
-        """.trimIndent()).use { rs ->
-            rs.next()
-
-            assertEquals(segment.id.toString(), rs.getString("segment_id"))
-            assertEquals("[10]", rs.getString("grouping_keys"))
-            assertEquals(now, rs.getTimestamp("exited_at", utc).toInstant())
-            assertEquals(
-                mapOf<String, Any>(
+        val expectedData = listOf(
+            SegmentGroupingKeyData(
+                txId = nextMaxCurrentID,
+                index = 1,
+                exitedAt = now,
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser1,
+                payload = mapOf<String, Any>(
                     Pair("fieldA", "valueA"),
                     Pair("fieldB", 10L),
                     Pair("fieldC", 3.14),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-
-            rs.next()
-
-            assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
-            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
-            assertEquals(now, rs.getTimestamp("exited_at", utc).toInstant())
-            assertEquals(
-                mapOf<String, Any>(
+            ),
+            SegmentGroupingKeyData(
+                txId = nextMaxCurrentID,
+                index = 2,
+                exitedAt = now,
+                segmentId = anotherSegmentId,
+                groupingKeys = groupingKeysUser2,
+                payload = mapOf<String, Any>(
                     Pair("fieldD", "valueD"),
                     Pair("fieldE", 20L),
                     Pair("fieldF", 6.14),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
+            ),
+        )
 
-            assertFalse(rs.next())
-        }
+        assertEquals(expectedData, loadAllData())
     }
 
     @Test
@@ -533,48 +448,22 @@ class PostgresRepositoryTest {
 
         repository.progress(newFields, stateUpdateFields)
 
-        TestDataSource.executeQuery("""
-            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload, state
-            FROM $tableName
-        """.trimIndent()).use { rs ->
-            rs.next()
+        val expectedData = listOf(
+            SegmentGroupingKeyData(
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser1,
+                payload = mapOf<String, Any>(Pair("fieldA", "valueA")),
+                state = mapOf<String, Any>(Pair("fieldB", 50L)),
+            ),
+            SegmentGroupingKeyData(
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser2,
+                payload = mapOf<String, Any>(Pair("fieldT", "valueT")),
+                state = emptyMap(),
+            ),
+        )
 
-            assertEquals(segment.id.toString(), rs.getString("segment_id"))
-            assertEquals("[10]", rs.getString("grouping_keys"))
-            assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(
-                mapOf<String, Any>(Pair("fieldA", "valueA")),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-            assertEquals(
-                mapOf<String, Any>(Pair("fieldB", 50L)),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
-            )
-
-            rs.next()
-
-            assertEquals(segment.id.toString(), rs.getString("segment_id"))
-            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
-            assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(
-                mapOf<String, Any>(Pair("fieldT", "valueT")),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-            assertEquals(
-                emptyMap(),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
-            )
-
-            assertFalse(rs.next())
-        }
+        assertEquals(expectedData, loadAllData())
     }
 
     @Test
@@ -605,55 +494,28 @@ class PostgresRepositoryTest {
 
         repository.progress(newFields, stateUpdateFields)
 
-        TestDataSource.executeQuery("""
-            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload, state
-            FROM $tableName
-            ORDER BY grouping_keys
-        """.trimIndent()).use { rs ->
-            rs.next()
-
-            assertEquals(segment.id.toString(), rs.getString("segment_id"))
-            assertEquals("[10]", rs.getString("grouping_keys"))
-            assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(
-                mapOf<String, Any>(
+        val expectedData = listOf(
+            SegmentGroupingKeyData(
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser1,
+                payload = mapOf<String, Any>(
                     Pair("fieldA", "valueA"),
                     Pair("fieldB", 10L),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-            assertEquals(
-                mapOf<String, Any>(Pair("fieldB", 50L)),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
-            )
-
-            rs.next()
-
-            assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
-            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
-            assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(
-                mapOf<String, Any>(
+                state = mapOf<String, Any>(Pair("fieldB", 50L)),
+            ),
+            SegmentGroupingKeyData(
+                segmentId = anotherSegmentId,
+                groupingKeys = groupingKeysUser2,
+                payload = mapOf<String, Any>(
                     Pair("fieldT", "valueT"),
                     Pair("fieldS", 50L),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-            assertEquals(
-                mapOf<String, Any>(Pair("fieldC", 25L)),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
-            )
+                state = mapOf<String, Any>(Pair("fieldC", 25L)),
+            ),
+        )
 
-            assertFalse(rs.next())
-        }
+        assertEquals(expectedData, loadAllData())
     }
 
     @Test
@@ -684,58 +546,31 @@ class PostgresRepositoryTest {
 
         repository.progress(newFields, stateUpdateFields)
 
-        TestDataSource.executeQuery("""
-            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload, state
-            FROM $tableName
-            ORDER BY grouping_keys
-        """.trimIndent()).use { rs ->
-            rs.next()
-
-            assertEquals(segment.id.toString(), rs.getString("segment_id"))
-            assertEquals("[10]", rs.getString("grouping_keys"))
-            assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(
-                mapOf<String, Any>(
+        val expectedData = listOf(
+            SegmentGroupingKeyData(
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser1,
+                payload = mapOf<String, Any>(
                     Pair("fieldA", "valueA"),
                     Pair("fieldB", 10L),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-            assertEquals(
-                mapOf<String, Any>(
+                state = mapOf<String, Any>(
                     Pair("fieldD", 25L),
                     Pair("fieldB", 50L),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
-            )
-
-            rs.next()
-
-            assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
-            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
-            assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(
-                mapOf<String, Any>(
+            ),
+            SegmentGroupingKeyData(
+                segmentId = anotherSegmentId,
+                groupingKeys = groupingKeysUser2,
+                payload = mapOf<String, Any>(
                     Pair("fieldT", "valueT"),
                     Pair("fieldS", 50L),
                 ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-            assertEquals(
-                mapOf<String, Any>(Pair("fieldC", 25L)),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
-            )
+                state = mapOf<String, Any>(Pair("fieldC", 25L)),
+            ),
+        )
 
-            assertFalse(rs.next())
-        }
+        assertEquals(expectedData, loadAllData())
     }
 
     @Test
@@ -755,55 +590,75 @@ class PostgresRepositoryTest {
 
         repository.progress(newFields = emptyMap(), stateUpdateFields)
 
-        TestDataSource.executeQuery("""
-            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, metadata, payload, state
-            FROM $tableName
-            ORDER BY grouping_keys
-        """.trimIndent()).use { rs ->
-            rs.next()
+        val expectedData = listOf(
+            SegmentGroupingKeyData(
+                segmentId = segment.id,
+                groupingKeys = groupingKeysUser1,
+                payload = mapOf<String, Any>(Pair("fieldA", "valueA")),
+                state = mapOf<String, Any>(Pair("fieldD", 50L)),
+            ),
+            SegmentGroupingKeyData(
+                segmentId = anotherSegmentId,
+                groupingKeys = groupingKeysUser2,
+                payload = mapOf<String, Any>(Pair("fieldT", "valueT")),
+                state = mapOf<String, Any>(Pair("fieldC", 25L)),
+            ),
+        )
 
-            assertEquals(segment.id.toString(), rs.getString("segment_id"))
-            assertEquals("[10]", rs.getString("grouping_keys"))
-            assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(
-                mapOf<String, Any>(
-                    Pair("fieldA", "valueA"),
-                ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-            assertEquals(
-                mapOf<String, Any>(
-                    Pair("fieldD", 50L),
-                ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
-            )
-
-            rs.next()
-
-            assertEquals(anotherSegment.id.toString(), rs.getString("segment_id"))
-            assertEquals("""[20,"test_user",30]""", rs.getString("grouping_keys"))
-            assertNull(rs.getString("entered_at"))
-            assertEquals(0L, rs.getLong("cdc_tx_id")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(0, rs.getInt("cdc_index")) // this will be 0 since jdbc will convert the null to 0
-            assertTrue(rs.wasNull())
-            assertEquals(
-                mapOf<String, Any>(
-                    Pair("fieldT", "valueT"),
-                ),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload")))
-            )
-            assertEquals(
-                mapOf<String, Any>(Pair("fieldC", 25L)),
-                PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state")))
-            )
-
-            assertFalse(rs.next())
-        }
+        assertEquals(expectedData, loadAllData())
     }
+
+    private fun loadAllData(): List<SegmentGroupingKeyData> {
+        val dataSet = mutableListOf<SegmentGroupingKeyData>()
+
+        TestDataSource.executeQuery("""
+            SELECT cdc_tx_id, cdc_index, segment_id, grouping_keys, entered_at, exited_at, metadata, payload, state
+            FROM $tableName
+            ORDER BY cdc_tx_id, cdc_index, grouping_keys
+        """.trimIndent()).use { rs ->
+            while (rs.next()) {
+                var txId: Long? = rs.getLong("cdc_tx_id")
+                if (rs.wasNull()) {
+                    txId = null
+                }
+
+                var index: Long? = rs.getLong("cdc_index")
+                if (rs.wasNull()) {
+                    index = null
+                }
+
+                var enteredAt: Instant? = rs.getTimestamp("entered_at", utc)?.toInstant()
+                var exitedAt: Instant? = rs.getTimestamp("exited_at", utc)?.toInstant()
+
+                dataSet.add(
+                    SegmentGroupingKeyData(
+                        txId,
+                        index,
+                        UUID.fromString(rs.getString("segment_id")),
+                        GroupingKeysSerialiser.decode(Json.parseToJsonElement(rs.getString("grouping_keys"))),
+                        enteredAt,
+                        exitedAt,
+                        metadata = emptyMap(),
+                        PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("payload"))),
+                        PayloadSerialiser.decode(Json.parseToJsonElement(rs.getString("state"))),
+                    )
+                )
+            }
+        }
+
+        return dataSet
+    }
+
+    private data class SegmentGroupingKeyData(
+        val txId: Long? = null,
+        val index: Long? = null,
+        val segmentId: UUID,
+        val groupingKeys: List<Any>,
+        val enteredAt: Instant? = null,
+        val exitedAt: Instant? = null,
+        val metadata: Map<String, Any> = emptyMap(),
+        val payload: Map<String, Any> = emptyMap(),
+        val state: Map<String, Any> = emptyMap(),
+    )
 
 }
