@@ -37,7 +37,7 @@ fun main() {
     val timeService = TimeServiceImpl()
 
     val segmentProcessorRepository = SegmentProcessorPostgresRepository(dataSourceSegmentProcessor, timeService)
-    val commandHandler = SegmentProcessorCommandHandler(segmentProcessorRepository, *segments.toTypedArray())
+    val commandHandler = SegmentProcessorCommandHandler(segmentProcessorRepository)
 
     val dataIngestBookmarkRepo = PostgresDataIngestBookmarkRepository(dataSourceDataIngest)
 
