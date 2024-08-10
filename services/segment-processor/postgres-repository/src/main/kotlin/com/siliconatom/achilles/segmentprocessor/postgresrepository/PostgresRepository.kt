@@ -2,6 +2,7 @@ package com.siliconatom.achilles.segmentprocessor.postgresrepository
 
 import com.siliconatom.achilles.common.TimeService
 import com.siliconatom.achilles.common.serialiser.GroupingKeysSerialiser
+import com.siliconatom.achilles.segment.domain.Segment
 import com.siliconatom.achilles.segmentprocessor.domain.*
 import kotlinx.serialization.json.Json
 import org.postgresql.util.PGobject
@@ -45,6 +46,14 @@ class PostgresRepository(
             cdc_index = excluded.cdc_index,
             payload = excluded.payload || $tableName.payload
     """.trimIndent()
+
+    private fun createBatchLoadSql(groupingKeysCount: Int): String {
+        return """
+            SELECT grouping_keys, payload, state, entered_at, exited_at
+            FROM $tableName
+            WHERE segment_id = ? AND grouping_keys IN (?${", ?".repeat(groupingKeysCount - 1)})
+        """.trimIndent()
+    }
 
     private fun createBatchLoadSql(segmentGroupsMap: Map<UUID, MutableSet<List<Any>>>): String {
         val whereClause = segmentGroupsMap.entries.joinToString(separator = " OR ") {
@@ -238,6 +247,55 @@ class PostgresRepository(
         }
 
         return loadedSegmentGroups
+    }
+
+    override fun batchLoad(segment: Segment, groupingKeys: Set<List<Any>>): Map<List<Any>, SegmentGroupPayloadResult> {
+        if (groupingKeys.isEmpty()) return emptyMap()
+
+        val results = mutableMapOf<List<Any>, SegmentGroupPayloadResult>()
+
+        dataSource.connection.use { conn ->
+            conn.prepareStatement(createBatchLoadSql(groupingKeys.size)).use { stmt ->
+                stmt.setObject(1, segment.id)
+
+                var position = 2
+                groupingKeys.forEach { groupingKey ->
+                    val groupingKeyEncoded = GroupingKeysSerialiser.encode(groupingKey)
+                    stmt.setString(position++, groupingKeyEncoded)
+                }
+
+                stmt.executeQuery().use { rs ->
+                    while(rs.next()) {
+                        val payloadJsonString = rs.getString("payload")
+                        val payloadJsonElement = Json.parseToJsonElement(payloadJsonString)
+                        val payload = PayloadSerialiser.decode(payloadJsonElement)
+
+                        val stateJsonString = rs.getString("state")
+                        val stateJsonElement = Json.parseToJsonElement(stateJsonString)
+                        val state = PayloadSerialiser.decode(stateJsonElement)
+
+                        val enteredAtTimestamp = rs.getTimestamp("entered_at")
+                        val exitedAtTimestamp = rs.getTimestamp("exited_at")
+
+                        val currentStatus = if (exitedAtTimestamp != null) {
+                            SegmentGroupStatus.EXITED
+                        } else if (enteredAtTimestamp != null) {
+                            SegmentGroupStatus.ENTERED
+                        } else {
+                            SegmentGroupStatus.PENDING
+                        }
+
+                        val groupingKeyJsonString = rs.getString("grouping_keys")
+                        val groupingKeyJsonElement = Json.parseToJsonElement(groupingKeyJsonString)
+                        val groupingKey = GroupingKeysSerialiser.decode(groupingKeyJsonElement)
+
+                        results[groupingKey] = SegmentGroupPayloadResult(payload, state, currentStatus)
+                    }
+                }
+            }
+        }
+
+        return results
     }
 
     private data class PayloadStatePair(

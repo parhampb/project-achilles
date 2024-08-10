@@ -1,5 +1,6 @@
 package com.siliconatom.achilles.segmentprocessor.domain
 
+import com.siliconatom.achilles.segment.domain.Segment
 import java.util.UUID
 
 class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
@@ -65,6 +66,22 @@ class InMemorySegmentProcessorRepository: SegmentDataProcessorRepository {
             segmentGroupsResult[segmentGroup] = SegmentGroupPayloadResult(existingFields, statePayload, currentStatus)
         }
         return segmentGroupsResult
+    }
+
+    override fun batchLoad(segment: Segment, groupingKeys: Set<List<Any>>): Map<List<Any>, SegmentGroupPayloadResult> {
+        val results = mutableMapOf<List<Any>, SegmentGroupPayloadResult>()
+        groupingKeys.forEach { groupingKey ->
+            val internalSegmentGroup = InternalSegmentGroup(segment.id, groupingKey)
+
+            if (currentFields.containsKey(internalSegmentGroup) || currentStateFields.containsKey(internalSegmentGroup)) {
+                val existingFields = currentFields[internalSegmentGroup] ?: emptyMap()
+                val statePayload = currentStateFields[internalSegmentGroup] ?: emptyMap()
+                val currentStatus = segmentGroupsCurrentStatus[internalSegmentGroup] ?: SegmentGroupStatus.PENDING
+
+                results[groupingKey] = SegmentGroupPayloadResult(existingFields, statePayload, currentStatus)
+            }
+        }
+        return results
     }
 
     internal fun getGroupingKeyMap(segmentId: UUID, groupingKeys: List<Any>): SegmentGroupPayloadResult? {
