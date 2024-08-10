@@ -33,7 +33,7 @@ fun main() {
     )
 
     val contractRepository = SegmentRepository(eventStore, timeService)
-    val commandHandler = SegmentCommandHandler(contractRepository, idGeneratorService)
+    val commandHandler = SegmentCommandHandler(contractRepository, idGeneratorService, timeService)
 
     val segmentsReadModel = SegmentPostgresReadModel(segmentDataSource)
     val queryHandler = SegmentQueryHandler(segmentsReadModel)
