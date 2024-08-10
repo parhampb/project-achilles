@@ -6,75 +6,7 @@ import com.siliconatom.achilles.segment.domain.SegmentRMRepository
 
 class CommandHandler(
     private val segmentDataProcessorRepository: SegmentDataProcessorRepository,
-    private vararg val segments: Segment,
 ) {
-
-    fun handle(command: ProcessEventCommand) {
-        val segmentToGroupingMapping = mutableMapOf<Segment, List<Any>>()
-        val segmentGroups = mutableListOf<SegmentGroup>()
-
-        val segmentsAssignedToContract = segments.filter { it.isContractIdPartOfSegment(command.contractId.toString()) && it.isEventPartOfGroupingKeys(command.event) }
-        segmentsAssignedToContract.forEach { segment ->
-            val groupingKeys = segment.extractGroupingValuesFromEvent(command.event)
-            segmentGroups.add(SegmentGroup(segment, groupingKeys))
-            segmentToGroupingMapping[segment] = groupingKeys
-        }
-
-        val existingFieldsMap = segmentDataProcessorRepository.batchLoad(segmentGroups)
-
-        val segmentGroupsToProgress = mutableMapOf<SegmentGroup, SegmentEventPayload>()
-        val segmentGroupsToSaveEntry = mutableMapOf<SegmentGroup, SegmentEventPayload>()
-        val segmentGroupsToSaveExit = mutableMapOf<SegmentGroup, SegmentEventPayload>()
-        val segmentStateProgressedUpdates = mutableMapOf<SegmentGroup, SegmentStatePayload>()
-
-        segmentsAssignedToContract.forEach {  segment ->
-            val groupingKeys = segmentToGroupingMapping[segment]!!
-            val segmentGroup = SegmentGroup(segment, groupingKeys)
-
-            val existingFields = existingFieldsMap[segmentGroup]!!.eventPayload.toMutableMap()
-            val stateFields = existingFieldsMap[segmentGroup]!!.statePayload
-            val currentStatus = existingFieldsMap[segmentGroup]!!.currentStatus
-
-            val constraintValuesResult = segment.extractConstraintValuesFromEvent(command.contractId.toString(), command.event, stateFields)
-            val matchedFields = constraintValuesResult.approvedFields.toMutableMap()
-            val stateProgressedFields = constraintValuesResult.stateProgressedFields.toMutableMap()
-
-            existingFields.keys.forEach { eventKey ->
-                matchedFields.remove(eventKey)
-            }
-
-            constraintValuesResult.stateDeltaFields.entries
-                .filter { it.value == PassConstraintResultStateDelta.EXITED }
-                .forEach { existingFields.remove(it.key) }
-
-            val allFields = existingFields + matchedFields
-
-            val passedConstraintIds = allFields.keys.map { it.substringBefore(".") }.toSet()
-
-            val passesRulesEngine = segment.doesPassRulesConstraints(passedConstraintIds)
-
-            if (passesRulesEngine) {
-                if (currentStatus == SegmentGroupStatus.PENDING) {
-                    segmentGroupsToSaveEntry[segmentGroup] = allFields
-                }
-            } else {
-                if (currentStatus == SegmentGroupStatus.ENTERED) {
-                    segmentGroupsToSaveExit[segmentGroup] = allFields
-                } else if (currentStatus == SegmentGroupStatus.PENDING) {
-                    segmentGroupsToProgress[segmentGroup] = allFields
-                }
-            }
-
-            if (stateProgressedFields.isNotEmpty()) {
-                segmentStateProgressedUpdates[segmentGroup] = stateProgressedFields
-            }
-
-        }
-
-        segmentDataProcessorRepository.saveEntry(segmentGroupsToSaveEntry)
-        segmentDataProcessorRepository.saveExit(segmentGroupsToSaveExit)
-        segmentDataProcessorRepository.progress(segmentGroupsToProgress, segmentStateProgressedUpdates)
-    }
 
     fun handle(command: BatchProcessEventsCommand) {
         val segment = command.segment
