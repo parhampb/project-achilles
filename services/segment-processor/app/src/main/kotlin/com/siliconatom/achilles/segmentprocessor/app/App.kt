@@ -26,12 +26,6 @@ fun main() {
         readerDataSource = dataSourceDataIngest,
         TimeServiceImpl(),
     )
-
-    val segmentReadModel = SegmentPostgresReadModel(dataSourceSegment)
-    val segments = segmentReadModel.getAll().filter {
-        it.groupingKeys.isNotEmpty() && it.constraintFields.isNotEmpty()
-    }
-
     LOGGER.info("starting Segment Processor")
 
     val timeService = TimeServiceImpl()
@@ -43,36 +37,43 @@ fun main() {
 
     var emptyReads = 0
 
-    segments.forEach { segment ->
-        val segmentProcessName = "$PROCESS_NAME-${segment.id}"
-
-        val currentBookmark = dataIngestBookmarkRepo.load(segmentProcessName)
-        LOGGER.info("batch start segmentId[${segment.id}] at bookmark: txId[${currentBookmark.txId}] eventPosition[${currentBookmark.eventPosition}]")
-
-        val events = dataIngestRepository.batchRead(currentBookmark, limit = 500u)
-
-        if (events.isEmpty()) {
-            emptyReads++
+    val segmentReadModel = SegmentPostgresReadModel(dataSourceSegment)
+    while (true) {
+        val segments = segmentReadModel.getAll().filter {
+            it.groupingKeys.isNotEmpty() && it.constraintFields.isNotEmpty()
         }
 
-        if (events.isNotEmpty()) {
-            val command = BatchProcessEventsCommand(segment, events.map {
-                ContractEventPayload(it.contractId, it.event)
-            })
+        segments.forEach { segment ->
+            val segmentProcessName = "$PROCESS_NAME-${segment.id}"
 
-            commandHandler.handle(command)
+            val currentBookmark = dataIngestBookmarkRepo.load(segmentProcessName)
+            LOGGER.info("batch start segmentId[${segment.id}] at bookmark: txId[${currentBookmark.txId}] eventPosition[${currentBookmark.eventPosition}]")
 
-            val newBookmark = events.last().bookmark.get()
-            dataIngestBookmarkRepo.save(segmentProcessName, newBookmark)
+            val events = dataIngestRepository.batchRead(currentBookmark, limit = 500u)
 
-            LOGGER.info("batch processed segmentId[${segment.id}] up to new bookmark: txId[${newBookmark.txId}] eventPosition[${newBookmark.eventPosition}]")
+            if (events.isEmpty()) {
+                emptyReads++
+            }
 
-            emptyReads = 0
-        }
+            if (events.isNotEmpty()) {
+                val command = BatchProcessEventsCommand(segment, events.map {
+                    ContractEventPayload(it.contractId, it.event)
+                })
 
-        if (emptyReads > 100) {
-            LOGGER.info("100 empty reads - sleeping for 500ms")
-            Thread.sleep(500)
+                commandHandler.handle(command)
+
+                val newBookmark = events.last().bookmark.get()
+                dataIngestBookmarkRepo.save(segmentProcessName, newBookmark)
+
+                LOGGER.info("batch processed segmentId[${segment.id}] up to new bookmark: txId[${newBookmark.txId}] eventPosition[${newBookmark.eventPosition}]")
+
+                emptyReads = 0
+            }
+
+            if (emptyReads > 100) {
+                LOGGER.info("100 empty reads - sleeping for 500ms")
+                Thread.sleep(500)
+            }
         }
     }
 }
