@@ -6,3 +6,8 @@ data class ProcessEventCommand(
     val contractId: UUID,
     val event: Map<String, Any>,
 )
+
+data class BatchProcessEventsCommand(
+    val segmentId: UUID,
+    val events: List<ContractEventPayload>,
+)
