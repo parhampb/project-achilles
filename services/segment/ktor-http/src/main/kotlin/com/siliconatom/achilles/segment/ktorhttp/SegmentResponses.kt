@@ -33,3 +33,8 @@ data class SegmentModelResponse(
         }
     }
 }
+
+@Serializable
+data class UpdateSegmentConstraintFieldsResponse(
+    val addedConstraints: List<SegmentConstraint>,
+)

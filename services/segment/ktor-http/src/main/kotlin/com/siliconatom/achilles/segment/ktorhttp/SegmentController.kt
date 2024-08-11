@@ -108,7 +108,7 @@ class SegmentController<T>(
                         val command = AddSegmentConstraintsCommand(segmentId, addedConstraints)
                         commandHandler.handle(command)
 
-                        call.respond(HttpStatusCode.Accepted)
+                        call.respond(HttpStatusCode.Accepted, UpdateSegmentConstraintFieldsResponse(addedConstraints))
                     }
                 }
             }
