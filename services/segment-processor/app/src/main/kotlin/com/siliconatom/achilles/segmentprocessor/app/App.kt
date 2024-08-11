@@ -1,6 +1,7 @@
 package com.siliconatom.achilles.segmentprocessor.app
 
 import com.siliconatom.achilles.common.TimeServiceImpl
+import com.siliconatom.achilles.dataingest.postgresrepository.PostgresDataIngestBookmark
 import com.siliconatom.achilles.dataingest.postgresrepository.PostgresDataIngestBookmarkRepository
 import com.siliconatom.achilles.dataingest.postgresrepository.PostgresDataIngestRepository
 import com.siliconatom.achilles.eventstore.api.StreamEnclosedEnvelope
@@ -65,11 +66,16 @@ fun main() {
             .forEach {
                 val command = ResetSegmentDataCommand(it)
                 commandHandler.handle(command)
+                dataIngestBookmarkRepo.save("$PROCESS_NAME-${it.id}", PostgresDataIngestBookmark(txId = 0, eventPosition = 0))
                 LOGGER.info("data reset for segmentId[${it.id}]")
             }
+        if (eventStoreEvents.isNotEmpty()) {
+            eventstoreBookmark = eventStoreEvents.last().bookmarkedEventEnvelope.getBookmark().get()
+            bookmarkRepository.save(PROCESS_NAME, eventstoreBookmark)
+        }
 
         val usableSegments = segments.filter {
-            it.groupingKeys.isNotEmpty() && it.constraintFields.isNotEmpty()
+            it.groupingKeys.isNotEmpty() && it.constraintFields.isNotEmpty() && it.constraintRules.isNotEmpty()
         }
 
         usableSegments.forEach { segment ->
