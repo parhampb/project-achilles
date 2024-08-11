@@ -32,3 +32,10 @@ data class SegmentConstraintModelRequest(
     val operator: SegmentConstraintOperator,
     val value: String,
 )
+
+@Serializable
+data class UpdateSegmentConstraintRulesRequest(
+    val rules: List<ConstraintRule>,
+) {
+    fun toCommand(segmentId: UUID) = SetConstraintRulesEngineCommand(segmentId, rules)
+}
