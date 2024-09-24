@@ -132,6 +132,12 @@ services:
       logging: "promtail"
     restart: on-failure
     environment:
+      DB_EVENT_STORE_HOST: db
+      DB_EVENT_STORE_NAME: app
+      DB_EVENT_STORE_PASSWORD: app
+      DB_EVENT_STORE_PORT: 5432
+      DB_EVENT_STORE_SSL_MODE: disable
+      DB_EVENT_STORE_USER: app
       DB_DATA_INGEST_HOST: db
       DB_DATA_INGEST_NAME: app
       DB_DATA_INGEST_PASSWORD: app
