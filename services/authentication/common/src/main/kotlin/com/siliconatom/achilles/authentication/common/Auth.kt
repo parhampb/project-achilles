@@ -8,3 +8,10 @@ interface Auth {
 data class Claims(
     val userId: String,
 )
+
+enum class Role {
+    CONTRACTS,
+    CONTRACT_COMPUTED_FIELDS,
+    SEGMENTS,
+    DATA_INGEST,
+}
