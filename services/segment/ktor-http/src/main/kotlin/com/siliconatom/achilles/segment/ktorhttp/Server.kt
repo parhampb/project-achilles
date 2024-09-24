@@ -12,6 +12,7 @@ import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import kotlinx.serialization.json.Json
 import org.slf4j.LoggerFactory
 
 private val LOGGER = LoggerFactory.getLogger(Server::class.java)
@@ -37,7 +38,9 @@ class Server(
     private fun applicationModule(controllers: List<Controller>): Application.() -> Unit {
         return fun Application.() {
             install(CallLogging)
-            install(ContentNegotiation) { json() }
+            install(ContentNegotiation) { json(Json {
+                ignoreUnknownKeys = true
+            }) }
             install(StatusPages) {
                 exception<UnauthenticatedException> { call: ApplicationCall, _ -> call.respond(HttpStatusCode.Unauthorized) }
                 exception<BadRequestException> { call: ApplicationCall, e ->
