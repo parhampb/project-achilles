@@ -34,7 +34,7 @@
 										"header": [],
 										"body": {
 											"mode": "raw",
-											"raw": "{\n    \"contractId\": \"{{contractIdComputedLoginLocation}}\",\n    \"loginLocation\": \"Perth\"\n}",
+											"raw": "{\n    \"contractId\": \"{{contractIdComputedLoginLocation}}\",\n    \"loginLocation\": \"Adelaide\"\n}",
 											"options": {
 												"raw": {
 													"language": "json"
@@ -42,13 +42,12 @@
 											}
 										},
 										"url": {
-											"raw": "http://localhost:9001/ingest",
-											"protocol": "http",
+											"raw": "{{baseUrl}}/api/ingest",
 											"host": [
-												"localhost"
+												"{{baseUrl}}"
 											],
-											"port": "9001",
 											"path": [
+												"api",
 												"ingest"
 											]
 										}
@@ -82,13 +81,12 @@
 											}
 										},
 										"url": {
-											"raw": "http://localhost:9001/ingest",
-											"protocol": "http",
+											"raw": "{{baseUrl}}/api/ingest",
 											"host": [
-												"localhost"
+												"{{baseUrl}}"
 											],
-											"port": "9001",
 											"path": [
+												"api",
 												"ingest"
 											]
 										}
@@ -122,13 +120,12 @@
 											}
 										},
 										"url": {
-											"raw": "http://localhost:9001/ingest",
-											"protocol": "http",
+											"raw": "{{baseUrl}}/api/ingest",
 											"host": [
-												"localhost"
+												"{{baseUrl}}"
 											],
-											"port": "9001",
 											"path": [
+												"api",
 												"ingest"
 											]
 										}
@@ -167,13 +164,12 @@
 									}
 								},
 								"url": {
-									"raw": "http://localhost:9000/contracts",
-									"protocol": "http",
+									"raw": "{{baseUrl}}/api/contracts",
 									"host": [
-										"localhost"
+										"{{baseUrl}}"
 									],
-									"port": "9000",
 									"path": [
+										"api",
 										"contracts"
 									]
 								}
@@ -210,13 +206,12 @@
 									}
 								},
 								"url": {
-									"raw": "http://localhost:9000/contracts",
-									"protocol": "http",
+									"raw": "{{baseUrl}}/api/contracts",
 									"host": [
-										"localhost"
+										"{{baseUrl}}"
 									],
-									"port": "9000",
 									"path": [
+										"api",
 										"contracts"
 									]
 								}
@@ -253,13 +248,12 @@
 									}
 								},
 								"url": {
-									"raw": "http://localhost:9000/contracts",
-									"protocol": "http",
+									"raw": "{{baseUrl}}/api/contracts",
 									"host": [
-										"localhost"
+										"{{baseUrl}}"
 									],
-									"port": "9000",
 									"path": [
+										"api",
 										"contracts"
 									]
 								}
@@ -293,13 +287,12 @@
 									}
 								},
 								"url": {
-									"raw": "http://localhost:9000/contracts/{{contractIdComputedLoginLocation}}/fields",
-									"protocol": "http",
+									"raw": "{{baseUrl}}/api/contracts/{{contractIdComputedLoginLocation}}/fields",
 									"host": [
-										"localhost"
+										"{{baseUrl}}"
 									],
-									"port": "9000",
 									"path": [
+										"api",
 										"contracts",
 										"{{contractIdComputedLoginLocation}}",
 										"fields"
@@ -335,13 +328,12 @@
 									}
 								},
 								"url": {
-									"raw": "http://localhost:9000/contracts/{{contractIdComputedSddLocation}}/fields",
-									"protocol": "http",
+									"raw": "{{baseUrl}}/api/contracts/{{contractIdComputedSddLocation}}/fields",
 									"host": [
-										"localhost"
+										"{{baseUrl}}"
 									],
-									"port": "9000",
 									"path": [
+										"api",
 										"contracts",
 										"{{contractIdComputedSddLocation}}",
 										"fields"
@@ -377,13 +369,12 @@
 									}
 								},
 								"url": {
-									"raw": "http://localhost:9000/contracts/{{contractIdComputedCddLocation}}/fields",
-									"protocol": "http",
+									"raw": "{{baseUrl}}/api/contracts/{{contractIdComputedCddLocation}}/fields",
 									"host": [
-										"localhost"
+										"{{baseUrl}}"
 									],
-									"port": "9000",
 									"path": [
+										"api",
 										"contracts",
 										"{{contractIdComputedCddLocation}}",
 										"fields"
@@ -404,7 +395,18 @@
 											"    pm.collectionVariables.set('computedContractFieldId', jsonData.computedContractFieldId);",
 											"}"
 										],
-										"type": "text/javascript"
+										"type": "text/javascript",
+										"packages": {}
+									}
+								},
+								{
+									"listen": "prerequest",
+									"script": {
+										"exec": [
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
 									}
 								}
 							],
@@ -421,13 +423,12 @@
 									}
 								},
 								"url": {
-									"raw": "http://localhost:9000/computed-contract-fields",
-									"protocol": "http",
+									"raw": "{{baseUrl}}/api/computed-contract-fields",
 									"host": [
-										"localhost"
+										"{{baseUrl}}"
 									],
-									"port": "9000",
 									"path": [
+										"api",
 										"computed-contract-fields"
 									]
 								}
@@ -461,16 +462,76 @@
 									}
 								},
 								"url": {
-									"raw": "http://localhost:9000/computed-contract-fields/{{computedContractFieldId}}/assign",
-									"protocol": "http",
+									"raw": "{{baseUrl}}/api/computed-contract-fields/{{computedContractFieldId}}/assign",
 									"host": [
-										"localhost"
+										"{{baseUrl}}"
 									],
-									"port": "9000",
 									"path": [
+										"api",
 										"computed-contract-fields",
 										"{{computedContractFieldId}}",
 										"assign"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Contracts Computed Fields",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/computed-contract-fields",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"computed-contract-fields"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get Contract Computed Fields Details",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/computed-contract-fields/{{computedContractFieldId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"api",
+										"computed-contract-fields",
+										"{{computedContractFieldId}}"
 									]
 								}
 							},
@@ -490,7 +551,8 @@
 									"    pm.collectionVariables.set('contractId', jsonData.contractId);",
 									"}"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -507,13 +569,12 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9000/contracts",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/api/contracts",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9000",
 							"path": [
+								"api",
 								"contracts"
 							]
 						}
@@ -529,7 +590,8 @@
 								"exec": [
 									""
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -546,13 +608,12 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9000/contracts/{{contractId}}/fields",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/api/contracts/{{contractId}}/fields",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9000",
 							"path": [
+								"api",
 								"contracts",
 								"{{contractId}}",
 								"fields"
@@ -570,7 +631,8 @@
 								"exec": [
 									""
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -578,13 +640,12 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:9000/contracts",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/api/contracts",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9000",
 							"path": [
+								"api",
 								"contracts"
 							]
 						}
@@ -600,7 +661,8 @@
 								"exec": [
 									""
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -608,13 +670,12 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:9000/contracts/{{contractId}}",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/api/contracts/{{contractId}}",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9000",
 							"path": [
+								"api",
 								"contracts",
 								"{{contractId}}"
 							]
@@ -639,7 +700,8 @@
 									"    pm.collectionVariables.set('segmentId', jsonData.segmentId);",
 									"}"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -656,13 +718,12 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9002/segments",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/api/segments",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9002",
 							"path": [
+								"api",
 								"segments"
 							]
 						}
@@ -678,7 +739,8 @@
 								"exec": [
 									""
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -695,13 +757,12 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9002/segments/{{segmentId}}/grouping-keys",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/api/segments/{{segmentId}}/grouping-keys",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9002",
 							"path": [
+								"api",
 								"segments",
 								"{{segmentId}}",
 								"grouping-keys"
@@ -717,9 +778,15 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									""
+									"if (pm.response.code === 202) {",
+									"    const jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('constraintId1', jsonData.addedConstraints[0].id);",
+									"    pm.collectionVariables.set('constraintId2', jsonData.addedConstraints[1].id);",
+									"    pm.collectionVariables.set('constraintId3', jsonData.addedConstraints[2].id);",
+									"}"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -736,16 +803,88 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9002/segments/{{segmentId}}/constraints",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/api/segments/{{segmentId}}/constraints",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9002",
 							"path": [
+								"api",
 								"segments",
 								"{{segmentId}}",
 								"constraints"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Segment Constraint Rules",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"rules\": [\n    {\n      \"constraintId\": \"{{constraintId1}}\",\n      \"operation\": \"AND\"\n    },\n    {\n      \"constraintId\": \"{{constraintId2}}\",\n      \"operation\": \"AND\"\n    },\n    {\n      \"constraintId\": \"{{constraintId3}}\",\n      \"operation\": \"AND\"\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/segments/{{segmentId}}/constraint-rules",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"segments",
+								"{{segmentId}}",
+								"constraint-rules"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reset Segment Data",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/segments/{{segmentId}}/request-data-reset",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"segments",
+								"{{segmentId}}",
+								"request-data-reset"
 							]
 						}
 					},
@@ -768,7 +907,8 @@
 									"    pm.collectionVariables.set('fallowGroupId', jsonData.fallowGroupId);",
 									"}"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -785,13 +925,12 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9003/fallow-groups",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/api/fallow-groups",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9003",
 							"path": [
+								"api",
 								"fallow-groups"
 							]
 						}
@@ -807,7 +946,8 @@
 								"exec": [
 									""
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -824,13 +964,12 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9003/fallow-groups/{{fallowGroupId}}/inclusion-percentage",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/api/fallow-groups/{{fallowGroupId}}/inclusion-percentage",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9003",
 							"path": [
+								"api",
 								"fallow-groups",
 								"{{fallowGroupId}}",
 								"inclusion-percentage"
@@ -853,7 +992,8 @@
 								"exec": [
 									""
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -870,13 +1010,12 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9001/ingest",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/api/ingest",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9001",
 							"path": [
+								"api",
 								"ingest"
 							]
 						}
@@ -892,7 +1031,8 @@
 								"exec": [
 									""
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -909,13 +1049,12 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9001/ingest",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/api/ingest",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9001",
 							"path": [
+								"api",
 								"ingest"
 							]
 						}
@@ -931,7 +1070,8 @@
 								"exec": [
 									""
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -948,13 +1088,12 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9001/ingest",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/api/ingest",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9001",
 							"path": [
+								"api",
 								"ingest"
 							]
 						}
@@ -970,7 +1109,8 @@
 								"exec": [
 									""
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {}
 							}
 						}
 					],
@@ -987,13 +1127,12 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:9001/ingest",
-							"protocol": "http",
+							"raw": "{{baseUrl}}/api/ingest",
 							"host": [
-								"localhost"
+								"{{baseUrl}}"
 							],
-							"port": "9001",
 							"path": [
+								"api",
 								"ingest"
 							]
 						}
@@ -1001,6 +1140,26 @@
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "CORS Test",
+			"request": {
+				"method": "OPTIONS",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/api/contracts",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"contracts"
+					]
+				}
+			},
+			"response": []
 		}
 	],
 	"auth": {
@@ -1041,7 +1200,7 @@
 	"variable": [
 		{
 			"key": "baseUrl",
-			"value": "http://localhost:9000",
+			"value": "http://localhost:8080",
 			"type": "string"
 		},
 		{
@@ -1071,6 +1230,18 @@
 		},
 		{
 			"key": "contractIdComputedCddLocation",
+			"value": ""
+		},
+		{
+			"key": "constraintId1",
+			"value": ""
+		},
+		{
+			"key": "constraintId2",
+			"value": ""
+		},
+		{
+			"key": "constraintId3",
 			"value": ""
 		}
 	]
