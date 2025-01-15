@@ -5,7 +5,7 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain(19)
+    jvmToolchain(23)
 }
 
 repositories {
