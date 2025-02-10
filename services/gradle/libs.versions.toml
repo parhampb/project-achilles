@@ -1,10 +1,10 @@
 [versions]
-kotlin = "1.8.0"
+kotlin = "2.1.10"
 junit = "5.9.2"
 postgres = "42.6.0"
 flyway = "9.16.3"
 testContainers = "1.18.0"
-kotlinx = "1.5.0"
+kotlinx = "1.8.0"
 ktor = "2.2.1"
 slf4j = "2.0.5"
 hikariCP = "5.1.0"
