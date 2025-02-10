@@ -22,32 +22,32 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: "-url=jdbc:postgresql://db:5432/app -user=app -password=app -defaultSchema=event_store migrate"
+    command: "-url=jdbc:postgresql://${DB_HOST:-db}:${DB_PORT:-5432}/${DB_NAME:-app} -user=${DB_USER:-app} -password=${DB_PASSWORD:-app} -defaultSchema=event_store migrate"
 
   data-ingest-migrator:
     image: data-ingest-migrator:latest
     depends_on:
       db:
         condition: service_healthy
-    command: "-url=jdbc:postgresql://db:5432/app -user=app -password=app -defaultSchema=data_ingest migrate"
+    command: "-url=jdbc:postgresql://${DB_HOST:-db}:${DB_PORT:-5432}/${DB_NAME:-app} -user=${DB_USER:-app} -password=${DB_PASSWORD:-app} -defaultSchema=data_ingest migrate"
 
   segment-processor-migrator:
     image: segment-processor-migrator:latest
     depends_on:
       db:
         condition: service_healthy
-    command: "-url=jdbc:postgresql://db:5432/app -user=app -password=app -defaultSchema=segment_processor migrate"
+    command: "-url=jdbc:postgresql://${DB_HOST:-db}:${DB_PORT:-5432}/${DB_NAME:-app} -user=${DB_USER:-app} -password=${DB_PASSWORD:-app} -defaultSchema=segment_processor migrate"
 
   contract-rmp-migrator:
     image: contract-rmp-migrator:latest
     depends_on:
       db:
         condition: service_healthy
-    command: "-url=jdbc:postgresql://db:5432/app -user=app -password=app -defaultSchema=contracts migrate"
+    command: "-url=jdbc:postgresql://${DB_HOST:-db}:${DB_PORT:-5432}/${DB_NAME:-app} -user=${DB_USER:-app} -password=${DB_PASSWORD:-app} -defaultSchema=contracts migrate"
 
   segment-rmp-migrator:
     image: segment-rmp-migrator:latest
     depends_on:
       db:
         condition: service_healthy
-    command: "-url=jdbc:postgresql://db:5432/app -user=app -password=app -defaultSchema=segments migrate"
+    command: "-url=jdbc:postgresql://${DB_HOST:-db}:${DB_PORT:-5432}/${DB_NAME:-app} -user=${DB_USER:-app} -password=${DB_PASSWORD:-app} -defaultSchema=segments migrate"
