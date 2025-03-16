@@ -1,4 +1,4 @@
-FROM eclipse-temurin:23-alpine as packager
+FROM eclipse-temurin:23-alpine AS packager
 ENV JAVA_MINIMAL=/opt/jre
 RUN apk add --no-cache binutils # See https://github.com/docker-library/openjdk/issues/351
 # Identify required modules using jdeps e.g. `jdeps --list-deps app-0.1.0-local.jar`
@@ -12,7 +12,7 @@ RUN $JAVA_HOME/bin/jlink \
     --output "$JAVA_MINIMAL"
 
 # Combine a minimal base image (Alpine), with minimal JRE and the single jar application
-FROM alpine:3.17 as runtime
+FROM alpine:3.17 AS runtime
 ENV PATH="$PATH:/opt/jre/bin"
 
 # Add custom user and setup home directory
