@@ -4,7 +4,7 @@ RUN apk add --no-cache binutils # See https://github.com/docker-library/openjdk/
 # Identify required modules using jdeps e.g. `jdeps --list-deps app-0.1.0-local.jar`
 RUN $JAVA_HOME/bin/jlink \
     --verbose \
-    --add-modules java.base,java.compiler,java.desktop,java.instrument,java.logging,java.management,java.naming,java.security.jgss,java.security.sasl,java.sql,java.xml,jdk.unsupported,jdk.crypto.ec \
+    --add-modules java.base,java.compiler,java.desktop,java.instrument,java.logging,java.net.http,java.management,java.naming,java.security.jgss,java.security.sasl,java.sql,java.xml,jdk.unsupported,jdk.crypto.ec \
     --compress 2 \
     --strip-debug \
     --no-header-files \
