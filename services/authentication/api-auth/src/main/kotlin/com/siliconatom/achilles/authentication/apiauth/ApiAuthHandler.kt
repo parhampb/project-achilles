@@ -8,7 +8,7 @@ class ApiAuthHandler(
     private val acceptedKeys: List<String>,
 ): Auth {
 
-    override fun authenticate(authorisationHeader: String) {
+    override fun authenticate(authorisationHeader: String, additionalArgs: List<String>) {
         if (authorisationHeader.isBlank()) {
             throw UnauthenticatedException("authorizationHeader cannot be blank")
         }

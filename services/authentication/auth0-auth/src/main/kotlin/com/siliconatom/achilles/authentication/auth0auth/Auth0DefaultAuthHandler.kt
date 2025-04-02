@@ -41,7 +41,7 @@ class Auth0DefaultAuthHandler(
         TODO("Not yet implemented")
     }
 
-    override fun authenticate(authorisationHeader: String) {
+    override fun authenticate(authorisationHeader: String, additionalArgs: List<String>) {
         if (authorisationHeader.isBlank()) {
             throw UnauthenticatedException("authorizationHeader cannot be blank")
         }

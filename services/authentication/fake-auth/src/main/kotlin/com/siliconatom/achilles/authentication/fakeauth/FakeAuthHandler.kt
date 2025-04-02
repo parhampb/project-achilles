@@ -6,7 +6,7 @@ import com.siliconatom.achilles.authentication.common.UnauthenticatedException
 
 class FakeAuthHandler: Auth {
 
-    override fun authenticate(authorisationHeader: String) {
+    override fun authenticate(authorisationHeader: String, additionalArgs: List<String>) {
         if (authorisationHeader.isBlank()) {
             throw UnauthenticatedException("authorizationHeader cannot be blank")
         }
