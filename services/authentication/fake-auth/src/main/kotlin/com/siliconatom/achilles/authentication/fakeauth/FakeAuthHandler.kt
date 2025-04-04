@@ -6,7 +6,11 @@ import com.siliconatom.achilles.authentication.common.UnauthenticatedException
 
 class FakeAuthHandler: Auth {
 
+    private var lastAuthRequest: Pair<String, List<String>>? = null
+
     override fun authenticate(authorisationHeader: String, additionalArgs: List<String>) {
+        lastAuthRequest = Pair(authorisationHeader, additionalArgs)
+
         if (authorisationHeader.isBlank()) {
             throw UnauthenticatedException("authorizationHeader cannot be blank")
         }
@@ -31,5 +35,9 @@ class FakeAuthHandler: Auth {
             throw UnauthenticatedException("authorizationHeader must start with 'Fake', received[${tokenParts[0]}]")
         }
         return Claims(tokenParts[1])
+    }
+
+    fun lastAuthenticationRequest(): Pair<String, List<String>> {
+        return lastAuthRequest!!
     }
 }
