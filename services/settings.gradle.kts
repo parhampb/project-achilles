@@ -1,6 +1,7 @@
 rootProject.name = "achilles"
 
 include(":common")
+include(":ktor-shared")
 
 include("eventstore-api")
 include("eventstore-postgres")
