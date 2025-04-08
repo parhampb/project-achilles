@@ -9,10 +9,10 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import java.util.*
 
-class FallowGroupController<T>(
+class FallowGroupController(
     private val jwtAuthHandler: Auth,
     private val apiAuthHandler: Auth,
-    private val commandHandler: FallowGroupCommandHandler<T>,
+    private val commandHandler: FallowGroupCommandHandler,
 ): Controller {
 
     override fun setupCustomModules(application: Application) {

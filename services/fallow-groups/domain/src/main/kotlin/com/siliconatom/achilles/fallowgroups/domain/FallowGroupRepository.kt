@@ -5,8 +5,8 @@ import com.siliconatom.achilles.eventstore.api.AggregateRoot
 import com.siliconatom.achilles.eventstore.api.EventStore
 import com.siliconatom.achilles.eventstore.api.StandardMetadata
 
-class FallowGroupRepository<T>(
-    private val eventStore: EventStore<T>,
+class FallowGroupRepository(
+    private val eventStore: EventStore,
     private val timeService: TimeService,
     private val randomInclusionDecider: RandomInclusionDecider,
 ) {

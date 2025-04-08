@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 
 class FallowGroupCommandHandlerTest {
 
-    private lateinit var commandHandler: FallowGroupCommandHandler<Int>
+    private lateinit var commandHandler: FallowGroupCommandHandler
     private lateinit var eventStore: InMemoryEventStore
     private lateinit var randomInclusionDecider: FakeRandomInclusionDecider
 

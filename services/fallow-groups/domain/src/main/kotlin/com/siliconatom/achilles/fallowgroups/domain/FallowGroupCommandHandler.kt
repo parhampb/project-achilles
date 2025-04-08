@@ -4,8 +4,8 @@ import com.siliconatom.achilles.common.IdGeneratorService
 import com.siliconatom.achilles.common.serialiser.GroupingKeysSerialiser
 import java.util.UUID
 
-class FallowGroupCommandHandler<T>(
-    private val repository: FallowGroupRepository<T>,
+class FallowGroupCommandHandler(
+    private val repository: FallowGroupRepository,
     private val idGeneratorService: IdGeneratorService,
 ) {
 
