@@ -9,9 +9,9 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import java.util.*
 
-class ComputedContractFieldController<T>(
+class ComputedContractFieldController(
     private val authHandler: Auth,
-    private val commandHandler: ContractCommandHandler<T>,
+    private val commandHandler: ContractCommandHandler,
     private val queryHandler: ContractQueryHandler,
 ): Controller {
 

@@ -12,9 +12,9 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import java.util.*
 
-class ContractController<T>(
+class ContractController(
     private val authHandler: Auth,
-    private val commandHandler: ContractCommandHandler<T>,
+    private val commandHandler: ContractCommandHandler,
     private val queryHandler: ContractQueryHandler,
 ): Controller {
 

@@ -3,9 +3,9 @@ package com.siliconatom.achilles.contract.domain
 import com.siliconatom.achilles.common.IdGeneratorService
 import java.util.UUID
 
-class ContractCommandHandler<T>(
-    private val contractRepository: ContractRepository<T>,
-    private val computedContractFieldRepository: ComputedContractFieldRepository<T>,
+class ContractCommandHandler(
+    private val contractRepository: ContractRepository,
+    private val computedContractFieldRepository: ComputedContractFieldRepository,
     private val idGenerationService: IdGeneratorService,
 ) {
 

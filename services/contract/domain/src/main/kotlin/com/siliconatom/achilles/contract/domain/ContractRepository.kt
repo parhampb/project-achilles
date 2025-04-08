@@ -4,8 +4,8 @@ import com.siliconatom.achilles.common.TimeService
 import com.siliconatom.achilles.eventstore.api.EventStore
 import com.siliconatom.achilles.eventstore.api.StandardMetadata
 
-class ContractRepository<T> (
-    private val eventStore: EventStore<T>,
+class ContractRepository (
+    private val eventStore: EventStore,
     private val timeService: TimeService,
 ) {
     internal fun load(id: String): ContractConfiguration {

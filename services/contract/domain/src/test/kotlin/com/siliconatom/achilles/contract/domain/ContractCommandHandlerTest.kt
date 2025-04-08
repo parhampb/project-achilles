@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 class ContractCommandHandlerTest {
 
     private lateinit var eventStore: InMemoryEventStore
-    private lateinit var commandHandler: ContractCommandHandler<Int>
+    private lateinit var commandHandler: ContractCommandHandler
     private val timeService = FakeTimeService(Instant.now())
     private val idGeneratorService = FakeIdGeneratorService(UUID.randomUUID())
     private val contractId = idGeneratorService.generate()
