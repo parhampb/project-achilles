@@ -191,7 +191,7 @@ class InMemoryEventStoreTest {
 
     @Test
     fun `given no events, when streamFrom, then return nothing`() {
-        val eventsRead = mutableListOf<StreamEnclosedEnvelope<Int>>()
+        val eventsRead = mutableListOf<StreamEnclosedEnvelope>()
 
         thread(start = true) {
             val delayFunction: (retryCount: Int) -> Duration = {
@@ -217,7 +217,7 @@ class InMemoryEventStoreTest {
     @Test
     fun `given no events, when streamFrom and new events added, then return new events`() {
         val envelopeStart = GenericEventEnvelope(eventType = "test", version1, payload = "some payload", hashMapOf())
-        val eventsRead = mutableListOf<StreamEnclosedEnvelope<Int>>()
+        val eventsRead = mutableListOf<StreamEnclosedEnvelope>()
 
         thread(start = true) {
             var eventAdded = false
@@ -256,7 +256,7 @@ class InMemoryEventStoreTest {
 
         val envelopeStart2 = GenericEventEnvelope(eventType = "test2", version2, payload = "some payload 2", hashMapOf())
 
-        val eventsRead = mutableListOf<StreamEnclosedEnvelope<Int>>()
+        val eventsRead = mutableListOf<StreamEnclosedEnvelope>()
 
         thread(start = true) {
             var eventAdded = false

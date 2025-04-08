@@ -1,12 +1,12 @@
 package com.siliconatom.achilles.eventstore.api
 
-data class PersistedEventEnvelope<B>(
-    private val bookmark: Bookmark<B>,
+data class PersistedEventEnvelope(
+    private val bookmark: Bookmark,
     private val eventType: String,
     private val version: UInt,
     private val payload: Any,
     private val eventMetadata: MutableMap<String, Any>? = null,
-): BookmarkedEventEnvelope<B> {
+): BookmarkedEventEnvelope {
 
     private val metadata: MutableMap<String, Any>
 
@@ -27,5 +27,5 @@ data class PersistedEventEnvelope<B>(
     @Suppress("UNCHECKED_CAST")
     override fun <T> getPayload() = payload as T
 
-    override fun getBookmark(): Bookmark<B> = bookmark
+    override fun getBookmark(): Bookmark = bookmark
 }

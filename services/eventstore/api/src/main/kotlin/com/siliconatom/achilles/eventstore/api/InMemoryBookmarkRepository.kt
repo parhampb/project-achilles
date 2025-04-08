@@ -1,14 +1,16 @@
 package com.siliconatom.achilles.eventstore.api
 
-class InMemoryBookmarkRepository: BookmarkRepository<Int> {
+class InMemoryBookmarkRepository: BookmarkRepository {
 
-    private val store = mutableMapOf<String, Int>()
+    private val store = mutableMapOf<String, InMemoryBookmark>()
 
-    override fun load(processName: String): Bookmark<Int> {
-        return InMemoryBookmark(store[processName] ?: 0)
+    override fun load(processName: String): Bookmark {
+        return store[processName] ?: InMemoryBookmark(0)
     }
 
-    override fun save(processName: String, bookmark: Bookmark<Int>) {
-        store[processName] = bookmark.get()
+    override fun save(processName: String, bookmark: Bookmark) {
+        if (bookmark !is InMemoryBookmark) throw BookmarkNotSupportedException(bookmark)
+
+        store[processName] = bookmark
     }
 }

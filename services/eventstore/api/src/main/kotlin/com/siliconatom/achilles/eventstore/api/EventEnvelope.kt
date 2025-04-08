@@ -8,6 +8,6 @@ interface EventEnvelope {
     fun <T> getPayload(): T
 }
 
-interface BookmarkedEventEnvelope<T>: EventEnvelope {
-    fun getBookmark(): Bookmark<T>
+interface BookmarkedEventEnvelope: EventEnvelope {
+    fun getBookmark(): Bookmark
 }
