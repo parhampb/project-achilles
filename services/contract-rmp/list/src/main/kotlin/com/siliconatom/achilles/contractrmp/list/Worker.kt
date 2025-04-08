@@ -10,7 +10,7 @@ import java.sql.SQLException
 import java.util.UUID
 import javax.sql.DataSource
 
-class Worker<T>(
+class Worker(
     private val dataSource: DataSource,
     tableName: String = "contracts.contracts_list_rm",
 ) {
@@ -40,7 +40,7 @@ class Worker<T>(
         WHERE contract_id = ? AND fields ?? ?
     """.trimIndent()
 
-    fun process(event: StreamEnclosedEnvelope<T>) {
+    fun process(event: StreamEnclosedEnvelope) {
         if (event.streamType != CONTRACT_STREAM) return
 
         val contractId = UUID.fromString(event.streamId)

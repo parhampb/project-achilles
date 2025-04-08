@@ -11,7 +11,7 @@ import org.postgresql.util.PGobject
 import java.util.UUID
 import javax.sql.DataSource
 
-class Worker<T>(
+class Worker(
     private val dataSource: DataSource,
     tableName: String = "contracts.contract_computed_fields_list_rm",
 ) {
@@ -30,7 +30,7 @@ class Worker<T>(
         WHERE contract_computed_field_id = ?
     """.trimIndent()
 
-    fun process(event: StreamEnclosedEnvelope<T>) {
+    fun process(event: StreamEnclosedEnvelope) {
         if (event.streamType != COMPUTED_CONTRACT_FIELD_STREAM) return
 
         val computedContractFieldId = UUID.fromString(event.streamId)

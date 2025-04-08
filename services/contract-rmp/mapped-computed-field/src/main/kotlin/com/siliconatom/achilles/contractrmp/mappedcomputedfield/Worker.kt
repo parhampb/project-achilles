@@ -7,7 +7,7 @@ import com.siliconatom.achilles.eventstore.api.StreamEnclosedEnvelope
 import java.util.UUID
 import javax.sql.DataSource
 
-class Worker<T>(
+class Worker(
     private val dataSource: DataSource,
     tableName: String = "contracts.mapped_contract_computed_field_rm",
 ) {
@@ -17,7 +17,7 @@ class Worker<T>(
         VALUES (?, ?, ?, ?, ?)
     """.trimIndent()
 
-    fun process(event: StreamEnclosedEnvelope<T>) {
+    fun process(event: StreamEnclosedEnvelope) {
         if (event.streamType != COMPUTED_CONTRACT_FIELD_STREAM) return
 
         val computedContractFieldId = UUID.fromString(event.streamId)

@@ -20,7 +20,7 @@ import java.util.UUID
 
 class WorkerTest {
 
-    private lateinit var worker: Worker<Int>
+    private lateinit var worker: Worker
 
     private val computedContractFieldId = UUID.randomUUID().toString()
     private val contractId = UUID.randomUUID().toString()

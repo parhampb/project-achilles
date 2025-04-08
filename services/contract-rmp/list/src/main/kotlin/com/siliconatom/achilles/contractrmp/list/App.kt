@@ -34,7 +34,7 @@ fun main() {
         metadataSerialiser = globalSafeSerialiser,
     )
 
-    val worker = Worker<PostgresBookmark>(eventStoreDataSource)
+    val worker = Worker(eventStoreDataSource)
 
     val bookmarkRepository = PostgresBookmarkRepository(eventStoreDataSource)
 
@@ -45,7 +45,7 @@ fun main() {
         eventStore.streamFrom(initialBookmark).forEach { event ->
             worker.process(event)
             bookmarkRepository.save(PROCESS_NAME, event.bookmarkedEventEnvelope.getBookmark())
-            LOGGER.info("processed bookmark: txId[${event.bookmarkedEventEnvelope.getBookmark().get().txId}] version[${event.bookmarkedEventEnvelope.getBookmark().get().version}]")
+            LOGGER.info("processed bookmark: [${event.bookmarkedEventEnvelope.getBookmark().get()}]")
         }
     } catch (e: InterruptedException) {
 
