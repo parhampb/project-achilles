@@ -21,7 +21,7 @@ import kotlin.test.assertFalse
 
 class WorkerTest {
 
-    private lateinit var worker: Worker<Int>
+    private lateinit var worker: Worker
 
     private val segmentId = UUID.randomUUID()
 

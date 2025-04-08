@@ -11,7 +11,7 @@ import org.postgresql.util.PGobject
 import java.util.*
 import javax.sql.DataSource
 
-class Worker<T>(
+class Worker(
     private val dataSource: DataSource,
     tableName: String = "segments.segments_list_rm",
 ) {
@@ -41,7 +41,7 @@ class Worker<T>(
         WHERE segment_id = ?
     """.trimIndent()
 
-    fun process(event: StreamEnclosedEnvelope<T>) {
+    fun process(event: StreamEnclosedEnvelope) {
         if (event.streamType != SEGMENT_STREAM) return
 
         val segmentId = UUID.fromString(event.streamId)
