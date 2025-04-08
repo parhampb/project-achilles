@@ -127,7 +127,7 @@ class PostgresEventStoreTest {
         assertEquals(1, events.size)
         assertEquals(
             PersistedEventEnvelope(
-                PostgresBookmark(events[0].getBookmark().get().txId, envelope.getVersion().toInt()),
+                PostgresBookmark((events[0].getBookmark() as PostgresBookmark).txId, envelope.getVersion().toInt()),
                 envelope.getType(),
                 envelope.getVersion(),
                 envelope.getPayload(),
@@ -250,7 +250,7 @@ class PostgresEventStoreTest {
 
     @Test
     fun `given no events, when streamFrom, then return nothing`() {
-        val eventsRead = mutableListOf<StreamEnclosedEnvelope<PostgresBookmark>>()
+        val eventsRead = mutableListOf<StreamEnclosedEnvelope>()
 
         thread(start = true) {
             val delayFunction: (retryCount: Int) -> Duration = {
@@ -278,7 +278,7 @@ class PostgresEventStoreTest {
     @Test
     fun `given no events, when streamFrom and new events added, then return new events`() {
         val envelopeStart = GenericEventEnvelope(DummyEventType.BASIC.name, version = 1u, BasicEvent("some payload"), hashMapOf())
-        val eventsRead = mutableListOf<StreamEnclosedEnvelope<PostgresBookmark>>()
+        val eventsRead = mutableListOf<StreamEnclosedEnvelope>()
 
         thread(start = true) {
             var eventAdded = false
@@ -319,7 +319,7 @@ class PostgresEventStoreTest {
 
         val envelopeStart2 = GenericEventEnvelope(DummyEventType.BASIC.name, version = 2u, BasicEvent("some payload 2"), hashMapOf())
 
-        val eventsRead = mutableListOf<StreamEnclosedEnvelope<PostgresBookmark>>()
+        val eventsRead = mutableListOf<StreamEnclosedEnvelope>()
 
         thread(start = true) {
             var eventAdded = false
@@ -538,7 +538,7 @@ class PostgresEventStoreTest {
             assertEquals(1, events.size)
             assertEquals(
                 PersistedEventEnvelope(
-                    PostgresBookmark(events[0].getBookmark().get().txId, envelope.getVersion().toInt()),
+                    PostgresBookmark((events[0].getBookmark() as PostgresBookmark).txId, envelope.getVersion().toInt()),
                     envelope.getType(),
                     envelope.getVersion(),
                     envelope.getPayload(),

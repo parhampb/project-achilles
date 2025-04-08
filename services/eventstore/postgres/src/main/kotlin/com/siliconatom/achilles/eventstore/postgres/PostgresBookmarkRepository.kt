@@ -1,13 +1,15 @@
 package com.siliconatom.achilles.eventstore.postgres
 
 import com.siliconatom.achilles.eventstore.api.Bookmark
+import com.siliconatom.achilles.eventstore.api.BookmarkNotSupportedException
 import com.siliconatom.achilles.eventstore.api.BookmarkRepository
+import com.siliconatom.achilles.eventstore.api.InMemoryBookmark
 import javax.sql.DataSource
 
 class PostgresBookmarkRepository(
     private val dataSource: DataSource,
     tableName: String = "event_store.bookmarks"
-): BookmarkRepository<PostgresBookmark> {
+): BookmarkRepository {
 
     private val LOAD_BOOKMARK_SQL = """
         SELECT tx_id, version
@@ -23,7 +25,7 @@ class PostgresBookmarkRepository(
             SET tx_id = excluded.tx_id, version = excluded.version
     """.trimIndent()
 
-    override fun load(processName: String): Bookmark<PostgresBookmark> {
+    override fun load(processName: String): Bookmark {
         dataSource.connection.use { conn ->
             conn.prepareStatement(LOAD_BOOKMARK_SQL).use { stmt ->
                 stmt.setString(1, processName)
@@ -39,12 +41,14 @@ class PostgresBookmarkRepository(
         }
     }
 
-    override fun save(processName: String, bookmark: Bookmark<PostgresBookmark>) {
+    override fun save(processName: String, bookmark: Bookmark) {
+        if (bookmark !is PostgresBookmark) throw BookmarkNotSupportedException(bookmark)
+
         dataSource.connection.use { conn ->
             conn.prepareStatement(SAVE_BOOKMARK_SQL).use { stmt ->
                 stmt.setString(1, processName)
-                stmt.setLong(2, bookmark.get().txId)
-                stmt.setInt(3, bookmark.get().version)
+                stmt.setLong(2, bookmark.txId)
+                stmt.setInt(3, bookmark.version)
 
                 stmt.executeUpdate()
             }

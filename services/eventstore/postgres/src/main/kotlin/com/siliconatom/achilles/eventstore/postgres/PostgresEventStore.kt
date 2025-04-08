@@ -12,7 +12,7 @@ class PostgresEventStore(
     private val payloadSerialiser: SerialiserPayload,
     private val metadataSerialiser: SerialiserMetadata,
     tableName: String = "event_store.events",
-): EventStore<PostgresBookmark>, BatchReader<PostgresBookmark> {
+): EventStore, BatchReader {
 
     private val READ_STREAM_SQL = """
         SELECT tx_id, version, event_type, payload, metadata
@@ -62,8 +62,8 @@ class PostgresEventStore(
         VALUES (txid_current(), ?, ?, ?, ?, ?, ?)
     """.trimIndent()
 
-    override fun readStream(streamType: String, streamId: String): Iterable<BookmarkedEventEnvelope<PostgresBookmark>> {
-        val events = mutableListOf<BookmarkedEventEnvelope<PostgresBookmark>>()
+    override fun readStream(streamType: String, streamId: String): Iterable<BookmarkedEventEnvelope> {
+        val events = mutableListOf<BookmarkedEventEnvelope>()
         dataSource.connection.use { conn ->
             conn.prepareStatement(READ_STREAM_SQL).use { stmt ->
                 stmt.setString(1, streamType)
@@ -110,14 +110,15 @@ class PostgresEventStore(
         }
     }
 
-    override fun fromBookmark(bookmark: Bookmark<PostgresBookmark>): Iterable<StreamEnclosedEnvelope<PostgresBookmark>> {
-        val events = mutableListOf<StreamEnclosedEnvelope<PostgresBookmark>>()
+    override fun fromBookmark(bookmark: Bookmark): Iterable<StreamEnclosedEnvelope> {
+        if (bookmark !is PostgresBookmark) throw BookmarkNotSupportedException(bookmark)
+
+        val events = mutableListOf<StreamEnclosedEnvelope>()
         dataSource.connection.use { conn ->
-            val bookmarkInternal = bookmark.get()
             conn.prepareStatement(READ_FROM_BOOKMARK_SQL).use { stmt ->
-                stmt.setLong(1, bookmarkInternal.txId)
-                stmt.setLong(2, bookmarkInternal.txId)
-                stmt.setInt(3, bookmarkInternal.version)
+                stmt.setLong(1, bookmark.txId)
+                stmt.setLong(2, bookmark.txId)
+                stmt.setInt(3, bookmark.version)
                 stmt.executeQuery().use { rs ->
                     while (rs.next()) {
                         val txId = rs.getLong("tx_id")
@@ -187,24 +188,25 @@ class PostgresEventStore(
     }
 
     override fun streamFrom(
-        bookmark: Bookmark<PostgresBookmark>,
+        bookmark: Bookmark,
         delayFunction: DelayFunction,
-    ): Iterable<StreamEnclosedEnvelope<PostgresBookmark>> {
-        return EventIterable(this::readPageEvents, bookmark.get(), 1000, delayFunction)
+    ): Iterable<StreamEnclosedEnvelope> {
+        return EventIterable(this::readPageEvents, bookmark, 1000, delayFunction)
     }
 
     override fun batchReadStream(
         streamType: String,
-        bookmark: Bookmark<PostgresBookmark>,
+        bookmark: Bookmark,
         limit: UInt
-    ): List<StreamEnclosedEnvelope<PostgresBookmark>> {
-        val events = mutableListOf<StreamEnclosedEnvelope<PostgresBookmark>>()
+    ): List<StreamEnclosedEnvelope> {
+        if (bookmark !is PostgresBookmark) throw BookmarkNotSupportedException(bookmark)
+
+        val events = mutableListOf<StreamEnclosedEnvelope>()
         dataSource.connection.use { conn ->
-            val bookmarkInternal = bookmark.get()
             conn.prepareStatement(BATCH_READ_STREAM_SQL).use { stmt ->
-                stmt.setLong(1, bookmarkInternal.txId)
-                stmt.setLong(2, bookmarkInternal.txId)
-                stmt.setInt(3, bookmarkInternal.version)
+                stmt.setLong(1, bookmark.txId)
+                stmt.setLong(2, bookmark.txId)
+                stmt.setInt(3, bookmark.version)
                 stmt.setString(4, streamType)
                 stmt.setInt(5, limit.toInt())
                 stmt.executeQuery().use { rs ->
@@ -236,13 +238,15 @@ class PostgresEventStore(
         return events
     }
 
-    private fun readPageEvents(bookmark: PostgresBookmark, limit: Int): List<StreamEnclosedEnvelope<PostgresBookmark>> {
-        val events = mutableListOf<StreamEnclosedEnvelope<PostgresBookmark>>()
+    private fun readPageEvents(bookmark: Bookmark, limit: Int): List<StreamEnclosedEnvelope> {
+        if (bookmark !is PostgresBookmark) throw BookmarkNotSupportedException(bookmark)
+
+        val events = mutableListOf<StreamEnclosedEnvelope>()
         dataSource.connection.use { conn ->
             conn.prepareStatement(READ_EVENT_STORE_PAGE_SQL).use { stmt ->
-                stmt.setLong(1, bookmark.get().txId)
-                stmt.setLong(2, bookmark.get().txId)
-                stmt.setInt(3, bookmark.get().version)
+                stmt.setLong(1, bookmark.txId)
+                stmt.setLong(2, bookmark.txId)
+                stmt.setInt(3, bookmark.version)
                 stmt.setInt(4, limit)
                 stmt.executeQuery().use { rs ->
                     while (rs.next()) {
