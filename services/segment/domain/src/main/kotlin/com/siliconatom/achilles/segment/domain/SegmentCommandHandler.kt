@@ -4,8 +4,8 @@ import com.siliconatom.achilles.common.IdGeneratorService
 import com.siliconatom.achilles.common.TimeService
 import java.util.UUID
 
-class SegmentCommandHandler<T>(
-    private val repository: SegmentRepository<T>,
+class SegmentCommandHandler(
+    private val repository: SegmentRepository,
     private val idGenerationService: IdGeneratorService,
     private val timeService: TimeService,
 ) {

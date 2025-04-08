@@ -10,10 +10,10 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import java.util.*
 
-class SegmentController<T>(
+class SegmentController(
     private val authHandler: Auth,
     private val idGeneratorService: IdGeneratorService,
-    private val commandHandler: SegmentCommandHandler<T>,
+    private val commandHandler: SegmentCommandHandler,
     private val queryHandler: SegmentQueryHandler,
 ): Controller {
 

@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 class SegmentCommandHandlerTest {
 
     private lateinit var eventStore: InMemoryEventStore
-    private lateinit var commandHandler: SegmentCommandHandler<Int>
+    private lateinit var commandHandler: SegmentCommandHandler
     private val timeService = FakeTimeService(Instant.now())
     private val idGeneratorService = FakeIdGeneratorService(UUID.randomUUID())
     private val segmentId = idGeneratorService.generate()

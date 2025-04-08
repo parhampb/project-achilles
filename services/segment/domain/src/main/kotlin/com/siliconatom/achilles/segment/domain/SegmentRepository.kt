@@ -4,8 +4,8 @@ import com.siliconatom.achilles.common.TimeService
 import com.siliconatom.achilles.eventstore.api.EventStore
 import com.siliconatom.achilles.eventstore.api.StandardMetadata
 
-class SegmentRepository<T> (
-    private val eventStore: EventStore<T>,
+class SegmentRepository (
+    private val eventStore: EventStore,
     private val timeService: TimeService,
 ) {
     internal fun load(id: String): SegmentConfiguration {
