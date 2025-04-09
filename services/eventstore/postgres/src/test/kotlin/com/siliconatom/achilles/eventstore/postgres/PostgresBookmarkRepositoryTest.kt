@@ -23,7 +23,7 @@ class PostgresBookmarkRepositoryTest {
     @BeforeEach
     fun setup() {
         dataSourceUtil.reset()
-        repository = PostgresBookmarkRepository(dataSourceUtil.dataSource)
+        repository = PostgresBookmarkRepository(TestDataSource.Companion.dataSource)
     }
 
     @Test
@@ -96,7 +96,7 @@ class PostgresBookmarkRepositoryTest {
 
         @BeforeEach
         fun setup() {
-            repository = PostgresBookmarkRepository(dataSourceUtil.dataSource, altTableName)
+            repository = PostgresBookmarkRepository(TestDataSource.Companion.dataSource, altTableName)
         }
 
         @Test

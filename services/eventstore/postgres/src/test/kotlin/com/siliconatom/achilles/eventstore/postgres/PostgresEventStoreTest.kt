@@ -34,7 +34,7 @@ class PostgresEventStoreTest {
     @BeforeEach
     fun setup() {
         dataSourceUtil.reset()
-        eventStore = PostgresEventStore(dataSourceUtil.dataSource, serialiser, serialiser)
+        eventStore = PostgresEventStore(TestDataSource.Companion.dataSource, serialiser, serialiser)
     }
 
     @Test
@@ -507,7 +507,7 @@ class PostgresEventStoreTest {
 
         @BeforeEach
         fun setup() {
-            eventStore = PostgresEventStore(dataSourceUtil.dataSource, serialiser, serialiser, alternativeTableName)
+            eventStore = PostgresEventStore(TestDataSource.Companion.dataSource, serialiser, serialiser, alternativeTableName)
         }
 
         @Test

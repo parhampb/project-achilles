@@ -11,8 +11,24 @@ import javax.sql.DataSource
 class TestDataSource(
     private val sqlSources: List<SqlSource>,
 ) {
-    private val testContainer = PostgreSQLContainer(DockerImageName.parse("postgres:15-alpine"))
-    val dataSource = getTestContainerDataSource()
+    companion object {
+        val dataSource = getTestContainerDataSource()
+
+        private fun getTestContainerDataSource(): DataSource {
+            val testContainer = PostgreSQLContainer(DockerImageName.parse("postgres:15-alpine"))
+            testContainer.start()
+
+            val dataSource = PGSimpleDataSource()
+            dataSource.setURL(testContainer.jdbcUrl)
+            dataSource.user = testContainer.username
+            dataSource.password = testContainer.password
+
+            dataSource.connection
+
+            return dataSource
+        }
+    }
+
     private val flyways = buildList<Flyway> {
         sqlSources.forEach {
             add(getFlyway(it.schema, it.directory))
@@ -57,15 +73,6 @@ class TestDataSource(
         config.locations(location)
         config.cleanDisabled(false)
         return Flyway(config)
-    }
-
-    private fun getTestContainerDataSource(): DataSource {
-        testContainer.start()
-        val dataSource = PGSimpleDataSource()
-        dataSource.setURL(testContainer.jdbcUrl)
-        dataSource.user = testContainer.username
-        dataSource.password = testContainer.password
-        return dataSource
     }
 }
 
