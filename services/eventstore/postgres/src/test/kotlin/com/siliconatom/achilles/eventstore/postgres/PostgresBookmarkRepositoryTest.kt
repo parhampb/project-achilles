@@ -1,5 +1,7 @@
 package com.siliconatom.achilles.eventstore.postgres
 
+import com.siliconatom.achilles.common.database.SqlSource
+import com.siliconatom.achilles.common.database.TestDataSource
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.BeforeEach
@@ -8,14 +10,20 @@ import org.junit.jupiter.api.Test
 
 class PostgresBookmarkRepositoryTest {
 
+    private val dataSourceUtil = TestDataSource(listOf(
+        SqlSource("event_store", "/database-eventstore-postgres"),
+        SqlSource("alternative_schema", "/test-database-eventstore-postgres"),
+    ))
+
     private lateinit var repository: PostgresBookmarkRepository
 
+    private val bookmarkTableName = "event_store.bookmarks"
     private val processName = "processName"
 
     @BeforeEach
     fun setup() {
-        val dataSource = TestDataSource.prepare()
-        repository = PostgresBookmarkRepository(dataSource)
+        dataSourceUtil.reset()
+        repository = PostgresBookmarkRepository(dataSourceUtil.dataSource)
     }
 
     @Test
@@ -31,7 +39,7 @@ class PostgresBookmarkRepositoryTest {
         val bookmark = PostgresBookmark(txId, version)
         repository.save(processName, bookmark)
 
-        TestDataSource.executeQuery("SELECT * FROM ${TestDataSource.EVENTSTORE_SCHEMA}.bookmarks").use { rs ->
+        dataSourceUtil.executeQuery("SELECT * FROM $bookmarkTableName").use { rs ->
             rs.next()
 
             assertEquals(processName, rs.getString("process_name"))
@@ -48,8 +56,8 @@ class PostgresBookmarkRepositoryTest {
         val txId = 15L
         val version = 3
 
-        TestDataSource.executeUpdate("""
-            INSERT INTO ${TestDataSource.EVENTSTORE_SCHEMA}.bookmarks (process_name, tx_id, version)
+        dataSourceUtil.executeUpdate("""
+            INSERT INTO $bookmarkTableName (process_name, tx_id, version)
             VALUES ('${processName}', ${txId}, $version)
         """.trimIndent())
 
@@ -62,14 +70,14 @@ class PostgresBookmarkRepositoryTest {
         val updatedTxId = 20L
         val updatedVersion = 10
 
-        TestDataSource.executeUpdate("""
-            INSERT INTO ${TestDataSource.EVENTSTORE_SCHEMA}.bookmarks (process_name, tx_id, version)
+        dataSourceUtil.executeUpdate("""
+            INSERT INTO $bookmarkTableName (process_name, tx_id, version)
             VALUES ('${processName}', 15, 3)
         """.trimIndent())
 
         repository.save(processName, PostgresBookmark(updatedTxId, updatedVersion))
 
-        TestDataSource.executeQuery("SELECT * FROM ${TestDataSource.EVENTSTORE_SCHEMA}.bookmarks").use { rs ->
+        dataSourceUtil.executeQuery("SELECT * FROM $bookmarkTableName").use { rs ->
             rs.next()
 
             assertEquals(processName, rs.getString("process_name"))
@@ -84,12 +92,11 @@ class PostgresBookmarkRepositoryTest {
     @Nested
     inner class DifferentTableName {
 
-        private val altTableName = "${TestDataSource.ALT_EVENTSTORE_SCHEMA}.alt_bookmarks"
+        private val altTableName = "alternative_schema.alt_bookmarks"
 
         @BeforeEach
         fun setup() {
-            val dataSource = TestDataSource.prepare()
-            repository = PostgresBookmarkRepository(dataSource, altTableName)
+            repository = PostgresBookmarkRepository(dataSourceUtil.dataSource, altTableName)
         }
 
         @Test
@@ -97,7 +104,7 @@ class PostgresBookmarkRepositoryTest {
             val txId = 15L
             val version = 3
 
-            TestDataSource.executeUpdate("""
+            dataSourceUtil.executeUpdate("""
                 INSERT INTO $altTableName (process_name, tx_id, version)
                 VALUES ('${processName}', ${txId}, $version)
             """.trimIndent())
@@ -113,7 +120,7 @@ class PostgresBookmarkRepositoryTest {
             val bookmark = PostgresBookmark(txId, version)
             repository.save(processName, bookmark)
 
-            TestDataSource.executeQuery("SELECT * FROM $altTableName").use { rs ->
+            dataSourceUtil.executeQuery("SELECT * FROM $altTableName").use { rs ->
                 rs.next()
 
                 assertEquals(processName, rs.getString("process_name"))

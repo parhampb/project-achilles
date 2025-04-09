@@ -7,7 +7,6 @@ dependencies {
     implementation(project(":eventstore-api"))
     implementation(libs.postgres)
 
-    testImplementation(libs.flyway)
-    testImplementation(libs.testContainers)
+    testImplementation(testFixtures(project(":common")))
     testImplementation(libs.kotlinx.serialization.json)
 }

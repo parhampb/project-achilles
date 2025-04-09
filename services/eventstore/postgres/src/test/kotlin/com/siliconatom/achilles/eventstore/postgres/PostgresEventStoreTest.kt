@@ -1,5 +1,7 @@
 package com.siliconatom.achilles.eventstore.postgres
 
+import com.siliconatom.achilles.common.database.SqlSource
+import com.siliconatom.achilles.common.database.TestDataSource
 import com.siliconatom.achilles.eventstore.api.*
 import org.junit.jupiter.api.*
 import org.junit.jupiter.api.Assertions.*
@@ -9,9 +11,14 @@ import kotlin.concurrent.thread
 
 class PostgresEventStoreTest {
 
+    private val dataSourceUtil = TestDataSource(listOf(
+        SqlSource("event_store", "/database-eventstore-postgres"),
+        SqlSource("alternative_schema", "/test-database-eventstore-postgres"),
+    ))
+
     private lateinit var eventStore: PostgresEventStore
 
-    private val eventStoreTable = "${TestDataSource.EVENTSTORE_SCHEMA}.events"
+    private val eventStoreTable = "event_store.events"
     private val streamType = "streamType"
     private val streamId = "streamId"
     private val envelope = GenericEventEnvelope(
@@ -22,12 +29,12 @@ class PostgresEventStoreTest {
             "some_key" to "some_value",
         ),
     )
+    val serialiser = TestSerialiser()
 
     @BeforeEach
     fun setup() {
-        val dataSource = TestDataSource.prepare()
-        val serialiser = TestSerialiser()
-        eventStore = PostgresEventStore(dataSource, serialiser, serialiser)
+        dataSourceUtil.reset()
+        eventStore = PostgresEventStore(dataSourceUtil.dataSource, serialiser, serialiser)
     }
 
     @Test
@@ -40,7 +47,7 @@ class PostgresEventStoreTest {
             WHERE stream_type = '$streamType' and stream_id = '$streamId'
         """.trimIndent()
 
-        TestDataSource.executeQuery(query).use { rs ->
+        dataSourceUtil.executeQuery(query).use { rs ->
             assertFalse(rs.next())
         }
     }
@@ -55,7 +62,7 @@ class PostgresEventStoreTest {
             WHERE stream_type = '$streamType' AND stream_id = '$streamId'
         """.trimIndent()
 
-        TestDataSource.executeQuery(query).use { rs ->
+        dataSourceUtil.executeQuery(query).use { rs ->
             rs.next()
 
             assertEquals(streamType, rs.getString("stream_type"))
@@ -88,7 +95,7 @@ class PostgresEventStoreTest {
             WHERE stream_type = '$streamType' AND stream_id = '$streamId'
         """.trimIndent()
 
-        TestDataSource.executeQuery(query).use { rs ->
+        dataSourceUtil.executeQuery(query).use { rs ->
             rs.next()
             assertEquals(1, rs.getInt(1))
         }
@@ -152,7 +159,7 @@ class PostgresEventStoreTest {
             envelope.copy(version = 4u),
         ))
 
-        val baseTxId = TestDataSource.getCurrentMaxTxId()
+        val baseTxId = dataSourceUtil.getCurrentMaxTxId()
 
         eventStore.append(streamType, streamId, listOf(
             envelope.copy(version = 5u),
@@ -183,7 +190,7 @@ class PostgresEventStoreTest {
             envelope.copy(version = 4u),
         ))
 
-        val baseTxId = TestDataSource.getCurrentMaxTxId()
+        val baseTxId = dataSourceUtil.getCurrentMaxTxId()
 
         eventStore.append(streamType, streamId, listOf(
             envelope.copy(version = 5u),
@@ -363,7 +370,7 @@ class PostgresEventStoreTest {
 
     @Test
     fun `given events with streamType, when batchReadStream, then return items`() {
-        val nextTxId = TestDataSource.getCurrentMaxTxId() + 1
+        val nextTxId = dataSourceUtil.getCurrentMaxTxId() + 1
         eventStore.append(streamType, streamId, listOf(envelope))
 
         val events = eventStore.batchReadStream(streamType, PostgresBookmark(txId = 0, version = 0), limit = 1000u)
@@ -387,7 +394,7 @@ class PostgresEventStoreTest {
 
     @Test
     fun `given 2 events with streamType, when batchReadStream with limit of 1, then return first item`() {
-        val nextTxId = TestDataSource.getCurrentMaxTxId() + 1
+        val nextTxId = dataSourceUtil.getCurrentMaxTxId() + 1
         eventStore.append(streamType, streamId, listOf(envelope, envelope.copy(version = 2u)))
 
         val events = eventStore.batchReadStream(streamType, PostgresBookmark(txId = 0, version = 0), limit = 1000u)
@@ -422,7 +429,7 @@ class PostgresEventStoreTest {
 
     @Test
     fun `given 2 events with streamType, when batchReadStream with limit of 1 and bookmark of 1, then return second item`() {
-        val nextTxId = TestDataSource.getCurrentMaxTxId() + 1
+        val nextTxId = dataSourceUtil.getCurrentMaxTxId() + 1
         eventStore.append(streamType, streamId, listOf(envelope, envelope.copy(version = 2u)))
 
         val events = eventStore.batchReadStream(streamType, PostgresBookmark(txId = 0, version = 0), limit = 1u)
@@ -446,7 +453,7 @@ class PostgresEventStoreTest {
 
     @Test
     fun `given 2 events with streamType, when batchReadStream with bookmark of 2, then return no results`() {
-        val nextTxId = TestDataSource.getCurrentMaxTxId() + 1
+        val nextTxId = dataSourceUtil.getCurrentMaxTxId() + 1
         eventStore.append(streamType, streamId, listOf(envelope, envelope.copy(version = 2u)))
 
         val events = eventStore.batchReadStream(streamType, PostgresBookmark(txId = nextTxId, version = 1), limit = 1u)
@@ -470,7 +477,7 @@ class PostgresEventStoreTest {
 
     @Test
     fun `given events with different streamType, when batchReadStream, then return no results`() {
-        val nextTxId = TestDataSource.getCurrentMaxTxId() + 1
+        val nextTxId = dataSourceUtil.getCurrentMaxTxId() + 1
         eventStore.append(streamType, streamId, listOf(envelope))
         eventStore.append("streamType2", streamId, listOf(envelope))
 
@@ -496,13 +503,11 @@ class PostgresEventStoreTest {
     @Nested
     inner class DifferentTableName {
 
-        private val alternativeTableName = "${TestDataSource.ALT_EVENTSTORE_SCHEMA}.alt_events"
+        private val alternativeTableName = "alternative_schema.alt_events"
 
         @BeforeEach
         fun setup() {
-            val dataSource = TestDataSource.prepare()
-            val serialiser = TestSerialiser()
-            eventStore = PostgresEventStore(dataSource, serialiser, serialiser, alternativeTableName)
+            eventStore = PostgresEventStore(dataSourceUtil.dataSource, serialiser, serialiser, alternativeTableName)
         }
 
         @Test
@@ -515,7 +520,7 @@ class PostgresEventStoreTest {
             WHERE stream_type = '$streamType' and stream_id = '$streamId'
         """.trimIndent()
 
-            TestDataSource.executeQuery(query).use { rs ->
+            dataSourceUtil.executeQuery(query).use { rs ->
                 rs.next()
 
                 assertEquals(streamType, rs.getString("stream_type"))
