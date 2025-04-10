@@ -15,7 +15,7 @@ class TestDataSource(
         val dataSource = getTestContainerDataSource()
 
         private fun getTestContainerDataSource(): DataSource {
-            val testContainer = PostgreSQLContainer(DockerImageName.parse("postgres:15-alpine"))
+            val testContainer = PostgreSQLContainer(DockerImageName.parse("postgres:17-alpine"))
             testContainer.start()
 
             val dataSource = PGSimpleDataSource()
