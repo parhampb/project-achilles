@@ -60,7 +60,7 @@ fun main() {
     while (true) {
         val segments = segmentReadModel.getAll()
 
-        val eventStoreEvents = eventStore.batchReadStream(SEGMENT_STREAM, eventstoreBookmark.get(), limit = 1000u)
+        val eventStoreEvents = eventStore.batchReadStream(SEGMENT_STREAM, eventstoreBookmark, limit = 1000u)
         val segmentIdsToReset = segmentsToReset(eventStoreEvents)
         segments.filter { segmentIdsToReset.contains(it.id) }
             .forEach {
@@ -70,7 +70,7 @@ fun main() {
                 LOGGER.info("data reset for segmentId[${it.id}]")
             }
         if (eventStoreEvents.isNotEmpty()) {
-            eventstoreBookmark = eventStoreEvents.last().bookmarkedEventEnvelope.getBookmark().get()
+            eventstoreBookmark = eventStoreEvents.last().bookmarkedEventEnvelope.getBookmark()
             bookmarkRepository.save(PROCESS_NAME, eventstoreBookmark)
         }
 
@@ -113,7 +113,7 @@ fun main() {
     }
 }
 
-private fun segmentsToReset(events: List<StreamEnclosedEnvelope<PostgresBookmark>>): Set<UUID> {
+private fun segmentsToReset(events: List<StreamEnclosedEnvelope>): Set<UUID> {
     return events.filter { it.bookmarkedEventEnvelope.getType() == SegmentEvents.REQUEST_SEGMENT_DATA_RESET_EVENT.name }
         .map { UUID.fromString(it.streamId) }
         .toSet()
