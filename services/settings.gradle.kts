@@ -3,6 +3,9 @@ rootProject.name = "achilles"
 include(":common")
 include(":ktor-shared")
 
+include("common-database")
+project(":common-database").projectDir = File("common/database")
+
 include("eventstore-api")
 include("eventstore-postgres")
 project(":eventstore-api").projectDir = File("eventstore/api")

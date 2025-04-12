@@ -8,8 +8,4 @@ plugins {
 dependencies {
     implementation(project(":eventstore-api"))
     implementation(libs.kotlinx.serialization.json)
-
-    testFixturesImplementation(libs.postgres)
-    testFixturesImplementation(libs.flyway)
-    testFixturesImplementation(libs.testContainers)
 }

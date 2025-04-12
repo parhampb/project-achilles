@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.common.database
+package com.kortexium.common.database
 
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.configuration.FluentConfiguration

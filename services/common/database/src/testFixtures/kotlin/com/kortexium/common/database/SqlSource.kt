@@ -1,4 +1,4 @@
-package com.siliconatom.achilles.common.database
+package com.kortexium.common.database
 
 data class SqlSource(
     val schema: String,

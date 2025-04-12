@@ -1,7 +1,7 @@
 package com.siliconatom.achilles.eventstore.postgres
 
-import com.siliconatom.achilles.common.database.SqlSource
-import com.siliconatom.achilles.common.database.TestDataSource
+import com.kortexium.common.database.SqlSource
+import com.kortexium.common.database.TestDataSource
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.BeforeEach
