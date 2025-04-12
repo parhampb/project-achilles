@@ -4,7 +4,9 @@ include(":common")
 include(":ktor-shared")
 
 include("common-database")
+include("common-serialiser")
 project(":common-database").projectDir = File("common/database")
+project(":common-serialiser").projectDir = File("common/serialiser")
 
 include("eventstore-api")
 include("eventstore-postgres")
