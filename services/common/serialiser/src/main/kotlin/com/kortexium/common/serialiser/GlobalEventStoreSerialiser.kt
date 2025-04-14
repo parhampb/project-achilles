@@ -9,7 +9,7 @@ class GlobalEventStoreSerialiser(
     private val payloadSerialisers: Map<String, SerialiserPayload>,
     private val metadataSerialisers: Map<String, SerialiserMetadata>,
     private val throwOnDecoderNotFound: Boolean = false,
-): SerialiserPayload, SerialiserMetadata {
+): SerialiserPayload, SerialiserMetadata, FullSerialiser {
 
     constructor(streamType: String, serialiser: FullSerialiser, throwOnDecoderNotFound: Boolean = false): this(
         mapOf(
