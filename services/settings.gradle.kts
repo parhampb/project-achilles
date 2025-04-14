@@ -3,8 +3,10 @@ rootProject.name = "achilles"
 include(":common")
 include(":ktor-shared")
 
+include("common-id")
 include("common-database")
 include("common-serialiser")
+project(":common-id").projectDir = File("common/id")
 project(":common-database").projectDir = File("common/database")
 project(":common-serialiser").projectDir = File("common/serialiser")
 
