@@ -1,5 +1,6 @@
 package com.kortexium.ktorshared
 
+import com.siliconatom.achilles.authentication.common.UnauthenticatedException
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
@@ -8,7 +9,6 @@ import io.ktor.server.jetty.*
 import io.ktor.server.plugins.*
 import io.ktor.server.plugins.callloging.*
 import io.ktor.server.plugins.contentnegotiation.*
-import io.ktor.server.plugins.cors.routing.*
 import io.ktor.server.plugins.doublereceive.DoubleReceive
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.response.*
@@ -44,6 +44,10 @@ class Server(
                 ignoreUnknownKeys = true
             }) }
             install(StatusPages) {
+                exception<UnauthenticatedException> { call: ApplicationCall, e ->
+                    call.application.log.warn("unauthenticated access", e)
+                    call.respond(HttpStatusCode.Unauthorized)
+                }
                 exception<BadRequestException> { call: ApplicationCall, e ->
                     LOGGER.warn("bad request", e)
                     call.respond(HttpStatusCode.BadRequest)

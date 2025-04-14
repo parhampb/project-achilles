@@ -4,6 +4,6 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":common"))
+    implementation(project(":authentication-common"))
     implementation(libs.bundles.ktor.server)
 }
