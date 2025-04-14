@@ -14,6 +14,12 @@ class PostgresEventStore(
     tableName: String = "event_store.events",
 ): EventStore, BatchReader {
 
+    constructor(
+        dataSource: DataSource,
+        serialiser: FullSerialiser,
+        tableName: String = "event_store.events"
+    ): this(dataSource, serialiser, serialiser, tableName,)
+
     private val READ_STREAM_SQL = """
         SELECT tx_id, version, event_type, payload, metadata
         FROM $tableName

@@ -563,4 +563,38 @@ class PostgresEventStoreTest {
         }
     }
 
+    @Nested
+    inner class ConvenientConstructor {
+
+        @BeforeEach
+        fun setup() {
+            eventStore = PostgresEventStore(TestDataSource.Companion.dataSource, serialiser)
+        }
+
+        @Test
+        fun `given no events, when append pending events to event store, then events saved`() {
+            eventStore.append(streamType, streamId, listOf(envelope))
+
+            val query = """
+            SELECT tx_id, stream_type, stream_id, event_type, version, payload, metadata
+            FROM $eventStoreTable
+            WHERE stream_type = '$streamType' AND stream_id = '$streamId'
+        """.trimIndent()
+
+            dataSourceUtil.executeQuery(query).use { rs ->
+                rs.next()
+
+                assertEquals(streamType, rs.getString("stream_type"))
+                assertEquals(streamId, rs.getString("stream_id"))
+                assertEquals(DummyEventType.BASIC.name, rs.getString("event_type"))
+                assertEquals(1, rs.getInt("version"))
+                assertEquals("""{"payloadStr":"payload"}""", rs.getString("payload"))
+                assertEquals("""{"some_key":"some_value"}""", rs.getString("metadata"))
+
+                assertFalse(rs.next())
+            }
+        }
+
+    }
+
 }

@@ -9,3 +9,5 @@ interface SerialiserMetadata {
     fun decodeMap(streamType: String, payload: String): Map<String, Any>
     fun encodeMap(streamType: String, payload: Map<String, Any>): String
 }
+
+interface FullSerialiser: SerialiserPayload, SerialiserMetadata

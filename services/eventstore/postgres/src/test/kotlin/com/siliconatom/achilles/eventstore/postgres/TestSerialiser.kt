@@ -1,5 +1,6 @@
 package com.siliconatom.achilles.eventstore.postgres
 
+import com.siliconatom.achilles.eventstore.api.FullSerialiser
 import com.siliconatom.achilles.eventstore.api.SerialiserMetadata
 import com.siliconatom.achilles.eventstore.api.SerialiserPayload
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -19,7 +20,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.intOrNull
 
-class TestSerialiser: SerialiserPayload, SerialiserMetadata {
+class TestSerialiser: SerialiserPayload, SerialiserMetadata, FullSerialiser {
 
     @OptIn(ExperimentalSerializationApi::class)
     private val json = Json {
