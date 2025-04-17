@@ -8,5 +8,5 @@ plugins {
 dependencies {
     testFixturesImplementation(libs.postgres)
     testFixturesImplementation(libs.flyway)
-    testFixturesImplementation(libs.testContainers)
+    testFixturesImplementation(libs.testContainers.postgres)
 }

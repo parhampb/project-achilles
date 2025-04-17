@@ -14,7 +14,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.bundles.ktor.client)
 
-    testImplementation(libs.testContainers)
+    testImplementation(libs.testContainers.postgres)
     testImplementation(libs.flyway)
     testImplementation(libs.ktor.client.mock)
 }

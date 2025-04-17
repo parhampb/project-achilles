@@ -15,7 +15,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.flyway)
-    testImplementation(libs.testContainers)
+    testImplementation(libs.testContainers.postgres)
 }
 
 sourceSets {

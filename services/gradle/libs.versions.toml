@@ -3,7 +3,7 @@ kotlin = "2.1.10"
 junit = "5.9.2"
 postgres = "42.6.0"
 flyway = "9.16.3"
-testContainers = "1.18.0"
+testContainers = "1.20.0"
 kotlinx = "1.8.0"
 ktor = "2.2.1"
 slf4j = "2.0.5"
@@ -21,7 +21,7 @@ junit-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref 
 postgres = { module = "org.postgresql:postgresql", version.ref = "postgres" }
 hikariCP = { module = "com.zaxxer:HikariCP", version.ref = "hikariCP" }
 flyway = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
-testContainers = { module = "org.testcontainers:postgresql", version.ref = "testContainers" }
+testContainers-postgres = { module = "org.testcontainers:postgresql", version.ref = "testContainers" }
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinx" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx" }
 jwt = { module = "com.auth0:java-jwt", version.ref = "jwt" }
@@ -57,3 +57,5 @@ ktor-client = [
     "ktor-client-content-negotiation",
     "ktor-serialization-kotlinx-json",
 ]
+
+testContainers = []
