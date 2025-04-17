@@ -9,4 +9,5 @@ dependencies {
     testFixturesImplementation(libs.postgres)
     testFixturesImplementation(libs.flyway)
     testFixturesImplementation(libs.testContainers.postgres)
+    testFixturesImplementation(libs.testContainers.cockroach)
 }
