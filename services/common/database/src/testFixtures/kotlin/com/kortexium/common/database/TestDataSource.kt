@@ -3,6 +3,7 @@ package com.kortexium.common.database
 import org.flywaydb.core.Flyway
 import org.flywaydb.core.api.configuration.FluentConfiguration
 import org.postgresql.ds.PGSimpleDataSource
+import org.testcontainers.containers.CockroachContainer
 import org.testcontainers.containers.PostgreSQLContainer
 import org.testcontainers.utility.DockerImageName
 import java.sql.ResultSet
@@ -12,9 +13,23 @@ class TestDataSource(
     private val sqlSources: List<SqlSource>,
 ) {
     companion object {
-        val dataSource = getTestContainerDataSource()
+        val dataSource = getPostgresTestContainerDataSource()
 
-        private fun getTestContainerDataSource(): DataSource {
+        private fun getCockroachTestContainerDataSource(): DataSource {
+            val testContainer = CockroachContainer(DockerImageName.parse("cockroachdb/cockroach:latest-v25.1"))
+            testContainer.start()
+
+            val dataSource = PGSimpleDataSource()
+            dataSource.setURL(testContainer.jdbcUrl)
+            dataSource.user = testContainer.username
+            dataSource.password = testContainer.password
+
+            dataSource.connection
+
+            return dataSource
+        }
+
+        private fun getPostgresTestContainerDataSource(): DataSource {
             val testContainer = PostgreSQLContainer(DockerImageName.parse("postgres:17-alpine"))
             testContainer.start()
 
