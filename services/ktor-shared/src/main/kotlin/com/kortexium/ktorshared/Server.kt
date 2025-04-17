@@ -44,25 +44,15 @@ class Server(
                 ignoreUnknownKeys = true
             }) }
             install(StatusPages) {
-                exception<UnauthenticatedException> { call: ApplicationCall, e ->
-                    call.application.log.warn("unauthenticated access", e)
-                    call.respond(HttpStatusCode.Unauthorized)
-                }
-                exception<BadRequestException> { call: ApplicationCall, e ->
-                    LOGGER.warn("bad request", e)
-                    call.respond(HttpStatusCode.BadRequest)
-                }
-                exception<IllegalStateException> { call: ApplicationCall, e ->
-                    LOGGER.warn("illegal state", e)
-                    call.respond(HttpStatusCode.BadRequest)
-                }
-                exception<IllegalArgumentException> { call: ApplicationCall, e ->
-                    LOGGER.warn("illegal argument", e)
-                    call.respond(HttpStatusCode.BadRequest)
-                }
                 exception<Exception> { call: ApplicationCall, e ->
-                    LOGGER.error("error occurred", e)
-                    call.respond(HttpStatusCode.InternalServerError)
+                    call.application.log.warn("exception encountered...", e)
+                    when (e) {
+                        is UnauthenticatedException -> call.respond(HttpStatusCode.Unauthorized)
+                        is BadRequestException -> call.respond(HttpStatusCode.BadRequest)
+                        is IllegalStateException -> call.respond(HttpStatusCode.BadRequest)
+                        is IllegalArgumentException -> call.respond(HttpStatusCode.BadRequest)
+                        else -> call.respond(HttpStatusCode.InternalServerError)
+                    }
                 }
             }
 
