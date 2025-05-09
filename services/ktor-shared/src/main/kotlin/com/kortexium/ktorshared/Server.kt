@@ -14,9 +14,7 @@ import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.serialization.json.Json
-import org.slf4j.LoggerFactory
 
-private val LOGGER = LoggerFactory.getLogger(Server::class.java)
 class Server(
     private val port: UInt,
     private val controllers: List<Controller>,
